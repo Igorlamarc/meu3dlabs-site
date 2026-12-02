@@ -13,6 +13,12 @@ const CACHE_CHAVE = 'https://meu3dlabs.com.br/__cache/lista-produtos';
 const CACHE_TTL_SEGUNDOS = 60;
 const TIMEOUT_MS = 3500;
 const BASE = 'https://meu3dlabs.com.br';
+/* Versao do card de preview.
+   O WhatsApp guarda o preview em cache por URL de imagem. Subir este
+   numero muda a URL da imagem (?v=N), e com isso o rastreador e
+   OBRIGADO a baixar de novo — e a montar o card outra vez.
+   Sempre que mudar o desenho do banner, suba este numero. */
+const OG_VERSAO = '2';
 /* Marca que guarda a URL do banner OG dentro da descrição */
 const MARCA_OG = 'M3DOG:';
 /* Robôs que montam preview de link (não executam JavaScript) */
@@ -175,13 +181,9 @@ function reescreverHtml(html, p, slug) {
      fora, cai na foto do produto. */
   const slugProd = String(p.slug || p.id || slug || '').trim();
   const bannerBackend = slugProd
-    ? BASE + '/api/og/' + encodeURIComponent(slugProd) + '.jpg'
+    ? BASE + '/api/og/' + encodeURIComponent(slugProd) + '.jpg?v=' + OG_VERSAO
     : '';
   const imagem = bannerBackend || dadosDoProduto(p).imagem;
-  /* O banner do backend agora e QUADRADO 1080x1080 (antes 1200x630).
-     Declarar 1200x630 para uma imagem 1:1 faz o robo do WhatsApp
-     calcular uma caixa de recorte 1.9:1 e desenhar a miniatura
-     espremida. */
   const largura = bannerBackend ? 1080 : 800;
   const altura  = bannerBackend ? 1080 : 800;
   const url = BASE + '/produto/' + slug;
