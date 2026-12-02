@@ -2,7 +2,7 @@
 /* IMPORTANTE: carregar DEPOIS do loja-carrinho.js e ANTES do loja-pedido.js no loja.html */
 
 /* ================= API PIX ================= */
-var API_LOJA = 'https://meu3dlabs-backend.onrender.com/api/loja';
+var API_PEDIDOS = 'https://meu3dlabs-backend.onrender.com/api/loja';
 
 /* ================= CUPONS ================= */
 var CUPONS={
@@ -592,7 +592,7 @@ function copiarPixCopiaCola(){
 function marcarPixPago(codigo){
   var btn = document.querySelector('#modalBody button[onclick*="marcarPixPago"]');
   if(btn){ btn.disabled = true; btn.textContent = 'Registrando...'; }
-  fetch(API_LOJA + '/pedidos/' + encodeURIComponent(codigo) + '/informar-pagamento', {
+  fetch(API_PEDIDOS + '/pedidos/' + encodeURIComponent(codigo) + '/informar-pagamento', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' }
   })

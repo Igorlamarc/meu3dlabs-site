@@ -195,7 +195,19 @@ function dadosDoProduto(p) {
 
 /* Remove metas antigas e injeta as do produto */
 function reescreverHtml(html, p, slug) {
-  const { nome, titulo, imagem, largura, altura, desc } = dadosDoProduto(p);
+  const { nome, titulo, desc } = dadosDoProduto(p);
+
+  /* Banner 1200x630 do backend — vale para TODOS os produtos, sem
+     depender do marcador M3DOG: na descrição. Se o backend estiver
+     fora, cai na foto do produto. */
+  const slugProd = String(p.slug || p.id || slug || '').trim();
+  const bannerBackend = slugProd
+    ? BASE + '/api/og/' + encodeURIComponent(slugProd) + '.jpg'
+    : '';
+
+  const imagem = bannerBackend || dadosDoProduto(p).imagem;
+  const largura = bannerBackend ? 1200 : 800;
+  const altura  = bannerBackend ? 630  : 800;
   const url = BASE + '/produto/' + slug;
 
   let out = html

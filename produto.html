@@ -653,7 +653,6 @@ function descricaoLimpa(d){ return String(d||'').split('|')[0].trim(); }
 function urlLimpa(u){ return String(u||'').split('#')[0]; }
 function esc(t){var d=document.createElement('div');d.textContent=(t==null?'':String(t));return d.innerHTML;}
 function fmt(v){var n=parseFloat(v);return isNaN(n)?'R$ 0,00':'R$ '+n.toFixed(2).replace('.',',');}
-
 /* =====================================================================
    MÍDIA: IMAGEM OU VÍDEO
    O campo imagens[] pode conter fotos (.webp/.jpg/.png) e vídeos
@@ -715,6 +714,21 @@ function corDaURLParam(){
   }catch(e){ return ''; }
 }
 function labelCat(c){return CATEGORIAS[String(c||'').toLowerCase()]||(String(c||'').charAt(0).toUpperCase()+String(c||'').slice(1));}
+/* ===== URL DO PRODUTO (correção) =====
+   Centraliza o link em /produto/<slug> — o mesmo formato que a loja
+   já usa em produção. Em localhost/file:// cai para produto.html?produto=,
+   porque o servidor local não resolve rotas virtuais.
+   A regra /produto/* do netlify.toml encaminha esse caminho para o SSR
+   do backend, que gera o card grande do WhatsApp com preço. */
+function urlProduto(slug){
+  var s = String(slug || '').trim();
+  if(!s) return 'loja.html';
+  var local = (location.protocol === 'file:' ||
+               location.hostname === 'localhost' ||
+               location.hostname === '127.0.0.1');
+  if(local) return 'produto.html?produto=' + encodeURIComponent(s);
+  return '/produto/' + encodeURIComponent(s);
+}
 /* ===== ESTADO ===== */
 var produtoAtual=null;
 var imagensTodas=[];   /* pool completo do produto (fotos + vídeos) */
@@ -726,7 +740,6 @@ var slugAtual='';
 var qtdAtual=1, esgotadoAtual=false, prontaEntregaAtual=0;
 var precoVendaAtual=0;
 var QTD_TETO=99;   /* teto do contador: libera o cliente, sem travar em 10 */
-
 /* ===== TROCA DE MÍDIA PRINCIPAL ===== */
 function setMainImg(i){
   var media=document.getElementById('gMainMedia');
@@ -793,7 +806,6 @@ function montarThumbs(){
     box.appendChild(b);
   });
 }
-
 /* =====================================================================
    BOTÃO FLUTUANTE "VER VÍDEO DO PRODUTO"
    Aparece só quando o produto tem ao menos um vídeo.
@@ -828,7 +840,6 @@ function verVideoProduto(){
   setMainImg(idx);
   abrirLightbox();
 }
-
 /* Compartilhar a página atual */
 function compartilharPagina(){
   var url=location.href;
@@ -1098,7 +1109,6 @@ function render(p,lista){
   var elAviso=document.getElementById('qtdAviso');
   var elEstoque=document.getElementById('qtdEstoque');
   var btnC=document.getElementById('btnComprar'),btnW=document.getElementById('btnWa');
-
   function avisoQtd(n){
     if(!elAviso) return;
     if(pronta<=0){
@@ -1197,7 +1207,7 @@ function render(p,lista){
       var rPromo=x.promo&&parseFloat(x.precoPromo)>0&&parseFloat(x.precoPromo)<rp;
       var img=(x.imagens&&x.imagens[0])?urlLimpa(x.imagens[0]):'';
       var a=document.createElement('a');
-      a.className='rel-card';a.href='produto.html?produto='+encodeURIComponent(x.slug||'');
+      a.className='rel-card';a.href=urlProduto(x.slug);
       var imgHtml=img
         ? (ehVideoUrl(img)
             ? '<video src="'+esc(img)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
@@ -1223,7 +1233,7 @@ function render(p,lista){
       var vPromo=x.promo&&parseFloat(x.precoPromo)>0&&parseFloat(x.precoPromo)<vp;
       var vimg=(x.imagens&&x.imagens[0])?urlLimpa(x.imagens[0]):'';
       var a=document.createElement('a');
-      a.className='vistos-card';a.href='produto.html?produto='+encodeURIComponent(x.slug||'');
+      a.className='vistos-card';a.href=urlProduto(x.slug);
       var vHtml=vimg
         ? (ehVideoUrl(vimg)
             ? '<video src="'+esc(vimg)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
@@ -1245,21 +1255,16 @@ function render(p,lista){
     'image':imagensTodas.length?imagensTodas:[BASE_URL+'/img/logo/logo.png'],
     'brand':{'@type':'Brand','name':'Meu 3D Labs'},
     'offers':{'@type':'Offer','url':url,'priceCurrency':'BRL','price':precoVenda,'itemCondition':'https://schema.org/NewCondition','availability':esgotado?'https://schema.org/OutOfStock':'https://schema.org/InStock','seller':{'@type':'Organization','name':'Meu 3D Labs'}}};
-
   /* Material declarado (ex.: PLA, PETG, TPU) */
   if(mat) ld.material = mat;
-
   /* Peso em gramas — unidade oficial GRM */
   if(peso) ld.weight = {'@type':'QuantitativeValue','value':peso,'unitCode':'GRM'};
-
   /* Dimensões em centímetros — unidade oficial CMT */
   if(da) ld.height = {'@type':'QuantitativeValue','value':da,'unitCode':'CMT'};
   if(dl) ld.width  = {'@type':'QuantitativeValue','value':dl,'unitCode':'CMT'};
   if(dp) ld.depth  = {'@type':'QuantitativeValue','value':dp,'unitCode':'CMT'};
-
   /* Cores disponíveis */
   if(cores.length) ld.color = cores.join(', ');
-
   /* Ficha complementar: categoria e disponibilidade em texto */
   var ldProps=[];
   ldProps.push({'@type':'PropertyValue','name':'Categoria','value':labelCat(p.categoria)});

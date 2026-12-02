@@ -112,17 +112,28 @@
 # ============================================================
 # PRODUTOS — SSR no Render (card profissional no WhatsApp)
 # ------------------------------------------------------------
-# /produto/<slug> passa a ser servida pelo SSR do backend:
-#   - og:image = banner 1200x630 com preço, categoria e marca
-#   - og:url no próprio host
-#   - canonical + JSON-LD
+# Dois formatos de link precisam chegar no SSR:
 #
-# Se o backend estiver fora do ar, SOMENTE /produto/* falha.
-# Home, loja.html, admin-loja e produto.html seguem intactos.
+#   1. /produto.html?produto=<slug>   ← links atuais do site
+#   2. /produto/<slug>                ← formato novo (URL limpa)
 #
-# IMPORTANTE: /produto.html NÃO é afetado por esta regra —
-# o padrão exige a barra depois de "produto".
+# O card grande do WhatsApp (banner 1200x630 com preço) só
+# aparece quando a resposta vem do SSR do backend, porque o
+# Facebook não executa JavaScript e lê apenas o HTML cru.
+#
+# Se o backend estiver fora do ar, SOMENTE estas rotas falham.
+# Home, loja.html, admin-* e demais páginas seguem intactas.
 # ============================================================
+
+# 1) Link com query: /produto.html?produto=slug
+#    O parâmetro é capturado e reaproveitado no caminho do SSR.
+[[redirects]]
+  from = "/produto.html?produto=:slug"
+  to = "https://meu3dlabs-backend.onrender.com/produto/:slug"
+  status = 200
+  force = true
+
+# 2) Link com caminho: /produto/slug
 [[redirects]]
   from = "/produto/*"
   to = "https://meu3dlabs-backend.onrender.com/produto/:splat"
