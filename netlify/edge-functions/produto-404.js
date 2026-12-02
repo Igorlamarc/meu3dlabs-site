@@ -196,6 +196,9 @@ function reescreverHtml(html, p, slug) {
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, '')
     .replace(/<meta[^>]*(?:property|name)=["'](?:og:|twitter:)[^"']*["'][^>]*>/gi, '')
+    /* A description simples também sai: o SSR já injetou a dele, e
+       sem remover esta o head fica com DUAS <meta name="description">. */
+    .replace(/<meta[^>]+name=["']description["'][^>]*>/gi, '')
     .replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, '');
   const metas = [
     `<title>${esc(titulo)}</title>`,
