@@ -186,7 +186,13 @@ function reescreverHtml(html, p, slug) {
   const imagem = bannerBackend || dadosDoProduto(p).imagem;
   const largura = bannerBackend ? 1080 : 800;
   const altura  = bannerBackend ? 1080 : 800;
+  /* canonical SEMPRE limpo (é para o Google, não para o WhatsApp) */
   const url = BASE + '/produto/' + slug;
+  /* og:url é a CHAVE DE CACHE do WhatsApp. Se ficar sem a versão,
+     o app reaproveita o preview antigo e NUNCA relê a página —
+     mesmo que a imagem mude. Com ?v= aqui, a chave muda e o
+     rastreador é obrigado a montar o card de novo. */
+  const ogUrl = url + '?v=' + OG_VERSAO;
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, '')
     .replace(/<meta[^>]*(?:property|name)=["'](?:og:|twitter:)[^"']*["'][^>]*>/gi, '')
@@ -198,7 +204,7 @@ function reescreverHtml(html, p, slug) {
     `<meta property="og:type" content="product">`,
     `<meta property="og:site_name" content="Meu 3D Labs">`,
     `<meta property="og:locale" content="pt_BR">`,
-    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:url" content="${esc(ogUrl)}">`,
     `<meta property="og:title" content="${esc(titulo)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     imagem ? `<meta property="og:image" content="${esc(imagem)}">` : '',
