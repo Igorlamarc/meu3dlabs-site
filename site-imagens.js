@@ -227,24 +227,13 @@
     });
   }
   /* ---------- Bootstrap ---------- */
-  /* Chamado quando as imagens do banco já foram (ou não puderam ser)
-     aplicadas. Libera o carrossel de campanhas, que fica oculto até
-     aqui para não mostrar o banner antigo escrito no HTML.
-     Ver o script no <head> da página: window.__m3dImgsOk. */
-  function liberar() {
-    if (typeof window.__m3dImgsOk === 'function') window.__m3dImgsOk();
-  }
   function iniciar() {
     fetch(API, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d && d.slots) aplicar(d.slots);
-        liberar();
       })
-      .catch(function () {
-        /* mantém o HTML estático — mas libera a exibição */
-        liberar();
-      });
+      .catch(function () { /* mantém o HTML estático */ });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar);
