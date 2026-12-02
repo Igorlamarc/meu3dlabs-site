@@ -24,6 +24,50 @@
 <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NZTH0ZSLV0"></script>
 <link rel="stylesheet" href="loja.css">
+
+<!-- ============================================================
+     Banner de campanhas sem o "flash" da imagem antiga
+     COLE ESTE BLOCO NO <head> DO loja.html,
+     logo depois de:  <link rel="stylesheet" href="loja.css">
+     ============================================================ -->
+<style>
+  /* O carrossel nasce oculto: o HTML traz o banner antigo escrito,
+     e o site-imagens.js só troca depois que a API responde. Sem isto
+     o visitante vê o banner velho e depois o novo. */
+  #bnrCarousel { visibility: hidden; }
+</style>
+<script>
+(function () {
+  var revelado = false;
+  function revelar() {
+    if (revelado) return;
+    var c = document.getElementById('bnrCarousel');
+    if (!c) { revelado = true; return; }
+    revelado = true;
+    var img = c.querySelector('#bnrTrack img');
+    /* espera a PRIMEIRA imagem carregar, para não revelar em branco */
+    if (img && !img.complete) {
+      var feito = false;
+      var fim = function () {
+        if (feito) return;
+        feito = true;
+        c.style.visibility = 'visible';
+      };
+      img.addEventListener('load', fim);
+      img.addEventListener('error', fim);
+      setTimeout(fim, 600);
+      return;
+    }
+    c.style.visibility = 'visible';
+  }
+  /* o site-imagens.js chama esta função quando termina (deu certo ou não) */
+  window.__m3dImgsOk = revelar;
+  /* rede de segurança: se aquele script não carregar, mostra assim mesmo */
+  setTimeout(revelar, 1500);
+})();
+</script>
+
+
 <style>
   /* ===== Título da loja (H1) ===== */
   .loja-intro{padding:26px 0 0;}
