@@ -124,6 +124,37 @@ a{text-decoration:none;color:inherit;}
   margin-left:4px;vertical-align:middle;
 }
 
+/* ---------- PORTÃO DE SENHA ---------- */
+.gate{margin-bottom:16px;}
+.gate-label{
+  display:block;font-size:11px;font-weight:800;color:#8a94a8;
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;
+}
+.gate-row{display:flex;gap:8px;}
+.gate-input{
+  flex:1;min-width:0;padding:12px 14px;
+  border:2px solid var(--border);border-radius:11px;
+  font-family:inherit;font-size:14px;color:var(--navy);
+  background:var(--white);transition:border-color .18s,box-shadow .18s;
+}
+.gate-input:focus{
+  outline:none;border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(242,101,34,.14);
+}
+.gate-btn{
+  flex:0 0 auto;padding:12px 22px;border:none;border-radius:11px;
+  background:var(--navy);color:var(--white);
+  font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+  transition:background .18s,transform .18s;
+}
+.gate-btn:hover:not(:disabled){background:var(--navy-2);transform:translateY(-1px);}
+.gate-btn:disabled{opacity:.6;cursor:not-allowed;}
+.gate-msg{margin-top:9px;font-size:12.5px;line-height:1.5;}
+.gate-msg.erro{color:#c0392b;font-weight:600;}
+.gate-msg.ok{color:#0f7a44;font-weight:600;}
+.gate-msg.info{color:var(--gray);}
+
+
 /* ---------- FOCO (teclado) ---------- */
 a:focus-visible,
 .option:focus-visible{
@@ -180,7 +211,18 @@ a:focus-visible,
 
   <div class="divisor-equipe"><span>Equipe Meu 3D Labs</span></div>
 
-  <div class="aviso-restrito">🔒 Escolha o painel que quer acessar. Cada um pede senha própria.</div>
+  <form class="gate" id="gateForm" autocomplete="off">
+    <label class="gate-label" for="gateSenha">Senha da equipe</label>
+    <div class="gate-row">
+      <input type="password" id="gateSenha" class="gate-input"
+             placeholder="Digite a senha" autocomplete="current-password" required>
+      <button type="submit" class="gate-btn" id="gateBtn">Entrar</button>
+    </div>
+    <p class="gate-msg" id="gateMsg"></p>
+  </form>
+
+  <div id="painelEquipe" hidden>
+    <div class="aviso-restrito">🔒 Escolha o painel que quer acessar.</div>
 
   <div class="option-list">
     <a class="option" href="admin.html" aria-label="Orçamentos e pedidos">
@@ -220,7 +262,125 @@ a:focus-visible,
     </a>
   </div>
 
+  </div><!-- /painelEquipe -->
+
   <a class="back-link" href="index.html">← Voltar para o site</a>
 </div>
+
+<script>
+(function(){
+  'use strict';
+
+  var API_LOGIN = 'https://meu3dlabs-backend.onrender.com/api/auth/login';
+  var CHAVES = ['m3d_admin_token', 'm3d_token'];
+
+  var form   = document.getElementById('gateForm');
+  var input  = document.getElementById('gateSenha');
+  var btn    = document.getElementById('gateBtn');
+  var msg    = document.getElementById('gateMsg');
+  var painel = document.getElementById('painelEquipe');
+
+  function guardarToken(t){
+    CHAVES.forEach(function(k){
+      try{ localStorage.setItem(k, t); }catch(e){}
+      try{ sessionStorage.setItem(k, t); }catch(e){}
+    });
+  }
+
+  function lerToken(){
+    var t = '', i;
+    for(i = 0; i < CHAVES.length; i++){
+      try{ t = sessionStorage.getItem(CHAVES[i]) || ''; }catch(e){ t = ''; }
+      if(t) return t;
+    }
+    for(i = 0; i < CHAVES.length; i++){
+      try{ t = localStorage.getItem(CHAVES[i]) || ''; }catch(e){ t = ''; }
+      if(t) return t;
+    }
+    return '';
+  }
+
+  /* Lê o "exp" do token (formato v1.<payload>.<assinatura>).
+     Serve só para não mostrar o campo de senha à toa —
+     quem valida de verdade é o servidor. */
+  function tokenVivo(t){
+    if(!t) return false;
+    try{
+      var p = t.split('.');
+      if(p.length !== 3 || p[0] !== 'v1') return false;
+      var b64 = p[1].replace(/-/g, '+').replace(/_/g, '/');
+      var json = decodeURIComponent(
+        atob(b64).split('').map(function(c){
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join('')
+      );
+      var d = JSON.parse(json);
+      if(!d || typeof d.exp !== 'number') return false;
+      return Date.now() < d.exp * 1000;
+    }catch(e){ return false; }
+  }
+
+  function liberar(){
+    form.hidden = true;
+    painel.hidden = false;
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+    msg.textContent = '';
+  }
+
+  function negar(texto){
+    msg.className = 'gate-msg erro';
+    msg.textContent = texto;
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+    try{ input.select(); }catch(e){}
+  }
+
+  if(tokenVivo(lerToken())) liberar();
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+
+    var senha = String(input.value || '');
+    if(!senha){ negar('Digite a senha.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Verificando…';
+    msg.className = 'gate-msg info';
+    msg.textContent = '';
+
+    fetch(API_LOGIN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senha })
+    })
+    .then(function(r){
+      return r.json()
+        .catch(function(){ return {}; })
+        .then(function(d){ return { ok: r.ok, status: r.status, d: d }; });
+    })
+    .then(function(x){
+      if(x.ok && x.d && x.d.token){
+        guardarToken(x.d.token);
+        msg.className = 'gate-msg ok';
+        msg.textContent = 'Acesso liberado.';
+        setTimeout(liberar, 250);
+        return;
+      }
+      if(x.d && x.d.requires2fa){
+        negar('O segundo fator está ativo. Entre direto pelo painel desejado.');
+        return;
+      }
+      if(x.status === 429){ negar('Muitas tentativas. Aguarde 15 minutos.'); return; }
+      if(x.status === 401){ negar('Senha incorreta.'); return; }
+      negar((x.d && (x.d.error || x.d.erro)) || 'Não foi possível entrar agora.');
+    })
+    .catch(function(){
+      negar('Erro de conexão. Verifique sua internet e tente de novo.');
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

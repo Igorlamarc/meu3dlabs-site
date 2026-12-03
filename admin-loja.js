@@ -3,7 +3,33 @@ const CATEGORIAS = ['chaveiros','religiosos','decoracao','miniaturas','coleciona
 const MATERIAIS = ['PLA','PETG','TPU','ABS'];
 const SLUG_MAX = 70;
 const ACEITA_ARQUIVO = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,video/x-m4v';
-let token = sessionStorage.getItem('m3d_token') || '';
+var CHAVES_TOKEN = ['m3d_admin_token', 'm3d_token'];
+function lerTokenGlobal(){
+  var i, t = '';
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = sessionStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = localStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  return '';
+}
+function guardarTokenGlobal(t){
+  CHAVES_TOKEN.forEach(function(k){
+    try{ localStorage.setItem(k, t); }catch(e){}
+    try{ sessionStorage.setItem(k, t); }catch(e){}
+  });
+}
+function limparTokenGlobal(){
+  var chaves = CHAVES_TOKEN.concat(['m3d_img_chave']);
+  chaves.forEach(function(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
+}
+let token = lerTokenGlobal();
 let produtos = [];
 let editandoId = null;
 let imagensTemp = [];
@@ -150,8 +176,8 @@ function fazerLogin(){
       btn.disabled = false; btn.textContent = 'Entrar';
       return;
     }
-      token = t.token;
-    sessionStorage.setItem('m3d_token', token);
+    token = t.token;
+    guardarTokenGlobal(token);
     entrar();
   })
   .catch(() => {
@@ -163,7 +189,7 @@ function fazerLogin(){
 
 function sair(){
   token = '';
-  sessionStorage.removeItem('m3d_token');
+  limparTokenGlobal();
   document.getElementById('senha').value = '';
   document.getElementById('loginErr').style.display = 'none';
   document.getElementById('painel').classList.add('hidden');
@@ -1918,8 +1944,8 @@ document.addEventListener('drop', function(e){
 if(token) entrar();
 
 function irParaAdmin(){
-  const t = sessionStorage.getItem('m3d_token') || '';
-  if(t){ try{ sessionStorage.setItem('m3d_admin_token', t); }catch(e){} }
+  const t = lerTokenGlobal();
+  if(t) guardarTokenGlobal(t);
   window.location.href = 'admin.html';
 }
 

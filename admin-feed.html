@@ -451,7 +451,33 @@ const CATEGORIAS = [
   { id:'iniciante', label:'Iniciante',  emoji:'🧊' }
 ];
 
-let token = localStorage.getItem('m3d_token') || '';
+var CHAVES_TOKEN = ['m3d_admin_token', 'm3d_token'];
+function lerTokenGlobal(){
+  var i, t = '';
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = sessionStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = localStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  return '';
+}
+function guardarTokenGlobal(t){
+  CHAVES_TOKEN.forEach(function(k){
+    try{ localStorage.setItem(k, t); }catch(e){}
+    try{ sessionStorage.setItem(k, t); }catch(e){}
+  });
+}
+function limparTokenGlobal(){
+  var chaves = CHAVES_TOKEN.concat(['m3d_img_chave']);
+  chaves.forEach(function(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
+}
+let token = lerTokenGlobal();
 let posts = [];
 let editandoId = null;
 let imagemTemp = null;
@@ -552,7 +578,10 @@ function fazerLogin(){
     }
 
     token = t.token;
-    localStorage.setItem('m3d_token', token);
+    localStorage.setItem('m3d_admin_token', token);
+    guardarTokenGlobal(token);
+    sessionStorage.setItem('m3d_admin_token', token);
+    sessionStorage.setItem('m3d_token', token);
     entrar();
   })
   .catch(function(){
@@ -565,7 +594,10 @@ function fazerLogin(){
 
 function sair(){
   token = '';
-  localStorage.removeItem('m3d_token');
+  limparTokenGlobal();
+  localStorage.removeItem('m3d_admin_token');
+  sessionStorage.removeItem('m3d_token');
+  sessionStorage.removeItem('m3d_admin_token');
   document.getElementById('senha').value = '';
   document.getElementById('loginErr').style.display = 'none';
   document.getElementById('painel').classList.add('hidden');

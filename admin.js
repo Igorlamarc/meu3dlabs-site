@@ -37,7 +37,36 @@ var fotosCarregando = false;
 /* ===== 2. ESTADO GLOBAL ===== */
 var orcamentos = [];
 var lojaPedidos = [];
-var token = sessionStorage.getItem('m3d_admin_token');
+var token = (function(){
+  var chaves = ['m3d_admin_token', 'm3d_token'];
+  var i, t = '';
+  for (i = 0; i < chaves.length; i++){
+    try{ t = sessionStorage.getItem(chaves[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  for (i = 0; i < chaves.length; i++){
+    try{ t = localStorage.getItem(chaves[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  return null;
+})();
+
+/* Grava e limpa o token em todas as chaves e storages,
+   para os 4 painéis lerem o mesmo acesso. */
+function guardarTokenGlobal(t){
+  var chaves = ['m3d_admin_token', 'm3d_token'];
+  chaves.forEach(function(k){
+    try{ localStorage.setItem(k, t); }catch(e){}
+    try{ sessionStorage.setItem(k, t); }catch(e){}
+  });
+}
+function limparTokenGlobal(){
+  var chaves = ['m3d_admin_token', 'm3d_token', 'm3d_img_chave'];
+  chaves.forEach(function(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
+}
 var tipoAtivo = 'orcamentos';
 var novosIds = [];
 var filtroPrazoAtivo = 'todos';
@@ -420,7 +449,7 @@ function tentarLogin() {
   })
   .then(function(dados) {
     token = dados.token;
-    sessionStorage.setItem('m3d_admin_token', token);
+    guardarTokenGlobal(token);
     document.getElementById('loginOverlay').style.display = 'none';
     iniciar();
     registrarPush();
@@ -435,7 +464,7 @@ function tentarLogin() {
 }
 
 function sair() {
-  sessionStorage.removeItem('m3d_admin_token');
+  limparTokenGlobal();
   location.reload();
 }
 

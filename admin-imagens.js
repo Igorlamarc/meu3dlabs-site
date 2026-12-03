@@ -7,8 +7,39 @@ var API     = 'https://meu3dlabs-backend.onrender.com/api';
 var API_IMG = API + '/site-imagens';
 var API_UP  = API + '/loja/produtos/upload';
 
-var token = '';
-var chave = '';
+/* Acesso unificado com login.html e os outros painéis.
+   A "chave de edição" é a mesma já usada em admin-loja.js (STORY_KEY),
+   por isso não precisa mais ser digitada. */
+var CHAVE_PADRAO = 'm3dlabs2563';
+var CHAVES_TOKEN = ['m3d_admin_token', 'm3d_token'];
+
+function lerTokenGlobal(){
+  var i, t = '';
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = sessionStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  for (i = 0; i < CHAVES_TOKEN.length; i++){
+    try{ t = localStorage.getItem(CHAVES_TOKEN[i]) || ''; }catch(e){ t = ''; }
+    if (t) return t;
+  }
+  return '';
+}
+function guardarTokenGlobal(t){
+  CHAVES_TOKEN.forEach(function(k){
+    try{ localStorage.setItem(k, t); }catch(e){}
+    try{ sessionStorage.setItem(k, t); }catch(e){}
+  });
+}
+function lerChaveSalva(){
+  var c = '';
+  try{ c = sessionStorage.getItem('m3d_img_chave') || ''; }catch(e){}
+  if(!c){ try{ c = localStorage.getItem('m3d_img_chave') || ''; }catch(e){} }
+  return c || CHAVE_PADRAO;
+}
+
+var token = lerTokenGlobal();
+var chave = lerChaveSalva();
 var catalogo = [];
 var itens = {};
 var docs = {};
@@ -96,17 +127,14 @@ function entrar(){
   var elSenha = document.getElementById('senha');
   var elChave = document.getElementById('chaveEdicao');
   var btn = document.getElementById('btnLogin');
-
-  if(!elSenha || !elChave || !btn){
+  if(!elSenha || !btn){
     console.error('[admin-imagens] campos de login não encontrados');
     return;
   }
-
   var senha = elSenha.value.trim();
-  var ch = elChave.value.trim();
-
-  if(!senha || !ch){
-    erroLogin('Preencha a senha e a chave de edição.');
+  var ch = (elChave && elChave.value.trim()) || lerChaveSalva();
+  if(!senha){
+    erroLogin('Preencha a senha.');
     return;
   }
 
@@ -137,12 +165,9 @@ function entrar(){
 
     token = res.body.token;
     chave = ch;
-
-    try{
-      sessionStorage.setItem('m3d_token', token);
-      sessionStorage.setItem('m3d_img_chave', chave);
-    }catch(e){}
-
+    guardarTokenGlobal(token);
+    try{ localStorage.setItem('m3d_img_chave', chave); }catch(e){}
+    try{ sessionStorage.setItem('m3d_img_chave', chave); }catch(e){}
     abrirApp();
   })
   .catch(function(e){
@@ -156,10 +181,10 @@ function sair(){
   if(Object.keys(alterado).some(function(k){ return alterado[k]; })){
     if(!confirm('Há alterações não salvas. Sair agora e descartá-las?')) return;
   }
-  try{
-    sessionStorage.removeItem('m3d_img_chave');
-    sessionStorage.removeItem('m3d_token');
-  }catch(e){}
+  CHAVES_TOKEN.concat(['m3d_img_chave']).forEach(function(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
   location.reload();
 }
 
@@ -940,15 +965,17 @@ window.addEventListener('error', function(ev){
 });
 
 (function(){
-  var t = '';
-  var c = '';
-
-  try{
-    t = sessionStorage.getItem('m3d_token') || '';
-    c = sessionStorage.getItem('m3d_img_chave') || '';
-  }catch(e){}
-
-  if(t && c){
+  var t = lerTokenGlobal();
+  var c = lerChaveSalva();
+  /* Esconde o campo da chave: o acesso agora é só a senha */
+  var elChave = document.getElementById('chaveEdicao');
+  if(elChave){
+    elChave.value = c;
+    var wrap = elChave.previousElementSibling;
+    if(wrap && wrap.tagName === 'LABEL') wrap.style.display = 'none';
+    elChave.style.display = 'none';
+  }
+  if(t){
     token = t;
     chave = c;
     abrirApp();
