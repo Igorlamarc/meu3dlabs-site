@@ -2,7 +2,9 @@
 /* IMPORTANTE: carregar DEPOIS do loja-carrinho.js e ANTES do loja-pedido.js no loja.html */
 
 /* ================= API PIX ================= */
-var API_PEDIDOS = 'https://meu3dlabs-backend.onrender.com/api/loja';
+/* Nome exclusivo deste arquivo: loja-pedido.js também declara
+   "API_PEDIDOS" e sobrescrevia este valor, gerando /pedidos/pedidos/. */
+var API_LOJA_CHECKOUT = 'https://meu3dlabs-backend.onrender.com/api/loja';
 
 /* ================= CUPONS ================= */
 var CUPONS={
@@ -592,18 +594,38 @@ function copiarPixCopiaCola(){
 function marcarPixPago(codigo){
   var btn = document.querySelector('#modalBody button[onclick*="marcarPixPago"]');
   if(btn){ btn.disabled = true; btn.textContent = 'Registrando...'; }
-  fetch(API_PEDIDOS + '/pedidos/' + encodeURIComponent(codigo) + '/informar-pagamento', {
+
+  fetch(API_LOJA_CHECKOUT + '/pedidos/' + encodeURIComponent(codigo) + '/informar-pagamento', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' }
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
   })
-  .then(function(r){ return r.json().then(function(t){ return { ok: r.ok, t: t }; }); })
+  .then(function(r){ return r.text().then(function(t){
+    var d = {}; try{ d = JSON.parse(t); }catch(e){}
+    return { status: r.status, ok: r.ok, d: d };
+  }); })
   .then(function(res){
-    if(res.ok){
+    /* 200 = registrado */
+    if(res.status === 200){ irParaAcompanhamento(codigo); return; }
+
+    /* 409 = o status já saiu de "Aguardando pagamento".
+       Se já está em verificação, o aviso anterior valeu. */
+    var atual = String((res.d && res.d.status_atual) || '').toLowerCase();
+    if(res.status === 409 && atual.indexOf('verifica') !== -1){
       irParaAcompanhamento(codigo);
-    }else{
-      if(btn){ btn.disabled = false; btn.textContent = '✅ Já paguei'; }
-      if(typeof mostrarToast === 'function') mostrarToast('Não foi possível registrar. Tente novamente.', 'erro');
+      return;
     }
+
+    if(btn){ btn.disabled = false; btn.textContent = '✅ Já paguei'; }
+
+    var motivo = '';
+    if(res.status === 409) motivo = 'Este pedido não está mais aguardando pagamento (' + (res.d.status_atual || 'status alterado') + ').';
+    else if(res.status === 429) motivo = 'Muitas tentativas. Aguarde alguns minutos.';
+    else if(res.status === 404) motivo = 'Pedido não encontrado. Confira o número.';
+    else motivo = (res.d && (res.d.detalhe || res.d.erro)) || ('Erro ' + res.status);
+
+    if(typeof mostrarToast === 'function') mostrarToast(motivo, 'erro');
+    else alert(motivo);
   })
   .catch(function(){
     if(btn){ btn.disabled = false; btn.textContent = '✅ Já paguei'; }
