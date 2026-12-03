@@ -515,10 +515,10 @@
     var emailVal = emailEl ? emailEl.value.trim() : '';
     var emailOk = !emailVal || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
 
-    if(tipoCadastro === 'completo' && !emailVal){
+    if(!emailVal){
       mostrarErro('campoEmail', 'err-email');
       var errEm = $('err-email');
-      if(errEm) errEm.textContent = 'Informe um e-mail para criar sua conta.';
+      if(errEm) errEm.textContent = 'Informe um e-mail — é por ele que enviamos o orçamento e o acompanhamento.';
       ok = false;
     } else if(!emailOk){
       mostrarErro('campoEmail', 'err-email');

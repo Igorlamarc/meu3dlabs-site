@@ -29,7 +29,7 @@
   var MOD_STATUS = [
     { id: 'novo',        label: 'Novo',                     classe: 'status-novo' },
     { id: 'em-analise',  label: 'Em análise',               classe: 'status-em-analise' },
-    { id: 'orcamento',   label: 'Orçamento enviado',        classe: 'status-orcamento' },
+    { id: 'orcamento',   label: 'Valor do orçamento',        classe: 'status-orcamento' },
     { id: 'aprovado',    label: 'Aprovado',                 classe: 'status-aprovado' },
     { id: 'pago',        label: 'Pago',                     classe: 'status-pago' },
     { id: 'producao',    label: 'Em produção',              classe: 'status-producao' },
@@ -39,16 +39,18 @@
     { id: 'cancelado',   label: 'Cancelado',                classe: 'status-cancelado' }
   ];
 
+  /* Os ids do painel já são os ids gravados no banco.
+     Não traduzir — era isso que fazia o status voltar para "Novo". */
   var MAPA_STATUS_ACOMPANHAR = {
     'novo':        'novo',
-    'em-analise':  'em analise',
+    'em-analise':  'em-analise',
     'orcamento':   'orcamento',
     'aprovado':    'aprovado',
     'pago':        'pago',
     'producao':    'producao',
     'pronto':      'pronto',
     'transferido': 'transferido',
-    'recusado':    'sem-resposta',
+    'recusado':    'recusado',
     'cancelado':   'cancelado'
   };
 
@@ -935,9 +937,11 @@
     };
 
     if (sid === 'orcamento' || sid === 'aprovado') {
+      dados.valor = valor;
       dados.valor_orcamento = valor;
     }
     if (sid === 'pago') {
+      dados.valor = valor;
       dados.valor_pago = valor;
     }
 

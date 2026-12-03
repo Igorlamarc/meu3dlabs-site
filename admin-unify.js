@@ -177,7 +177,7 @@
           if (fim) return;
           fim = true;
           reject(new Error('timeout'));
-        }, 15000);
+        }, 45000);
         p.then(
           function (r) { if (!fim) { fim = true; clearTimeout(t); resolve(r); } },
           function (e) { if (!fim) { fim = true; clearTimeout(t); reject(e); } }

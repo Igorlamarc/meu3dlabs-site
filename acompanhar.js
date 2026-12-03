@@ -73,7 +73,7 @@ function mapearLoja(v){
 }
 
 function mapearEncomenda(v){
-  var s = String(v || '').toLowerCase().trim();
+  var s = String(v || '').toLowerCase().trim().replace(/-/g, ' ');
   if (['cancelado','cancelada','sem-resposta','sem resposta','sem_resposta'].indexOf(s) > -1) return -1;
   /* Recusado = encerrado, mesmo tratamento de sem-resposta */
   if (s === 'recusado' || s === 'recusada') return -1;
@@ -87,7 +87,7 @@ function mapearEncomenda(v){
 }
 
 function mapearConsultoria(v){
-  var s = String(v || '').toLowerCase().trim();
+  var s = String(v || '').toLowerCase().trim().replace(/-/g, ' ');
   if (['cancelado','cancelada','sem-resposta','sem resposta','sem_resposta'].indexOf(s) > -1) return -1;
   if (s.indexOf('finaliz') > -1) return 6;                          /* consultoria finalizada */
   if (s.indexOf('atendimento') > -1) return 5;                      /* em atendimento */
@@ -99,7 +99,7 @@ function mapearConsultoria(v){
 }
 
 function mapearAssistencia(v){
-  var s = String(v || '').toLowerCase().trim();
+  var s = String(v || '').toLowerCase().trim().replace(/-/g, ' ');
   if (['cancelado','cancelada','sem-resposta','sem resposta','sem_resposta'].indexOf(s) > -1) return -1;
   if (s.indexOf('finaliz') > -1) return 5;                          /* finalizado */
   if (s.indexOf('aguardando pe') > -1 || s.indexOf('aguardandopeca') > -1) return 4;
@@ -118,7 +118,7 @@ function mapearStatus(servico, statusBruto){
 
 /* ==================== RÓTULO DA PILL ==================== */
 function tradPill(servico, s){
-  var k = String(s || '').toLowerCase().trim();
+  var k = String(s || '').toLowerCase().trim().replace(/-/g, ' ');
 
   if (servico === 'loja'){
     if (k.indexOf('não identificado') > -1 || k.indexOf('nao identificado') > -1) return '⚠️ Pix não identificado';
@@ -236,6 +236,9 @@ function informarPixPago(btn){
   if (!numero) return;
   var rotulo = btn ? btn.textContent : '';
   if (btn){ btn.disabled = true; btn.textContent = 'Registrando…'; }
+
+  var msg = document.getElementById('buscaMsg');
+
   fetch(API_LOJA_PEDIDO + encodeURIComponent(numero) + '/informar-pagamento', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -250,32 +253,39 @@ function informarPixPago(btn){
   })
   .then(function(res){
     if (res.status === 200){
-      var msg = document.getElementById('buscaMsg');
-      if (msg){
-        msg.className = 'busca-msg ok';
-        msg.textContent = 'Aviso registrado! Vamos conferir seu Pix.';
-      }
-      if (window.ultimoPedido && window.ultimoTipo){
-        exibirPedido(window.ultimoPedido, window.ultimoTipo, numero);
-      } else {
-        buscarPedido();
-      }
+      if (msg){ msg.className = 'busca-msg ok'; msg.textContent = 'Aviso registrado! Vamos conferir seu Pix.'; }
+      buscarPedido();
       return;
     }
+
+    /* 409 = o status já saiu de "Aguardando pagamento".
+       Se já está em verificação, o aviso anterior valeu — trata como sucesso. */
+    if (res.status === 409 && String(res.dados.status_atual || '').toLowerCase().indexOf('verifica') !== -1){
+      if (msg){ msg.className = 'busca-msg ok'; msg.textContent = 'Aviso já registrado! Estamos conferindo seu Pix.'; }
+      buscarPedido();
+      return;
+    }
+
     if (btn){ btn.disabled = false; btn.textContent = rotulo; }
-    var motivo = (res.dados && (res.dados.detalhe || res.dados.erro)) || ('HTTP ' + res.status);
-    var msg2 = document.getElementById('buscaMsg');
-    if (msg2){
-      msg2.className = 'busca-msg erro';
-      msg2.textContent = 'Não foi possível registrar: ' + motivo;
+
+    if (msg){
+      msg.className = 'busca-msg erro';
+      if (res.status === 429){
+        msg.textContent = 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+      } else if (res.status === 409){
+        msg.textContent = 'Este pedido não está mais aguardando pagamento (status atual: '
+          + (res.dados.status_atual || 'desconhecido') + ').';
+      } else {
+        msg.textContent = 'Não foi possível registrar: '
+          + ((res.dados && (res.dados.detalhe || res.dados.erro)) || ('HTTP ' + res.status));
+      }
     }
   })
   .catch(function(){
     if (btn){ btn.disabled = false; btn.textContent = rotulo; }
-    var msg3 = document.getElementById('buscaMsg');
-    if (msg3){
-      msg3.className = 'busca-msg erro';
-      msg3.textContent = 'Não foi possível registrar agora. Tente novamente.';
+    if (msg){
+      msg.className = 'busca-msg erro';
+      msg.textContent = 'Não foi possível registrar agora. Tente novamente.';
     }
   });
 }
@@ -460,9 +470,11 @@ function buscarPedido(){
   msg.className = 'busca-msg carregando';
   msg.textContent = 'Consultando seu pedido…';
 
-  fetch(API_LOJA_PEDIDO + encodeURIComponent(alvo))
+  fetch(API_LOJA_PEDIDO + encodeURIComponent(alvo) + '/status')
     .then(function(r){
-      if (r.status === 404){
+      /* 404 = não é pedido da loja; 410 = rota antiga descontinuada.
+         Em ambos os casos, tenta a consulta de orçamentos. */
+      if (r.status === 404 || r.status === 410){
         return fetch(API_ORC_PEDIDO + encodeURIComponent(alvo)).then(function(r2){
           if (r2.status === 404) return null;
           if (!r2.ok) throw { tipo:'servidor' };
@@ -470,7 +482,11 @@ function buscarPedido(){
         });
       }
       if (!r.ok) throw { tipo:'servidor' };
-      return r.json().then(function(j){ return { dados:j, tipo:'loja' }; });
+      return r.json().then(function(j){
+        /* /status devolve { ok:true, pedido:{...} } — desembrulha */
+        var ped = (j && j.pedido) ? j.pedido : j;
+        return { dados: ped, tipo:'loja' };
+      });
     })
     .then(function(res){
       if (!res){

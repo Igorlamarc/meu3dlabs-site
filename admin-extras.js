@@ -1071,22 +1071,86 @@ function instalarHookStatus(){
   if(_mudarStatusOriginal)return;
   if(typeof window.mudarStatus!=='function')return;
   _mudarStatusOriginal=window.mudarStatus;
+
   window.mudarStatus=function(id,novoStatus,extras){
-    return _mudarStatusOriginal.call(this,id,novoStatus,extras);
+    var alvo=String(novoStatus||'').toLowerCase();
+    var aba=(window.tipoAtivo||'orcamentos');
+
+    var pedeValorCompleto =
+        (aba==='orcamentos'  && alvo==='aprovado') ||
+        (aba==='consultoria' && alvo==='aguardando-pagamento');
+
+    var pedeSoValor =
+        (aba==='consultoria' && alvo==='consultoria-paga');
+
+    if((pedeValorCompleto || pedeSoValor) && typeof window.abrirValorModal==='function'){
+      window.abrirValorModal(id,function(){
+        return _mudarStatusOriginal.call(window,id,novoStatus,extras);
+      }, pedeSoValor);
+      return Promise.resolve();
+    }
+    return _mudarStatusOriginal.call(window,id,novoStatus,extras);
   };
 }
 
-/* ---------- VALOR COM SINAL ---------- */
-window.abrirValorModal=function(id,callback){
-  var p=null;
-  listaPedidos().forEach(function(x){if(String(x.id)===String(id))p=x;});
+/* ---------- VALOR COM SINAL (valor pago editável) ---------- */
+var SINAL_PCT_PADRAO = 30;
+var VAL_SO_VALOR = false;
+
+function valorNumerico(txt){
+  var t = String(txt == null ? '' : txt).replace(/\./g, '').replace(',', '.');
+  var n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+function pedidoDaLista(id){
+  var achado = null;
+  listaPedidos().forEach(function(x){ if(String(x.id)===String(id)) achado = x; });
+  return achado;
+}
+
+/* Campo "Quanto o cliente pagou" — escondido quando só se define o valor */
+function montarCampoSinal(){
+  var existente = document.getElementById('valorSinalBox');
+  if(existente) return existente;
+
+  var refSaldo = document.getElementById('saldoValor');
+  if(!refSaldo) return null;
+  var linhaSaldo = refSaldo.parentNode;
+  if(!linhaSaldo || !linhaSaldo.parentNode) return null;
+
+  var box = document.createElement('div');
+  box.id = 'valorSinalBox';
+  box.style.cssText = 'margin:16px 0 0;';
+  box.innerHTML =
+      '<label style="display:block;font-size:12px;font-weight:800;color:#5a6472;'
+    + 'text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">'
+    + 'Quanto o cliente pagou (R$)</label>'
+    + '<input type="text" id="valorSinalInput" inputmode="decimal" placeholder="0,00" '
+    + 'style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d8dfea;'
+    + 'border-radius:10px;font-size:16px;font-weight:700;color:#0f1e3d;background:#fff;">'
+    + '<p style="margin:8px 0 0;font-size:12px;color:#8a94a8;line-height:1.5;">'
+    + 'Digite o valor real pago. Pode ser sinal parcial, 50% ou o valor integral.</p>';
+
+  linhaSaldo.parentNode.insertBefore(box, linhaSaldo.nextSibling);
+
+  document.getElementById('valorSinalInput').addEventListener('input', function(){
+    window.recalcularSinal();
+  });
+
+  return box;
+}
+
+window.abrirValorModal=function(id,callback,somenteValor){
+  var p=pedidoDaLista(id);
   if(!p)return;
 
   VAL_ID=id;
   VAL_CALLBACK=callback||null;
+  VAL_SO_VALOR=!!somenteValor;
 
   var m=document.getElementById('valorMeta');
-  if(m)m.textContent='Pedido '+(p.pedido_id||('#'+id))+' · '+(p.nome_cliente||'cliente')+' · '+(p.quantidade||1)+' un.';
+  if(m)m.textContent='Pedido '+(p.pedido_id||('#'+id))+' · '
+    +(p.nome_cliente||'cliente')+' · '+(p.quantidade||1)+' un.';
 
   var inp=document.getElementById('valorInput');
   if(inp)inp.value=p.valor?String(p.valor).replace('.',','):'';
@@ -1096,25 +1160,56 @@ window.abrirValorModal=function(id,callback){
     sug.innerHTML='';
     [100,150,200,270,350,500].forEach(function(v){
       var b=document.createElement('button');
-      b.type='button';b.className='valor-sug';b.textContent=fmtBRL(v);
-      b.onclick=function(){if(inp)inp.value=v.toFixed(2).replace('.',',');window.recalcularSinal();};
+      b.type='button';
+      b.className='vm-sug';
+      b.textContent='R$ '+v;
+      b.onclick=function(){
+        if(inp)inp.value=String(v).replace('.',',');
+        window.recalcularSinal();
+      };
       sug.appendChild(b);
     });
   }
 
-  window.recalcularSinal();
-
   var ov=document.getElementById('valorOverlay');
-  if(ov)ov.classList.add('show');
+  if(ov){
+    ov.classList.add('show');
+    var lbls=ov.querySelectorAll('.sinal-lbl');
+    if(lbls&&lbls[0])lbls[0].textContent = VAL_SO_VALOR ? 'Valor do orçamento' : 'Sinal / valor pago';
+  }
+
+  var boxSinal=montarCampoSinal();
+  if(boxSinal)boxSinal.style.display = VAL_SO_VALOR ? 'none' : '';
+
+  var si=document.getElementById('valorSinalInput');
+  if(si)si.value = VAL_SO_VALOR ? '' : (p.valor_pago?String(p.valor_pago).replace('.',','):'');
+
+  window.recalcularSinal();
   setTimeout(function(){if(inp)inp.focus();},120);
 };
 
 window.recalcularSinal=function(){
-  var el=document.getElementById('valorInput');
-  var txt=String(el?el.value:'').replace(/\./g,'').replace(',','.');
-  var total=parseFloat(txt)||0;
-  var sinal=total*SINAL_PCT/100;
+  var total=valorNumerico((document.getElementById('valorInput')||{}).value);
+
+  if(VAL_SO_VALOR){
+    var sv0=document.getElementById('sinalValor');
+    var sd0=document.getElementById('saldoValor');
+    if(sv0)sv0.textContent=fmtBRL(total);
+    if(sd0)sd0.textContent=fmtBRL(0);
+    return;
+  }
+
+  var si=document.getElementById('valorSinalInput');
+  var sinal=si?valorNumerico(si.value):0;
+
+  if(si && !String(si.value||'').trim() && total>0){
+    sinal=total*SINAL_PCT_PADRAO/100;
+  }
+  if(sinal>total)sinal=total;
+
   var saldo=total-sinal;
+  if(saldo<0)saldo=0;
+
   var sv=document.getElementById('sinalValor');
   var sd=document.getElementById('saldoValor');
   if(sv)sv.textContent=fmtBRL(sinal);
@@ -1124,7 +1219,9 @@ window.recalcularSinal=function(){
 window.fecharValorModal=function(){
   var ov=document.getElementById('valorOverlay');
   if(ov)ov.classList.remove('show');
-  VAL_ID=null;VAL_CALLBACK=null;
+  var si=document.getElementById('valorSinalInput');
+  if(si)si.value='';
+  VAL_ID=null;VAL_CALLBACK=null;VAL_SO_VALOR=false;
 };
 
 window.mascaraValor=function(el){
@@ -1136,37 +1233,67 @@ window.mascaraValor=function(el){
 
 window.confirmarValor=function(){
   if(!VAL_ID)return;
-  var el=document.getElementById('valorInput');
-  var txt=String(el?el.value:'').replace(/\./g,'').replace(',','.');
-  var total=parseFloat(txt);
-  if(isNaN(total)||total<=0){alert('Informe um valor total válido maior que zero.');return;}
+
+  var total=valorNumerico((document.getElementById('valorInput')||{}).value);
+  if(!(total>0)){alert('Informe um valor válido maior que zero.');return;}
 
   var idAtual=VAL_ID;
+  var apenasValor=VAL_SO_VALOR;
   var cb=VAL_CALLBACK;
   var btn=document.querySelector('#valorOverlay .vm-copiar');
   if(btn){btn.disabled=true;btn.textContent='Salvando...';}
 
-  var sinal=total*SINAL_PCT/100;
-  var pagamentos=[{valor:sinal,ts:Date.now(),obs:'Sinal '+SINAL_PCT+'% (automático)'}];
+  var corpo={valor:total};
+
+  if(!apenasValor){
+    var si=document.getElementById('valorSinalInput');
+    var sinal=si?valorNumerico(si.value):0;
+    if(sinal>total){
+      alert('O valor pago não pode ser maior que o total.');
+      if(si)si.focus();
+      if(btn){btn.disabled=false;btn.textContent='✅ Confirmar e aprovar';}
+      return;
+    }
+
+    var ped=pedidoDaLista(idAtual);
+    var anteriores=(ped&&Array.isArray(ped.pagamentos))?ped.pagamentos.slice():[];
+    var pagoAntes=0;
+    anteriores.forEach(function(x){pagoAntes+=parseFloat(x.valor)||0;});
+    var pagamentos=anteriores.slice();
+    var pagoTotal=pagoAntes;
+
+    if(sinal>pagoAntes){
+      pagamentos.push({valor:sinal-pagoAntes,ts:Date.now(),obs:'Sinal / entrada'});
+      pagoTotal=sinal;
+    }
+
+    corpo.valor_pago=pagoTotal;
+    corpo.pagamentos=pagamentos;
+    corpo.percentual_sinal=total>0?Math.round(sinal/total*100):0;
+  }
 
   fetch(apiBase()+'/orcamentos/'+idAtual,{
     method:'PUT',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+tokenAtual()},
-    body:JSON.stringify({valor:total,valor_pago:sinal,pagamentos:pagamentos,percentual_sinal:SINAL_PCT})
+    body:JSON.stringify(corpo)
   })
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(){
     window.fecharValorModal();
     if(typeof window.carregarPedidos==='function')window.carregarPedidos();
-    if(typeof window.mostrarToast==='function')window.mostrarToast('💰 Total '+fmtBRL(total)+' · sinal '+fmtBRL(sinal));
-    else alert('💰 Valor registrado!');
+    if(typeof window.mostrarToast==='function'){
+      window.mostrarToast('💰 Valor '+fmtBRL(total)+' registrado');
+    }else{
+      alert('💰 Valor registrado: '+fmtBRL(total));
+    }
     if(cb)setTimeout(cb,150);
   })
   .catch(function(e){
     if(btn){btn.disabled=false;btn.textContent='✅ Confirmar e aprovar';}
-    alert('Não foi possível salvar: '+e.message+'\n\nConfirme backend e colunas do Supabase.');
+    alert('Não foi possível salvar: '+e.message);
   });
 };
+
 
 /* ---------- 6. MODAL PAGAMENTOS ---------- */
 window.abrirPagamentos=function(id){
