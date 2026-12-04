@@ -311,6 +311,12 @@ function gerarPedido(){
   function mostrarPronto(totaisConf){
     if(btn){btn.disabled=false;btn.textContent='Finalizar pedido';}
     m3dAjustesSeguidos = 0;
+    /* CRM: este carrinho virou pedido — sai da lista de abandonados */
+    try{
+      if(typeof window.m3lCarrinhoConvertido==='function'){
+        window.m3lCarrinhoConvertido(pedidoAtual.numero);
+      }
+    }catch(e){}
     /* registra pedido + peças na conta (libera a avaliação em qualquer aparelho) */
     try{
       var _slugs = itens.map(function(i){return i.slug;}).filter(Boolean);

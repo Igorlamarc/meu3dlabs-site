@@ -992,6 +992,49 @@ window.m3lAbrirLogin=function(){
     }).catch(function(e){ console.warn('loja-login: não marcou comprados',e); });
   };
 
+  /* ============================================================
+     CARRINHO NA NUVEM (base do Admin Carrinhos)
+     Grava o carrinho do cliente logado para o CRM do admin.
+     ============================================================ */
+  var m3lTimerCarrinho = null;
+  window.m3lSincronizarCarrinho = function(itens, total){
+    if(!db || !auth.currentUser || auth.currentUser.uid == null) return;
+    clearTimeout(m3lTimerCarrinho);
+    m3lTimerCarrinho = setTimeout(function(){
+      if(!auth.currentUser) return;
+      var u = auth.currentUser;
+      var lista = (itens || []).map(function(i){
+        return {
+          nome: i.nome || '',
+          cor: i.cor || '',
+          qtd: parseInt(i.qtd, 10) || 1,
+          preco: parseFloat(i.precoNum) || 0,
+          img: i.img || ''
+        };
+      });
+      var ref = db.collection('carrinhos').doc(u.uid);
+      ref.set({
+        uid: u.uid,
+        email: u.email || '',
+        nome: String((window.m3lUser && window.m3lUser.nome) || u.displayName || '').trim(),
+        fone: String(((window.m3lUser && window.m3lUser.fone) || '')).replace(/\D/g, ''),
+        itens: lista,
+        total: parseFloat(total) || 0,
+        atualizado: Date.now(),
+        convertido: false
+      }, { merge: true })
+      .catch(function(e){ console.warn('loja-login: carrinho não sincronizado', e); });
+    }, 3000);
+  };
+
+  window.m3lCarrinhoConvertido = function(numeroPedido){
+    if(!db || !auth.currentUser) return Promise.resolve();
+    return db.collection('carrinhos').doc(auth.currentUser.uid)
+      .set({ convertido: true, pedidoNumero: String(numeroPedido || ''), convertidoEm: Date.now() }, { merge: true })
+      .catch(function(){});
+  };
+
+
   /* Registra o pedido completo na conta (libera avaliação em qualquer aparelho) */
   window.m3lRegistrarPedidoCompra=function(numero,info){
     if(!db||!auth.currentUser||!auth.currentUser.uid) return Promise.resolve();

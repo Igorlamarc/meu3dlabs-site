@@ -61,7 +61,11 @@
     cpfInputWrap: document.getElementById('cpfInputWrap'),
     cpfLocked:    document.getElementById('fCpfLocked'),
     cpfLockTag:   document.getElementById('cpfLockTag'),
-    cpfHint:      document.getElementById('cpfHint')
+    cpfHint:      document.getElementById('cpfHint'),
+    nascAddBtn:    document.getElementById('nascAddBtn'),
+    nascInputWrap: document.getElementById('nascInputWrap'),
+    nascLockTag:   document.getElementById('nascLockTag'),
+    hintNasc:      document.getElementById('hintNasc')
   };
 
   /* ==================== 4. HELPERS ==================== */
@@ -281,6 +285,7 @@
     if (el.fotoIniciais) el.fotoIniciais.textContent = iniciais(nome);
   }
 
+  /* renderNasc é chamado dentro de preencherFormulario via wrapper abaixo */
   function preencherFormulario(p) {
     var set = function (id, val) {
       var i = document.getElementById(id);
@@ -298,6 +303,7 @@
     set('fComp',     p.complemento);
     set('fBairro',   p.bairro);
     set('fCidade',   p.cidade ? (p.cidade + (p.uf ? ' - ' + p.uf : '')) : '');
+    renderNasc(p.nascimentoDia, p.nascimentoMes);
   }
 
   /* ==================== 7. CPF ==================== */
@@ -394,6 +400,87 @@
         });
     });
   }
+
+  /* ==================== 7.1 DATA DE NASCIMENTO ==================== */
+  function renderNasc(dia, mes) {
+    var btn    = el.nascAddBtn;
+    var wrap   = el.nascInputWrap;
+    var tag    = el.nascLockTag;
+    var hint   = el.hintNasc;
+    var campo  = document.getElementById('fNasc');
+    if (!btn || !wrap) return;
+
+    if (dia && mes) {
+      if (campo) campo.value = dia + ' de ' + mesesN[mes - 1];
+      btn.style.display = 'none';
+      wrap.style.display = 'none';
+      if (tag) tag.style.display = '';
+      if (hint) {
+        hint.textContent = 'Usada no cupom de aniversário. Para corrigir, fale com a gente no WhatsApp.';
+        hint.className = 'hint bloq';
+      }
+    } else {
+      if (campo) campo.value = '—';
+      btn.style.display = '';
+      wrap.style.display = 'none';
+      if (tag) tag.style.display = 'none';
+      if (hint) {
+        hint.textContent = 'Usada no cupom de aniversário. O cupom vale só no dia do seu aniversário.';
+        hint.className = 'hint';
+      }
+    }
+  }
+
+  if (el.nascAddBtn) {
+    el.nascAddBtn.addEventListener('click', function () {
+      el.nascAddBtn.style.display = 'none';
+      el.nascInputWrap.style.display = 'flex';
+      var d = document.getElementById('fNascDia');
+      if (d) { d.value = ''; d.focus(); }
+      var m = document.getElementById('fNascMes');
+      if (m) m.value = '';
+    });
+  }
+
+  var nascCancel = document.getElementById('nascCancel');
+  if (nascCancel) {
+    nascCancel.addEventListener('click', function () {
+      el.nascInputWrap.style.display = 'none';
+      el.nascAddBtn.style.display = '';
+    });
+  }
+
+  var nascSave = document.getElementById('nascSave');
+  if (nascSave) {
+    nascSave.addEventListener('click', function () {
+      var dia = parseInt((document.getElementById('fNascDia') || {}).value, 10);
+      var mes = parseInt((document.getElementById('fNascMes') || {}).value, 10);
+      var e = validarAniversario(dia, mes);
+      if (e) { mostrarToast(e, 'err'); return; }
+      if (!db || !uidAtual) { mostrarToast('Sessão expirada — entre novamente.', 'err'); return; }
+      var btn = nascSave;
+      var rotulo = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+      db.collection('clientes').doc(uidAtual)
+        .set({ nascimentoDia: dia, nascimentoMes: mes }, { merge: true })
+        .then(function () {
+          if (perfil) { perfil.nascimentoDia = dia; perfil.nascimentoMes = mes; }
+          if (perfilOriginal) { perfilOriginal.nascimentoDia = dia; perfilOriginal.nascimentoMes = mes; }
+          renderNasc(dia, mes);
+          mostrarToast('Data de nascimento salva.', 'ok');
+          btn.disabled = false;
+          btn.textContent = rotulo;
+        })
+        .catch(function (err) {
+          console.error('minha-conta: erro ao salvar nascimento', err);
+          mostrarToast('Não foi possível salvar a data. Tente novamente.', 'err');
+          btn.disabled = false;
+          btn.textContent = rotulo;
+        });
+    });
+  }
+
 
   /* ==================== 8. FOTO COM RECORTE ==================== */
 

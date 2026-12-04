@@ -261,9 +261,34 @@
               </div>
 
               <div class="field">
-                <label for="fNasc">Data de nascimento <span class="lock">🔒 não editável</span></label>
+                <label for="fNasc">Data de nascimento <span class="lock" id="nascLockTag" style="display:none;">🔒 não editável</span></label>
                 <input type="text" id="fNasc" name="nascimento" disabled placeholder="—">
-                <span class="hint bloq">Usada no cupom de aniversário. Para corrigir, fale com a gente no WhatsApp.</span>
+                <button type="button" class="cpf-add-btn" id="nascAddBtn" style="display:none;">
+                  <span class="cpf-add-ico">+</span> Adicionar data de nascimento
+                </button>
+                <div class="cpf-input-wrap" id="nascInputWrap" style="display:none;">
+                  <input type="number" id="fNascDia" placeholder="Dia" min="1" max="31" inputmode="numeric">
+                  <select id="fNascMes" class="mc-acesso-input">
+                    <option value="">Mês</option>
+                    <option value="1">Janeiro</option>
+                    <option value="2">Fevereiro</option>
+                    <option value="3">Março</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Maio</option>
+                    <option value="6">Junho</option>
+                    <option value="7">Julho</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                  </select>
+                  <div class="cpf-actions">
+                    <button type="button" class="cpf-btn-cancel" id="nascCancel">Cancelar</button>
+                    <button type="button" class="cpf-btn-save" id="nascSave">Salvar data</button>
+                  </div>
+                </div>
+                <span class="hint" id="hintNasc">Usada no cupom de aniversário. O cupom vale só no dia do seu aniversário.</span>
               </div>
 
               <div class="field full">

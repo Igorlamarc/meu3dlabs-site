@@ -4431,3 +4431,257 @@ async function storyRemuxar(blob, duracaoSeg){
     });
   }
 })();
+
+/* ============================================================
+   ADMIN CARRINHOS — CRM de carrinhos abandonados
+   Lê a coleção "carrinhos" do Firestore.
+   Marcação de "contatado" fica no navegador do admin.
+   ============================================================ */
+(function(){
+  var VER='10.12.2';
+  var CFG={
+    apiKey:"AIzaSyAZwBSpyU9KAsrvqjVaFIShbdhoPu-C11s",
+    authDomain:"meu3dlabs-loja.firebaseapp.com",
+    projectId:"meu3dlabs-loja",
+    storageBucket:"meu3dlabs-loja.firebasestorage.app",
+    messagingSenderId:"429562795244",
+    appId:"1:429562795244:web:d9d54e2b30941ab8eb81c9"
+  };
+  var CHAVE_CONTATO='m3d_carrinhos_contatados';
+  var pronto=false, carregando=false, db=null, todos=[], filtro='abertos';
+
+  function fb(cb){
+    if(pronto){ cb(); return; }
+    if(carregando){ setTimeout(function(){ fb(cb); },150); return; }
+    carregando=true;
+    var urls=[
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-firestore-compat.js'
+    ];
+    var i=0;
+    (function next(){
+      if(i>=urls.length){
+        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
+        db=firebase.firestore();
+        pronto=true; carregando=false; cb();
+        return;
+      }
+      var s=document.createElement('script');
+      s.src=urls[i++];
+      s.onload=next;
+      s.onerror=function(){ carregando=false; };
+      document.head.appendChild(s);
+    })();
+  }
+
+  function garantirAuth(){
+    var a=firebase.auth();
+    if(a.currentUser) return Promise.resolve(a.currentUser);
+    return a.signInAnonymously().then(function(c){ return c.user; });
+  }
+
+  function contatados(){
+    try{ var l=JSON.parse(localStorage.getItem(CHAVE_CONTATO)||'{}'); return l&&typeof l==='object'?l:{}; }
+    catch(e){ return {}; }
+  }
+  function marcarContatado(uid){
+    var m=contatados(); m[uid]=Date.now();
+    try{ localStorage.setItem(CHAVE_CONTATO,JSON.stringify(m)); }catch(e){}
+  }
+
+  function injetar(){
+    if(document.getElementById('btnCarrinhos')) return true;
+    var alvo=document.getElementById('btnAvaliacoes')||document.getElementById('btnNoturno');
+    if(!alvo||!alvo.parentNode) return false;
+    var b=document.createElement('button');
+    b.id='btnCarrinhos';
+    b.type='button';
+    b.textContent='🛒 Carrinhos';
+    b.title='Ver carrinhos abandonados e recuperar clientes';
+    b.style.cssText='background:#1f6feb;border:none;color:#fff;padding:10px 16px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;';
+    b.onclick=abrir;
+    alvo.parentNode.insertBefore(b, alvo.nextSibling);
+    return true;
+  }
+  var tent=0;
+  var timer=setInterval(function(){ if(injetar()||++tent>40) clearInterval(timer); },600);
+
+  function escT(v){
+    return String(v==null?'':v).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function money(v){
+    v=parseFloat(v)||0;
+    return 'R$ '+v.toFixed(2).replace('.',',');
+  }
+  function quando(ts){
+    var d=Math.floor((Date.now()-(parseInt(ts,10)||0))/60000);
+    if(d<1) return 'agora';
+    if(d<60) return 'há '+d+' min';
+    var h=Math.floor(d/60);
+    if(h<24) return 'há '+h+'h';
+    var di=Math.floor(h/24);
+    return 'há '+di+(di>1?' dias':' dia');
+  }
+  function foneFmt(f){
+    var d=String(f||'').replace(/\D/g,'');
+    if(d.length<10) return d||'sem telefone';
+    return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7,11);
+  }
+
+  function abrir(){
+    if(document.getElementById('carOverlay')) return;
+    var ov=document.createElement('div');
+    ov.id='carOverlay';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,30,61,.66);backdrop-filter:blur(3px);z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;';
+    ov.innerHTML=
+      '<div style="background:#fff;border-radius:18px;max-width:880px;width:100%;padding:24px 22px;box-shadow:0 22px 64px rgba(15,30,61,.4);font-family:inherit;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;">'
+        + '<div style="font-size:19px;font-weight:800;color:#0f1e3d;">🛒 Carrinhos abandonados</div>'
+        + '<div style="display:flex;gap:8px;align-items:center;">'
+          + '<button type="button" id="carAtualizar" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">↻ Atualizar</button>'
+          + '<button type="button" id="carFechar" style="width:36px;height:36px;border-radius:50%;border:1px solid #e2e6ee;background:#fff;font-size:17px;cursor:pointer;color:#0f1e3d;">✕</button>'
+        + '</div>'
+      + '</div>'
+      + '<div style="font-size:12.5px;color:#5a6472;line-height:1.55;margin-bottom:12px;">Clientes logados que montaram carrinho e não finalizaram. Só aparecem carrinhos com mais de 30 minutos.</div>'
+      + '<div id="carFiltros" style="display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;">'
+        + '<button type="button" data-f="abertos" style="background:#0f1e3d;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Abertos</button>'
+        + '<button type="button" data-f="contatados" style="background:#eef1f6;color:#0f1e3d;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Contatados</button>'
+        + '<button type="button" data-f="convertidos" style="background:#eef1f6;color:#0f1e3d;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Convertidos</button>'
+        + '<button type="button" data-f="todos" style="background:#eef1f6;color:#0f1e3d;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Todos</button>'
+      + '</div>'
+      + '<div id="carCorpo" style="font-size:13px;color:#5a6472;line-height:1.6;">Carregando…</div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    document.getElementById('carFechar').onclick=function(){ ov.remove(); };
+    document.getElementById('carAtualizar').onclick=function(){ carregar(); };
+    ov.querySelectorAll('#carFiltros button').forEach(function(b){
+      b.onclick=function(){
+        filtro=b.getAttribute('data-f');
+        ov.querySelectorAll('#carFiltros button').forEach(function(x){
+          var on=x.getAttribute('data-f')===filtro;
+          x.style.background=on?'#0f1e3d':'#eef1f6';
+          x.style.color=on?'#fff':'#0f1e3d';
+        });
+        pintar();
+      };
+    });
+    fb(function(){ carregar(); });
+  }
+
+  function carregar(){
+    var corpo=document.getElementById('carCorpo');
+    if(corpo) corpo.textContent='Carregando carrinhos…';
+    garantirAuth().then(function(){
+      return db.collection('carrinhos').orderBy('atualizado','desc').limit(200).get();
+    }).then(function(snap){
+      todos=[];
+      snap.forEach(function(d){
+        var o=d.data()||{};
+        o.__id=d.id;
+        todos.push(o);
+      });
+      pintar();
+    }).catch(function(e){
+      console.error('carrinhos:',e);
+      if(corpo){
+        corpo.innerHTML='<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">'
+        + 'Não foi possível carregar. Confira se as regras do Firestore para a coleção <b>carrinhos</b> foram publicadas e se o login anônimo está ativo.</div>';
+      }
+    });
+  }
+
+  function mensagem(c){
+    var itens=(c.itens||[]);
+    var lista=itens.map(function(i){
+      return i.qtd+'x '+i.nome+(i.cor?' ('+i.cor+')':'');
+    }).join(', ');
+    var primeiro=(itens[0]&&itens[0].nome)||'sua peça';
+    var nome=String(c.nome||'').trim().split(/\s+/)[0]||'tudo bem';
+    return 'Oi, '+nome+'! Vi que você deixou '+primeiro+' no carrinho aqui na Meu 3D Labs. '
+      + (itens.length>1?'Junto com '+lista+'. ':'')
+      + 'Ainda está disponível — quer que eu reserve para você?';
+  }
+
+  function pintar(){
+    var corpo=document.getElementById('carCorpo');
+    if(!corpo) return;
+    var map=contatados();
+    var MIN=30*60*1000;
+    var lista=todos.filter(function(c){
+      var idade=Date.now()-(parseInt(c.atualizado,10)||0);
+      var feito=!!c.convertido;
+      var cont=!!map[c.__id];
+      if(filtro==='convertidos') return feito;
+      if(filtro==='contatados') return !feito && cont;
+      if(filtro==='abertos') return !feito && !cont && idade>MIN;
+      return true;
+    });
+
+    if(!lista.length){
+      corpo.innerHTML='<div style="background:#eaf6ee;border:1px solid #cbe5d2;border-radius:10px;padding:14px 16px;color:#186a35;font-weight:700;">'
+        + (filtro==='abertos'?'Nenhum carrinho abandonado agora. 🎉':'Nada nesta aba.')+'</div>';
+      return;
+    }
+
+    var h='';
+    lista.forEach(function(c){
+      var itens=(c.itens||[]);
+      var cont=!!map[c.__id];
+      var feito=!!c.convertido;
+      var zap=String(c.fone||'').replace(/\D/g,'');
+      var msg=mensagem(c);
+      var etq = feito
+        ? '<span style="background:#eaf6ee;color:#186a35;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">✅ Convertido</span>'
+        : (cont?'<span style="background:#fff4d6;color:#8a5a00;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">📨 Contatado</span>':'');
+
+      h+='<div style="border:1px solid #e2e6ee;border-radius:13px;padding:14px 15px;margin-bottom:11px;background:#fff;">'
+        + '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;">'
+          + '<strong style="font-size:13.5px;color:#0f1e3d;">'+escT(c.nome||'Cliente sem nome')+'</strong>'
+          + etq
+          + '<span style="font-size:11.5px;color:#8a94a8;margin-left:auto;">'+quando(c.atualizado)+'</span>'
+        + '</div>'
+        + '<div style="font-size:12.5px;color:#5a6472;margin-bottom:6px;">'+escT(foneFmt(c.fone))+(c.email?' · '+escT(c.email):'')+'</div>'
+        + '<div style="font-size:12.5px;color:#3d4856;line-height:1.6;margin-bottom:6px;">'
+          + itens.map(function(i){
+              return escT(i.qtd+'x '+i.nome+(i.cor?' ('+i.cor+')':''));
+            }).join(' · ')
+        + '</div>'
+        + '<div style="font-size:14px;font-weight:800;color:#f26522;margin-bottom:10px;">'+money(c.total)+'</div>';
+
+      if(!feito && zap){
+        h+='<div style="display:flex;gap:7px;flex-wrap:wrap;">'
+          + '<a href="https://wa.me/55'+zap+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" '
+            + 'style="background:#25d366;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none;">📱 Abrir WhatsApp</a>'
+          + '<button type="button" data-copiar="'+c.__id+'" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Copiar mensagem</button>'
+          + (cont?'':'<button type="button" data-contatar="'+c.__id+'" style="border:1px solid #0f7e44;background:#eaf6ee;color:#186a35;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Marcar contatado</button>')
+        + '</div>';
+      }
+      h+='</div>';
+    });
+    corpo.innerHTML=h;
+
+    corpo.querySelectorAll('[data-copiar]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-copiar');
+        var c=null;
+        todos.forEach(function(x){ if(x.__id===id) c=x; });
+        if(!c) return;
+        var txt=mensagem(c);
+        function ok(){ b.textContent='✅ Copiado'; setTimeout(function(){ b.textContent='Copiar mensagem'; },1800); }
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok).catch(function(){ alert(txt); });
+        }else{ alert(txt); }
+      };
+    });
+    corpo.querySelectorAll('[data-contatar]').forEach(function(b){
+      b.onclick=function(){
+        marcarContatado(b.getAttribute('data-contatar'));
+        pintar();
+      };
+    });
+  }
+})();

@@ -407,6 +407,12 @@ function mudarQtd(chave,delta){
 }
 function salvarCarrinho(){
 localStorage.setItem('m3d_carrinho',JSON.stringify(carrinho));
+/* CRM: espelha o carrinho na nuvem para o Admin Carrinhos */
+try{
+  if(typeof window.m3lSincronizarCarrinho==='function'){
+    window.m3lSincronizarCarrinho(carrinho,totalCarrinho());
+  }
+}catch(e){}
 }
 function totalCarrinho(){
 var t=0;carrinho.forEach(function(i){t+=i.precoNum*i.qtd;});return t;

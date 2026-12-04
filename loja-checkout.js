@@ -8,7 +8,8 @@ var API_LOJA_CHECKOUT = 'https://meu3dlabs-backend.onrender.com/api/loja';
 
 /* ================= CUPONS ================= */
 var CUPONS={
-  'MEUPRIMEIRO3D10': {tipo:'porcentagem', valor:10}
+  'MEUPRIMEIRO3D10': {tipo:'porcentagem', valor:10},
+  'MEUANIVERSARIO3D': {tipo:'porcentagem', valor:10, aniversario:true}
   /* Formato para adicionar outros cupons:
   'BEMVINDO10': {tipo:'porcentagem', valor:10},
   'M3D5': {tipo:'fixo', valor:5}
@@ -422,6 +423,10 @@ function aplicarCupom(){
     return;
   }
   var c=CUPONS[codigo];
+  if(c.aniversario){
+    aplicarCupomAniversario(codigo);
+    return;
+  }
   var desconto=c.tipo==='porcentagem'?totalCarrinho()*c.valor/100:Math.min(c.valor,totalCarrinho());
   cupomAtivo={codigo:codigo,desc:desconto};
   msg.className='cupom-msg ok';
@@ -429,6 +434,65 @@ function aplicarCupom(){
   criarChipCupom();
   atualizarTotalResumo();
 }
+
+/* ============================================================
+   CUPOM DE ANIVERSÁRIO
+   Vale só no dia exato do aniversário do cliente logado.
+   Lê nascimentoDia/Mes de clientes/{uid} no Firestore.
+   ============================================================ */
+function aplicarCupomAniversario(codigo){
+  var msg=document.getElementById('cupomMsg');
+  var u=m3lClienteLogado();
+  var c=CUPONS[codigo]||{tipo:'porcentagem',valor:10};
+
+  function falha(txt){
+    cupomAtivo=null;
+    if(msg){ msg.className='cupom-msg erro'; msg.textContent=txt; }
+    atualizarTotalResumo();
+  }
+  function aplicar(){
+    var desconto=c.tipo==='porcentagem'?totalCarrinho()*c.valor/100:Math.min(c.valor,totalCarrinho());
+    cupomAtivo={codigo:codigo,desc:desconto};
+    if(msg){ msg.className='cupom-msg ok'; msg.textContent='🎂 Feliz aniversário! Cupom aplicado.'; }
+    criarChipCupom();
+    atualizarTotalResumo();
+  }
+
+  if(!u){ falha('🎂 O cupom de aniversário é exclusivo para clientes com conta. Entre para usar.'); return; }
+  if(cuponsUsados().indexOf(codigo)>-1){
+    falha('Este cupom já foi utilizado neste navegador — ele vale uma vez.'); return;
+  }
+
+  var hoje=new Date();
+  var diaHoje=hoje.getDate();
+  var mesHoje=hoje.getMonth()+1;
+
+  if(typeof firebase==='undefined'||!firebase.firestore){
+    falha('Não foi possível validar o cupom agora. Tente novamente.'); return;
+  }
+
+  if(msg){ msg.className='cupom-msg'; msg.textContent='Conferindo seu aniversário…'; }
+
+  firebase.firestore().collection('clientes').doc(u.uid).get()
+    .then(function(snap){
+      if(!snap.exists){ falha('Não encontramos sua data de nascimento. Cadastre em Minha conta.'); return; }
+      var p=snap.data()||{};
+      var dia=parseInt(p.nascimentoDia,10)||0;
+      var mes=parseInt(p.nascimentoMes,10)||0;
+      if(!dia||!mes){
+        falha('Cadastre sua data de nascimento em Minha conta para usar este cupom.'); return;
+      }
+      if(dia!==diaHoje||mes!==mesHoje){
+        falha('🎂 Este cupom vale só no dia do seu aniversário.'); return;
+      }
+      aplicar();
+    })
+    .catch(function(){
+      falha('Não foi possível validar o cupom agora. Tente novamente.');
+    });
+}
+
+
 /* ===== Trava do cupom: campo cinza + botão vira Remover ===== */
 function travarCampoCupom(travar){
   var inp=document.getElementById('cupomInput');
