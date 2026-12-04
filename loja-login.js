@@ -976,6 +976,52 @@ window.m3lAbrirLogin=function(){
       if(mudou){try{document.dispatchEvent(new CustomEvent('m3l-user-changed',{detail:window.m3lUser}));}catch(e){}}
     }).catch(function(e){console.warn('loja-login: perfil não salvo',e);});
   };
+
+  /* ================= PEÇAS COMPRADAS (base da verificação das avaliações) ================= */
+  window.m3lMarcarComprados=function(slugs){
+    if(!db||!auth.currentUser||!auth.currentUser.uid) return Promise.resolve();
+    var lista=(slugs||[]).map(String).filter(Boolean);
+    if(!lista.length) return Promise.resolve();
+    var ref=db.collection('clientes').doc(auth.currentUser.uid);
+    var dados={};
+    lista.forEach(function(s){ dados['comprados.'+s]=Date.now(); });
+    return ref.update(dados).catch(function(){
+      var obj={comprados:{}};
+      lista.forEach(function(s){ obj.comprados[s]=Date.now(); });
+      return ref.set(obj,{merge:true});
+    }).catch(function(e){ console.warn('loja-login: não marcou comprados',e); });
+  };
+
+  /* Registra o pedido completo na conta (libera avaliação em qualquer aparelho) */
+  window.m3lRegistrarPedidoCompra=function(numero,info){
+    if(!db||!auth.currentUser||!auth.currentUser.uid) return Promise.resolve();
+    if(!numero) return Promise.resolve();
+    var dados={};
+    dados['pedidos.'+String(numero)]={
+      t:Date.now(),
+      itens:(info&&info.itens)||[],
+      slugs:(info&&info.slugs)||[]
+    };
+    var ref=db.collection('clientes').doc(auth.currentUser.uid);
+    return ref.update(dados).catch(function(){
+      var o={pedidos:{}};
+      o.pedidos[String(numero)]=dados['pedidos.'+String(numero)];
+      return ref.set(o,{merge:true});
+    }).catch(function(e){ console.warn('loja-login: pedido não registrado',e); });
+  };
+
+
+  window.m3lComprou=function(slug){
+    if(!db||!auth.currentUser) return Promise.resolve(false);
+    return db.collection('clientes').doc(auth.currentUser.uid).get()
+      .then(function(snap){
+        if(!snap.exists) return false;
+        var c=snap.data()||{};
+        return !!(c.comprados&&c.comprados[String(slug)]);
+      }).catch(function(){ return false; });
+  };
+
+
   /* ---------- Bloqueio: checkout e cupom até confirmar o e-mail ---------- */
   window.m3lEmailVerificado=emailVerificado;
   /* Checkout NÃO é mais bloqueado por e-mail não verificado.

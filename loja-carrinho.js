@@ -34,6 +34,7 @@ var WHATSAPP_LOJA = '5521966594803';
    Os valores são ÍNDICES do array "imagens" do produto.
    ===================================================================== */
 var M3D_MARCA_VAR = 'M3DVAR:';
+var M3D_MARCA_REL = 'M3DREL:';
 var m3dDeepLinkFeito = false;
 function m3dUrlLimpa(u){ return String(u||'').split('#')[0]; }
 function m3dDescricaoLimpa(d){ return String(d||'').split('|')[0].trim(); }
@@ -71,6 +72,29 @@ function m3dFotoDaCor(prod, cor){
   if(doCor&&doCor.length)return doCor[0];
   return fallback;
 }
+
+/* ===== PEÇAS RELACIONADAS (cross-sell) ===== */
+function m3dRelacoesDe(prod){
+  if(!prod) return [];
+  var desc = String(prod.descricao||'');
+  var pos = desc.indexOf(M3D_MARCA_REL);
+  if(pos === -1) return [];
+  var bruto = desc.slice(pos + M3D_MARCA_REL.length).split('|')[0].trim();
+  if(!bruto) return [];
+  return bruto.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+}
+
+/* Slug → produto, com fallback por nome (caso o slug tenha mudado) */
+function m3dAcharProduto(slug){
+  if(!slug) return null;
+  if(typeof produtosLoja==='undefined'||!produtosLoja) return null;
+  for(var i=0;i<produtosLoja.length;i++){
+    if(String(produtosLoja[i].slug)===String(slug)) return produtosLoja[i];
+  }
+  return null;
+}
+
+
 /* valida se a cor realmente existe no cadastro do produto */
 function m3dCorValida(prod, cor){
   if(!cor)return '';
@@ -498,7 +522,8 @@ html+='<div class="cart-item'+(item.chave===itemFlashChave?' ci-flash':'')+'">'
 +'<button class="ci-remove" onclick="removerItem(\''+item.chave+'\')">Remover</button>'
 +'</div>';
 });
-body.innerHTML=html;
+body.innerHTML=html+montarCrossSell();
+m3dLigarCrossSell();
 itemFlashChave=null;
 footer.style.display='block';
 document.getElementById('cartTotal').textContent=fmt(totalCarrinho());
@@ -630,3 +655,181 @@ if(document.readyState==='loading'){
 }else{
   setTimeout(m3dProcessarDeepLink,0);
 }
+
+/* =====================================================================
+   CROSS-SELL — "Complete seu pedido"
+   Mostra até 3 peças que ainda não estão no carrinho, priorizando a
+   mesma categoria da primeira peça. Peça com 2+ cores vai para a página
+   do produto, porque precisa escolher a cor antes.
+   ===================================================================== */
+function m3dCrossSellNoCarrinho(id){
+  for(var i=0;i<carrinho.length;i++){
+    if(String(carrinho[i].id)===String(id)) return true;
+  }
+  return false;
+}
+
+/* =====================================================================
+   GRUPO DE RELAÇÕES (direto + reverso + transitivo)
+   Monta o grafo das relações cadastradas e devolve TODO o grupo ligado
+   às peças do carrinho. Se o Harry aponta para Elfo, Hermione e Rony,
+   abrir o carrinho com o Elfo traz o grupo inteiro — não só o Harry.
+   ===================================================================== */
+function m3dGrupoRelacionado(noCarrinho){
+  if(typeof produtosLoja==='undefined'||!produtosLoja) return [];
+  var adj={};
+  produtosLoja.forEach(function(p){
+    if(!p) return;
+    var s=String(p.slug);
+    var rel=m3dRelacoesDe(p);
+    if(!rel.length) return;
+    if(!adj[s]) adj[s]={};
+    rel.forEach(function(o){
+      o=String(o);
+      if(!adj[o]) adj[o]={};
+      adj[s][o]=1;
+      adj[o][s]=1;
+    });
+  });
+  /* BFS a partir do que está no carrinho */
+  var fila=[], visto=[];
+  Object.keys(noCarrinho).forEach(function(s){
+    if(adj[s]){ fila.push(s); visto.push(s); }
+  });
+  var ordem=[];
+  while(fila.length){
+    var cur=fila.shift();
+    var viz=adj[cur]||{};
+    Object.keys(viz).forEach(function(v){
+      if(visto.indexOf(v)!==-1) return;
+      visto.push(v);
+      ordem.push(v);
+      fila.push(v);
+    });
+  }
+  var out=[];
+  ordem.forEach(function(s){
+    if(noCarrinho[s]) return;
+    var p=m3dAcharProduto(s);
+    if(!p) return;
+    if(p.ativo===false) return;
+    if((parseInt(p.estoque)||0)<=0) return;
+    out.push(p);
+  });
+  return out;
+}
+
+
+function montarCrossSell(){
+  if(typeof produtosLoja==='undefined'||!produtosLoja||!produtosLoja.length) return '';
+  if(!carrinho.length) return '';
+
+  /* ---------- 1) GRUPO DE RELAÇÕES (o "mundo" inteiro) ---------- */
+  var noCarrinho={};
+  carrinho.forEach(function(it){ noCarrinho[String(it.id)]=true; });
+
+  /* Ordena pelo grupo do PRIMEIRO item: diretos primeiro, depois o resto */
+  var dono0=m3dAcharProduto(carrinho[0].id);
+  var diretos0={};
+  if(dono0) m3dRelacoesDe(dono0).forEach(function(sg){ diretos0[sg]=1; });
+
+  var ligados=m3dGrupoRelacionado(noCarrinho);
+  ligados.sort(function(a,b){
+    var da=diretos0[String(a.slug)]?0:1;
+    var db=diretos0[String(b.slug)]?0:1;
+    if(da!==db) return da-db;
+    var pa=parseFloat(a.preco)||0;
+    var pb=parseFloat(b.preco)||0;
+    return pa-pb;
+  });
+
+  var lista, origem;
+  if(ligados.length){
+    lista=ligados.slice(0,3);
+    origem='relacao';
+  }else{
+    /* ---------- 2) SEM RELAÇÃO → DESTAQUES (comportamento atual) ---------- */
+    var catBase='';
+    var primeiro=m3dProdutoPorSlug(carrinho[0].id);
+    if(primeiro) catBase=String(primeiro.categoria||'').toLowerCase();
+    var mesma=[],outras=[];
+    produtosLoja.forEach(function(p){
+      if(!p||p.ativo===false) return;
+      if((parseInt(p.estoque)||0)<=0) return;
+      if(m3dCrossSellNoCarrinho(p.slug)) return;
+      if(catBase && String(p.categoria||'').toLowerCase()===catBase) mesma.push(p);
+      else outras.push(p);
+    });
+    lista=mesma.concat(outras).slice(0,3);
+    origem='destaque';
+  }
+  if(!lista.length) return '';
+  var titulo = origem==='relacao'
+    ? '🔗 Combina com o que você levou'
+    : '✨ Complete seu pedido';
+  var h='<div class="xs-box"><div class="xs-head">'+titulo+'</div><div class="xs-lista">';
+  lista.forEach(function(p){
+    var rp=parseFloat(p.preco)||0;
+    var promo=p.promo&&parseFloat(p.precoPromo)>0&&parseFloat(p.precoPromo)<rp;
+    var venda=promo?parseFloat(p.precoPromo):rp;
+    var cores=(p.cores||[]).filter(Boolean);
+    var img=(p.imagens&&p.imagens.length)?m3dUrlLimpa(p.imagens[0]):'';
+    var thumb=img?'<img src="'+img+'" alt="" loading="lazy">':'<span class="xs-noimg">📦</span>';
+    var acao;
+    if(cores.length>1){
+      var link=(typeof urlProduto==='function')?urlProduto(p.slug):('/produto/'+encodeURIComponent(p.slug));
+      acao='<a class="xs-add ver" href="'+link+'" title="Escolher cor">🎨</a>';
+    }else{
+      acao='<button type="button" class="xs-add" data-add="'+p.slug+'" title="Adicionar" aria-label="Adicionar">+</button>';
+    }
+    h+='<div class="xs-item">'+thumb
+      +'<div class="xs-info">'
+        +'<div class="xs-nome">'+String(p.nome||'').replace(/</g,'&lt;')+'</div>'
+        +'<div class="xs-preco">R$ '+m3dPrecoLabelSeguro(venda)+'</div>'
+      +'</div>'+acao
+    +'</div>';
+  });
+  h+='</div><div class="xs-obs">Peças prontas para entrega · Pix com 5% OFF</div></div>';
+  return h;
+}
+function xsAdicionar(slug){
+  var p=m3dProdutoPorSlug(slug);
+  if(!p) return;
+  var rp=parseFloat(p.preco)||0;
+  var promo=p.promo&&parseFloat(p.precoPromo)>0&&parseFloat(p.precoPromo)<rp;
+  var venda=promo?parseFloat(p.precoPromo):rp;
+  var cores=(p.cores||[]).filter(Boolean);
+  var cor=cores.length===1?cores[0]:'';
+  addCarrinho(p.slug,p.nome,'R$ '+m3dPrecoLabelSeguro(venda),venda,promo?rp:0,cor);
+}
+function m3dLigarCrossSell(){
+  var body=document.getElementById('cartBody');
+  if(!body) return;
+  body.querySelectorAll('[data-add]').forEach(function(b){
+    b.addEventListener('click',function(ev){
+      ev.preventDefault();
+      xsAdicionar(b.getAttribute('data-add'));
+    });
+  });
+}
+/* ===== CSS do cross-sell ===== */
+(function(){
+  var css=document.createElement('style');
+  css.textContent=
+  '.xs-box{margin-top:18px;padding-top:14px;border-top:1px dashed #e3e8ef;}' +
+  '.xs-head{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#0f1e3d;margin-bottom:10px;}' +
+  '.xs-lista{display:flex;flex-direction:column;gap:8px;}' +
+  '.xs-item{display:flex;align-items:center;gap:10px;border:1px solid #e3e8ef;border-radius:12px;padding:8px;background:#fff;transition:border-color .15s;}' +
+  '.xs-item:hover{border-color:#f2b28f;}' +
+  '.xs-item img{width:46px;height:46px;border-radius:9px;object-fit:cover;background:#f0f2f7;flex-shrink:0;display:block;}' +
+  '.xs-noimg{width:46px;height:46px;border-radius:9px;background:#f0f2f7;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}' +
+  '.xs-info{flex:1;min-width:0;}' +
+  '.xs-nome{font-size:12.5px;font-weight:700;color:#0f1e3d;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}' +
+  '.xs-preco{font-size:12.5px;font-weight:800;color:#f26522;margin-top:2px;}' +
+  '.xs-add{width:32px;height:32px;flex-shrink:0;border:none;border-radius:9px;background:#f26522;color:#fff;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;line-height:1;padding:0;transition:background .15s;}' +
+  '.xs-add:hover{background:#ff8a3d;}' +
+  '.xs-add.ver{background:#0f1e3d;font-size:14px;}' +
+  '.xs-add.ver:hover{background:#1a2f57;}' +
+  '.xs-obs{font-size:10.5px;color:#8a94a8;margin-top:8px;line-height:1.4;}';
+  document.head.appendChild(css);
+})();

@@ -311,6 +311,17 @@ function gerarPedido(){
   function mostrarPronto(totaisConf){
     if(btn){btn.disabled=false;btn.textContent='Finalizar pedido';}
     m3dAjustesSeguidos = 0;
+    /* registra pedido + peças na conta (libera a avaliação em qualquer aparelho) */
+    try{
+      var _slugs = itens.map(function(i){return i.slug;}).filter(Boolean);
+      var _nomes = (itensExib||[]).map(function(i){return i.nome;}).filter(Boolean);
+      if(typeof window.m3lRegistrarPedidoCompra==='function'){
+        window.m3lRegistrarPedidoCompra(pedidoAtual.numero,{itens:_nomes,slugs:_slugs});
+      }
+      if(typeof window.m3lMarcarComprados==='function'){
+        window.m3lMarcarComprados(_slugs);
+      }
+    }catch(e){}
     if(totaisConf){
       if(totaisConf.total!=null)pedidoAtual.total=totaisConf.total;
       if(totaisConf.subtotal!=null)pedidoAtual.subtotal=totaisConf.subtotal;

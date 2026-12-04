@@ -142,24 +142,24 @@ function seloCm(valor){
   if(!v||v<=0||isNaN(v))return '';
   return (v%1===0?v.toFixed(0):v.toFixed(1).replace('.',','))+' cm';
 }
-function montarSeloDimensoes(p){
-  if(!p)return '';
-  var altura=seloCm(p.altura);
-  var peso=seloPeso(p.peso);
-  var comprimento=seloCm(p.profundidade!==undefined?p.profundidade:p.comprimento);
-  var partes=[];
-  if(altura){partes.push(altura);}
-  else if(comprimento){partes.push(comprimento);}
-  if(peso)partes.push(peso);
-  if(!partes.length)return '';
-  return '<span class="selo-dimensoes">'+partes.join(' · ')+'</span>';
+/* ===== SELOS EMPILHADOS: ALTURA · PESO · MATERIAL ===== */
+function seloBadge(rot,val){
+  if(!val) return '';
+  return '<span class="selo-b">'
+    + '<span class="selo-rot">'+escL(rot)+'</span>'
+    + '<span class="selo-val">'+escL(val)+'</span>'
+  + '</span>';
 }
-/* NOVO: SELO DE MATERIAL (fica SEMPRE abaixo de dimensões) */
-function montarSeloMaterial(p){
-  if(!p)return '';
-  var m=String(p.material||'').trim().toUpperCase();
-  if(!m)return '';
-  return '<span class="selo-material">'+escL(m)+'</span>';
+function montarSelos(p){
+  if(!p) return '';
+  var out='';
+  var altura=seloCm(p.altura)||seloCm(p.profundidade!==undefined?p.profundidade:p.comprimento);
+  if(altura) out+=seloBadge('Altura',altura);
+  var peso=seloPeso(p.peso);
+  if(peso) out+=seloBadge('Peso',peso);
+  var mat=String(p.material||'').trim().toUpperCase();
+  if(mat) out+=seloBadge('Material',mat);
+  return out;
 }
 var LOCAL_TESTE=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 /* ===== CSS injetado ===== */
@@ -495,11 +495,9 @@ function renderProdutos(lista){
     var pctFoto=emPromo?Math.round((1-parseFloat(p.precoPromo)/precoN)*100):0;
     var html='<div class="produto-img">'+badgeProduto(estoque)+(emPromo?'<span style="position:absolute;top:56px;right:10px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.25);">-'+pctFoto+'%</span>':'');
     /* SELOS: dimensões em cima, material logo abaixo */
-    var selos='';
-    var temDim=montarSeloDimensoes(p);
-    var temMat=montarSeloMaterial(p);
-    if(temDim||temMat){
-      html+='<div class="selos-card">'+temDim+temMat+'</div>';
+    var selos=montarSelos(p);
+    if(selos){
+      html+='<div class="selos-card">'+selos+'</div>';
     }
     html+='<button class="fav-btn'+(isFav?' on':'')+'" type="button" onclick="toggleFavorito(\''+p.slug+'\',this)" title="'+(isFav?'Remover dos favoritos':'Salvar nos favoritos')+'" aria-label="Favoritar">'+(isFav?'❤️':'♡')+'</button>';
     html+='<div class="variante-track">';
@@ -511,7 +509,8 @@ function renderProdutos(lista){
     html+='</div></div><div class="produto-body">';
     html+='<span class="produto-cat">'+escL(labelCategoria(cat))+'</span>';
     html+='<h3><a href="'+urlProduto(p.slug)+'" style="color:inherit;text-decoration:none;">'+escL(p.nome)+'</a></h3>';
-    if(p.descricao)html+='<p class="produto-desc">'+escL(p.descricao)+'</p>';
+    var descVisivel=String(p.descricao||'').split('|')[0].trim();
+    if(descVisivel)html+='<p class="produto-desc">'+escL(descVisivel)+'</p>';
     /* CORES: bolinhas clicáveis quando há mais de uma */
     if(cores.length>1){
       html+='<div class="produto-cores-dots">';
@@ -583,10 +582,8 @@ function abrirModalProduto(slug){
   html+='</div><div class="pm-info">';
   html+='<span class="produto-cat">'+escL(labelCategoria(p.categoria))+'</span>';
   html+='<h3 style="font-size:20px;color:var(--navy);margin-bottom:8px;">'+escL(p.nome)+'</h3>';
-  var selosModal='';
-  var dm=montarSeloDimensoes(p);
-  var mm=montarSeloMaterial(p);
-  if(dm||mm)html+='<div class="selos-card" style="position:static;display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:8px;">'+dm+mm+'</div>';
+  var selosMod=montarSelos(p);
+  if(selosMod)html+='<div class="selos-card" style="position:static;display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:8px;">'+selosMod+'</div>';
   if(p.descricao)html+='<p class="pm-desc">'+escL(p.descricao)+'</p>';
   if(cores.length){
     html+='<div class="pm-cores"><span>Cores:</span>';
@@ -1467,4 +1464,16 @@ window.addEventListener('load',function(){
     if(!ref)return;
     if(!efetivamenteVisivel(ref))limpa();
   },300);
+})();
+
+/* ===== CSS DOS SELOS NOVOS (ALTURA / PESO / MATERIAL) ===== */
+(function(){
+  var css=document.createElement('style');
+  css.textContent=
+  '.produto-img .selos-card{position:absolute;top:10px;left:10px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none;max-width:calc(100% - 64px);}' +
+  '.selo-b{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;background:linear-gradient(135deg,#f26522,#e05512);color:#fff;padding:4px 9px;border-radius:9px;box-shadow:0 2px 8px rgba(242,101,34,.38);line-height:1;white-space:nowrap;}' +
+  '.selo-b .selo-rot{font-size:7.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;opacity:.9;}' +
+  '.selo-b .selo-val{font-size:12.5px;font-weight:800;letter-spacing:-.2px;}' +
+  '@media(max-width:620px){.selo-b{padding:3px 7px;border-radius:8px;}.selo-b .selo-rot{font-size:6.5px;letter-spacing:.5px;}.selo-b .selo-val{font-size:11px;}}';
+  document.head.appendChild(css);
 })();

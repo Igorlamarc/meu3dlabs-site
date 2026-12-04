@@ -102,6 +102,7 @@ header{background:var(--navy);color:#fff;padding:14px 0;position:sticky;top:0;z-
 .p-nav[hidden]{display:none;}
 @media(max-width:620px){.p-nav{width:44px;height:44px;font-size:22px;opacity:.92;}}
 /* ===== SELOS NA GALERIA (dimensões + material) ===== */
+/* ===== SELOS: ALTURA · PESO · MATERIAL ===== */
 .p-selos{
   position:absolute;
   top:16px;
@@ -114,29 +115,38 @@ header{background:var(--navy);color:#fff;padding:14px 0;position:sticky;top:0;z-
   pointer-events:none;
   max-width:calc(100% - 32px);
 }
-.p-selos [hidden]{display:none !important;}
-.p-selo-dimensoes,
-.p-selo-material{
+.p-selo-b{
   display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:9px 16px;
-  border-radius:24px;
-  font-size:13px;
-  font-weight:700;
-  letter-spacing:.3px;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  padding:7px 15px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#f26534,#e05512);
+  background:linear-gradient(135deg,#f26522,#e05512);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(242,101,34,.42);
   line-height:1;
   white-space:nowrap;
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
-  border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 3px 12px rgba(15,30,61,.28);
 }
-.p-selo-dimensoes{background:rgba(15,30,61,.82);color:#fff;}
-.p-selo-material{background:rgba(242,101,34,.94);color:#fff;border-color:rgba(255,255,255,.32);box-shadow:0 3px 12px rgba(242,101,34,.38);}
-.p-selo-dimensoes .sd-ico,
-.p-selo-material .sm-ico{font-size:13px;opacity:.92;line-height:1;}
-.p-selo-material .sm-ico{opacity:1;}
+.p-selo-b .p-selo-rot{
+  font-size:8.5px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  opacity:.85;
+}
+.p-selo-b .p-selo-val{
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.3px;
+}
+@media(max-width:620px){
+  .p-selos{top:12px;left:12px;gap:6px;}
+  .p-selo-b{padding:5px 12px;border-radius:10px;}
+  .p-selo-b .p-selo-rot{font-size:7.5px;letter-spacing:.8px;}
+  .p-selo-b .p-selo-val{font-size:14px;}
+}
 @media(max-width:620px){
   .p-selos{top:12px;left:12px;gap:6px;max-width:calc(100% - 24px);}
   .p-selo-dimensoes,.p-selo-material{padding:7px 13px;font-size:12px;border-radius:20px;}
@@ -348,6 +358,63 @@ header{background:var(--navy);color:#fff;padding:14px 0;position:sticky;top:0;z-
 .site-footer p,.site-footer a{font-size:13px;color:rgba(255,255,255,.7);line-height:1.8;display:block;}
 .site-footer a:hover{color:#ff8a3d;}
 .site-footer .footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:18px;text-align:center;font-size:12px;color:rgba(255,255,255,.45);}
+
+/* ===== AVALIAÇÕES DE QUEM COMPROU ===== */
+.aval-sec{padding:38px 0 6px;}
+.aval-head{margin-bottom:18px;}
+.aval-head h2{font-size:22px;color:var(--navy);font-weight:800;letter-spacing:-.3px;margin-bottom:6px;}
+.aval-resumo{font-size:14px;color:var(--gray);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.aval-resumo strong{color:var(--navy);}
+.aval-estrelas{color:#f5b301;letter-spacing:1px;font-size:16px;}
+.aval-cta-box{margin-bottom:18px;}
+.aval-cta-suave{background:var(--light-2);border:1px dashed var(--border);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--gray);line-height:1.55;}
+.aval-cta-suave a{color:var(--orange);font-weight:700;}
+.aval-btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-weight:800;font-size:14.5px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(242,101,34,.32);transition:.2s;}
+.aval-btn:hover{background:var(--orange-2);transform:translateY(-1px);}
+.aval-lista{display:flex;flex-direction:column;gap:12px;}
+.aval-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-sm);}
+.aval-topo{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.aval-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f26522,#e05512);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.aval-quem{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.aval-quem strong{font-size:13.5px;color:var(--navy);line-height:1.2;}
+.aval-selo{font-size:10.5px;font-weight:800;color:#0f7a44;letter-spacing:.2px;}
+.aval-nota{color:#f5b301;font-size:14px;letter-spacing:1px;white-space:nowrap;}
+.aval-txt{font-size:13.5px;color:#3d4856;line-height:1.65;margin:0 0 8px;}
+.aval-fotos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.aval-fotos img{width:74px;height:74px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:zoom-in;}
+.aval-data{font-size:11.5px;color:#8a94a8;}
+.aval-resp{background:#f0f7ff;border:1px solid #cfe3ff;border-radius:10px;padding:10px 12px;margin-top:10px;}
+.aval-resp strong{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1f6feb;margin-bottom:4px;}
+.aval-resp p{font-size:13px;color:#0f1e3d;line-height:1.6;margin:0;}
+.aval-form{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:var(--shadow-sm);}
+.aval-form h3{font-size:16px;color:var(--navy);font-weight:800;margin-bottom:4px;}
+.aval-form .sub{font-size:12.5px;color:var(--gray);margin-bottom:14px;line-height:1.5;}
+.aval-stars-pick{display:flex;gap:6px;margin-bottom:14px;}
+.aval-star{width:38px;height:38px;border:none;background:none;font-size:26px;line-height:1;color:#d5dbe5;cursor:pointer;padding:0;transition:transform .12s,color .12s;}
+.aval-star:hover{transform:scale(1.12);}
+.aval-star.on{color:#f5b301;}
+.aval-form textarea{width:100%;min-height:96px;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;font-family:inherit;color:var(--navy);resize:vertical;}
+.aval-form textarea:focus{outline:2px solid var(--orange);outline-offset:1px;}
+.aval-fotos-add{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+.aval-foto-btn{width:76px;height:76px;border:1.5px dashed var(--border);border-radius:10px;background:var(--light);color:var(--gray);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:inherit;}
+.aval-foto-btn:hover{border-color:var(--orange);color:var(--orange);}
+.aval-foto-mini{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.aval-foto-mini img{width:100%;height:100%;object-fit:cover;display:block;}
+.aval-foto-mini button{position:absolute;top:2px;right:2px;width:20px;height:20px;border:none;border-radius:50%;background:rgba(15,30,61,.88);color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}
+.aval-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.aval-msg{font-size:12.5px;margin-top:10px;line-height:1.5;}
+.aval-msg.ok{color:#0f7a44;font-weight:700;}
+.aval-msg.err{color:#a93226;font-weight:700;}
+@media(max-width:620px){
+  .aval-card{padding:14px 14px;}
+  .aval-fotos img{width:64px;height:64px;}
+  .aval-star{width:34px;height:34px;font-size:23px;}
+}
+.aval-vazio{background:var(--light);border:1.5px dashed var(--border);border-radius:14px;padding:28px 22px;text-align:center;}
+.aval-vazio-ico{font-size:34px;line-height:1;margin-bottom:10px;opacity:.55;}
+.aval-vazio strong{display:block;font-size:15px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.aval-vazio p{font-size:13px;color:var(--gray);line-height:1.6;max-width:420px;margin:0 auto;}
+
 /* ===== Responsivo ===== */
 @media(max-width:940px){
 .p-grid{grid-template-columns:1fr;gap:26px;}.p-info-col{position:static;}
@@ -412,10 +479,7 @@ html,body{overflow-x:hidden;max-width:100%;}
           <div class="p-g-main" id="gMain" title="Clique para ampliar">
             <div class="p-g-media" id="gMainMedia"></div>
             <div class="p-g-noimg" id="gNoImg" hidden>📦</div>
-            <div class="p-selos" id="pSelos">
-              <div class="p-selo-dimensoes" id="pSeloDim" hidden></div>
-              <div class="p-selo-material" id="pSeloMat" hidden></div>
-            </div>
+            <div class="p-selos" id="pSelos"></div>
             <span class="p-g-count" id="gCount" hidden></span>
             <span class="p-g-zoom">🔍 Ampliar</span>
             <button class="p-ver-video" id="btnVerVideo" type="button" onclick="verVideoProduto()" aria-label="Ver vídeo do produto"><span class="pvv-ico">▶</span> Ver vídeo do produto</button>
@@ -512,6 +576,17 @@ html,body{overflow-x:hidden;max-width:100%;}
           </div>
         </div>
       </div>
+
+      <!-- ===== AVALIAÇÕES DE QUEM COMPROU ===== -->
+      <section class="aval-sec" id="avalSec" hidden>
+        <div class="aval-head">
+          <h2>Avaliações de quem comprou</h2>
+          <div class="aval-resumo" id="avalResumo"></div>
+        </div>
+        <div class="aval-cta-box" id="avalCtaBox"></div>
+        <div class="aval-lista" id="avalLista"></div>
+      </section>
+
       <!-- Como pedir -->
       <section class="como-pedir">
         <h2>Como pedir sua peça</h2>
@@ -700,6 +775,21 @@ function textoDimensoes(p){
   if(peso)partes.push(peso);
   return partes.join(' · ');
 }
+
+/* ===== SELOS: ALTURA · PESO · MATERIAL ===== */
+function montarSelosProduto(p){
+  if(!p) return '';
+  var out='';
+  var altura=seloCm(p.altura)||seloCm(p.profundidade!==undefined?p.profundidade:p.comprimento);
+  if(altura) out+='<div class="p-selo-b"><span class="p-selo-rot">Altura</span><span class="p-selo-val">'+esc(altura)+'</span></div>';
+  var peso=seloPeso(p.peso);
+  if(peso) out+='<div class="p-selo-b"><span class="p-selo-rot">Peso</span><span class="p-selo-val">'+esc(peso)+'</span></div>';
+  var mat=String(p.material||'').trim().toUpperCase();
+  if(mat) out+='<div class="p-selo-b"><span class="p-selo-rot">Material</span><span class="p-selo-val">'+esc(mat)+'</span></div>';
+  return out;
+}
+
+
 function slugDaURL(){
   var m=location.pathname.match(/\/produto\/([^\/?#]+)/);
   if(m&&m[1])return decodeURIComponent(m[1]).replace(/\/+$/,'');
@@ -1006,27 +1096,9 @@ function render(p,lista){
   variacoes=lerVariacoes(p.descricao);
   corSel='';
   imagens=imagensTodas.slice();
-  /* ===== SELO DE DIMENSÕES ===== */
-  var elSelo=document.getElementById('pSeloDim');
-  var txtDim=textoDimensoes(p);
-  if(txtDim){
-    elSelo.innerHTML='<span class="sd-ico">📐</span><span>'+esc(txtDim)+'</span>';
-    elSelo.hidden=false;
-  }else{
-    elSelo.hidden=true;
-    elSelo.innerHTML='';
-  }
-  /* ===== SELO DE MATERIAL ===== */
-  var elMat=document.getElementById('pSeloMat');
-  var matSelo=String(p.material||'').trim().toUpperCase();
-  if(matSelo){
-    elMat.innerHTML='<span class="sm-ico">⬢</span><span>'+esc(matSelo)+'</span>';
-    elMat.hidden=false;
-    elMat.title='Material: '+matSelo;
-  }else{
-    elMat.hidden=true;
-    elMat.innerHTML='';
-  }
+  /* ===== SELOS: altura · peso · material ===== */
+  var elSelos=document.getElementById('pSelos');
+  if(elSelos) elSelos.innerHTML=montarSelosProduto(p);
   /* Info */
   document.getElementById('pCat').textContent=labelCat(p.categoria);
   document.getElementById('pNome').textContent=p.nome;
@@ -1280,6 +1352,7 @@ function render(p,lista){
   var s2=document.createElement('script');s2.type='application/ld+json';s2.textContent=JSON.stringify(bl);document.head.appendChild(s2);
   document.getElementById('carregandoBox').hidden=true;
   document.getElementById('produtoBox').hidden=false;
+  try{ if(window.__m3lInitAvaliacoes) window.__m3lInitAvaliacoes(p.slug, p.nome); }catch(e){}
 }
 /* ============================================================
    SETAS DA GALERIA
@@ -1427,6 +1500,514 @@ document.addEventListener('keydown',function(e){
   window.addEventListener('resize',checar);
   setTimeout(checar,600);
 })();
+
+/* ============================================================
+   AVALIAÇÕES DE QUEM COMPROU
+   - Firebase carregado sob demanda (não pesa na abertura)
+   - só avalia quem tem a peça em clientes/{uid}.comprados
+   - sem moderação: publica na hora
+   - 1 avaliação por cliente por peça (doc = slug__uid)
+   ============================================================ */
+(function(){
+  var VER='10.12.2';
+  var CFG={
+    apiKey:"AIzaSyAZwBSpyU9KAsrvqjVaFIShbdhoPu-C11s",
+    authDomain:"meu3dlabs-loja.firebaseapp.com",
+    projectId:"meu3dlabs-loja",
+    storageBucket:"meu3dlabs-loja.firebasestorage.app",
+    messagingSenderId:"429562795244",
+    appId:"1:429562795244:web:d9d54e2b30941ab8eb81c9"
+  };
+  var pronto=false, carregando=false, stopAuth=null, fotosTemp=[], notaSel=0;
+
+  function escT(v){
+    return String(v==null?'':v).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function estrelas(n){
+    n=Math.max(0,Math.min(5,parseInt(n,10)||0));
+    return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+  }
+  function inicial(nome){
+    var s=String(nome||'').trim();
+    return s?s.charAt(0).toUpperCase():'?';
+  }
+  function dataBr(ts){
+    if(!ts) return '';
+    try{
+      var d=new Date(ts);
+      return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+    }catch(e){ return ''; }
+  }
+
+  /* ============================================================
+     VERIFICAÇÃO DE ENTREGA — v2
+     Pedidos: Firestore (clientes/{uid}.pedidos) + localStorage
+     Status:  /loja/pedidos/{numero}/status
+     Libera a avaliação só quando o status for de entrega concluída.
+     ============================================================ */
+  var API_PEDIDO_STATUS='https://meu3dlabs-backend.onrender.com/api/loja/pedidos/';
+  var STATUS_ENTREGUE=['entregue','finalizado','concluido','concluida'];
+
+  function m3lNorm(v){
+    return String(v==null?'':v).trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  }
+  function statusEhEntregue(s){
+    return STATUS_ENTREGUE.indexOf(m3lNorm(s))!==-1;
+  }
+  function consultarStatusPedido(numero){
+    return fetch(API_PEDIDO_STATUS+encodeURIComponent(numero)+'/status',{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(j){ return (j&&j.pedido)?j.pedido:(j||null); })
+      .catch(function(){ return null; });
+  }
+
+  /* Junta os pedidos que contêm esta peça (Firestore + navegador) */
+  function pedidosComProduto(slug,nomeProd,u){
+    var alvoNome=m3lNorm(nomeProd), alvoSlug=m3lNorm(slug);
+    var set={};
+    function bate(info){
+      if(!info) return false;
+      var sl=info.slugs||[];
+      for(var i=0;i<sl.length;i++){ if(m3lNorm(sl[i])===alvoSlug) return true; }
+      var it=info.itens||[];
+      for(var j=0;j<it.length;j++){ if(m3lNorm(it[j])===alvoNome) return true; }
+      return false;
+    }
+    function doLocal(){
+      try{
+        var lista=JSON.parse(localStorage.getItem('m3l_pedidos')||'[]');
+        if(!Array.isArray(lista)) return;
+        lista.forEach(function(p){
+          if(!p||!p.numero) return;
+          var itens=p.itens||[];
+          for(var i=0;i<itens.length;i++){
+            if(m3lNorm(itens[i].nome)===alvoNome){ set[String(p.numero)]=1; return; }
+          }
+        });
+      }catch(e){}
+    }
+    function doFs(){
+      if(!u||!u.uid) return Promise.resolve();
+      var db=firebase.firestore();
+      return db.collection('clientes').doc(u.uid).get()
+        .then(function(sd){
+          if(!sd.exists) return;
+          var ped=(sd.data()||{}).pedidos||{};
+          Object.keys(ped).forEach(function(num){
+            if(bate(ped[num])) set[String(num)]=1;
+          });
+        }).catch(function(){});
+    }
+    return Promise.resolve()
+      .then(function(){ doLocal(); return doFs(); })
+      .then(function(){ return Object.keys(set); });
+  }
+
+  function conferirEntrega(slug,nomeProd,u){
+    var cta=document.getElementById('avalCtaBox');
+    function aviso(titulo,txt,extra){
+      if(!cta) return;
+      cta.innerHTML='<div class="aval-cta-suave">'
+        + '<strong style="display:block;color:#0f1e3d;font-size:13.5px;margin-bottom:6px;">'+titulo+'</strong>'
+        + txt + (extra||'') + '</div>';
+    }
+    aviso('Avaliações desta peça','Conferindo o status do seu pedido…');
+
+    pedidosComProduto(slug,nomeProd,u).then(function(numeros){
+      if(!numeros.length){
+        aviso('Avaliações desta peça',
+          'Não encontramos esta peça nos pedidos da sua conta. '
+          + 'Se você comprou com outro e-mail, entre com a conta usada na compra.',
+          '<div style="margin-top:8px;"><a href="minha-conta.html#pedidos">Ver meus pedidos →</a></div>');
+        return;
+      }
+      var faltam=numeros.length, entregueNumero='', emAndamento=false, respondeu=false;
+      numeros.forEach(function(num){
+        consultarStatusPedido(num).then(function(ped){
+          if(ped){
+            respondeu=true;
+            var st=ped.status||ped.estado||ped.etapa||'';
+            if(statusEhEntregue(st)){ if(!entregueNumero) entregueNumero=num; }
+            else emAndamento=true;
+          }
+        }).then(function(){
+          if(--faltam>0) return;
+          if(entregueNumero){ liberarPorEntrega(slug,u,cta); return; }
+          if(emAndamento){
+            aviso('Ainda não é possível avaliar',
+              'Seu pedido desta peça ainda está em andamento. A avaliação é liberada automaticamente quando o status mudar para <b>Entregue</b>.',
+              '<div style="margin-top:8px;"><a href="minha-conta.html#pedidos">Acompanhar meu pedido →</a></div>');
+            return;
+          }
+          if(!respondeu){
+            aviso('Não foi possível confirmar agora',
+              'Não conseguimos consultar o status neste momento. Tente novamente em instantes.',
+              '<div style="margin-top:8px;"><a href="minha-conta.html#pedidos">Ver meus pedidos →</a></div>');
+            return;
+          }
+          aviso('Ainda não é possível avaliar',
+            'Ainda não registramos a entrega desta peça.',
+            '<div style="margin-top:8px;"><a href="minha-conta.html#pedidos">Ver meus pedidos →</a></div>');
+        });
+      });
+    });
+  }
+
+  /* Entrega confirmada → grava na conta e libera o formulário na hora */
+  function liberarPorEntrega(slug,u,cta){
+    var db=firebase.firestore();
+    var dados={};
+    dados['comprados.'+slug]=Date.now();
+    db.collection('clientes').doc(u.uid).update(dados)
+      .catch(function(){
+        var o={comprados:{}};
+        o.comprados[slug]=Date.now();
+        return db.collection('clientes').doc(u.uid).set(o,{merge:true});
+      })
+      .then(function(){
+        if(!cta) return;
+        cta.innerHTML='<div class="aval-cta-suave" style="border-style:solid;border-color:#b7e0c6;background:#eaf6ee;">'
+          + '<strong style="display:block;color:#0f7a44;font-size:13.5px;margin-bottom:6px;">✅ Entrega confirmada</strong>'
+          + 'Sua peça já foi entregue. Agora você pode avaliar.'
+          + '<div style="margin-top:10px;">'
+            + '<button type="button" class="aval-btn" id="avalAbrirEntrega">⭐ Avaliar esta peça</button>'
+          + '</div></div>';
+        var b=document.getElementById('avalAbrirEntrega');
+        if(b) b.onclick=function(){ window.__m3lRecarregarAvaliacoes(slug); };
+      })
+      .catch(function(e){ console.error('liberar avaliação:',e); });
+  }
+
+
+  function nomePublico(u){
+    var n=String((u&&u.displayName)||'').trim()||'Cliente';
+    var p=n.split(/\s+/);
+    if(p.length>1) return p[0]+' '+p[1].charAt(0).toUpperCase()+'.';
+    return p[0];
+  }
+
+  function carregarFirebase(cb){
+    if(pronto) return cb();
+    if(carregando) return setTimeout(function(){ carregarFirebase(cb); },120);
+    carregando=true;
+    var urls=[
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-firestore-compat.js'
+    ];
+    var i=0;
+    (function next(){
+      if(i>=urls.length){
+        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
+        pronto=true; carregando=false; cb();
+        return;
+      }
+      var s=document.createElement('script');
+      s.src=urls[i++];
+      s.onload=next;
+      s.onerror=function(){ carregando=false; };
+      document.head.appendChild(s);
+    })();
+  }
+
+  /* comprime a foto para caber no documento do Firestore */
+  function comprimir(file){
+    return new Promise(function(res){
+      if(!file||!/^image\//.test(file.type)){ res(''); return; }
+      var img=new Image();
+      var url=URL.createObjectURL(file);
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        var MAX=760;
+        var e=Math.min(1,MAX/Math.max(img.width,img.height));
+        var cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(img.width*e));
+        cv.height=Math.max(1,Math.round(img.height*e));
+        var cx=cv.getContext('2d');
+        cx.drawImage(img,0,0,cv.width,cv.height);
+        var out;
+        try{ out=cv.toDataURL('image/webp',0.72); }catch(err){ out=''; }
+        if(!out||out.indexOf('data:image/webp')!==0){ out=cv.toDataURL('image/jpeg',0.75); }
+        res(out);
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); res(''); };
+      img.src=url;
+    });
+  }
+
+  window.__m3lRecarregarAvaliacoes=function(slug){
+    try{ montar(slug,''); }catch(e){}
+  };
+
+
+  window.__m3lInitAvaliacoes=function(slug,nome){
+    var sec=document.getElementById('avalSec');
+    if(!sec) return;
+    sec.hidden=true;
+    var s=String(slug||'');
+    if(!s) return;
+    if(stopAuth){ try{ stopAuth(); }catch(e){} stopAuth=null; }
+    carregarFirebase(function(){ montar(s,nome); });
+  };
+
+  function montar(slug,nomeProd){
+    var db=firebase.firestore();
+    var auth=firebase.auth();
+    var sec=document.getElementById('avalSec');
+    db.collection('avaliacoes').where('produtoSlug','==',slug).get()
+      .then(function(snap){
+        var arr=[];
+        snap.forEach(function(d){ var o=d.data()||{}; o.__id=d.id; arr.push(o); });
+        arr.sort(function(a,b){ return (b.data||0)-(a.data||0); });
+        stopAuth=auth.onAuthStateChanged(function(u){
+          var checar = u
+            ? db.collection('clientes').doc(u.uid).get()
+                .then(function(sd){
+                  if(!sd.exists) return false;
+                  var c=sd.data()||{};
+                  return !!(c.comprados&&c.comprados[slug]);
+                }).catch(function(){ return false; })
+            : Promise.resolve(false);
+          checar.then(function(comprou){
+            pintar(arr,comprou,u,slug,nomeProd);
+            sec.hidden=false;
+          });
+        });
+      })
+      .catch(function(e){
+        console.warn('avaliações:',e&&e.message);
+        sec.hidden=true;
+      });
+  }
+
+  function pintar(arr,comprou,u,slug,nomeProd){
+    var resumo=document.getElementById('avalResumo');
+    var cta=document.getElementById('avalCtaBox');
+    var lista=document.getElementById('avalLista');
+
+    /* ---------- resumo / média ---------- */
+    if(arr.length){
+      var soma=0;
+      arr.forEach(function(a){ soma+=parseFloat(a.nota)||0; });
+      var media=soma/arr.length;
+      resumo.innerHTML='<span class="aval-estrelas">'+estrelas(Math.round(media))+'</span>'
+        + '<strong>'+media.toFixed(1).replace('.',',')+'</strong> de 5 · '
+        + arr.length + (arr.length>1?' avaliações':' avaliação')
+        + ' <span style="color:#8a94a8;">· de clientes que compraram</span>';
+    }else{
+      resumo.innerHTML='<span style="color:#8a94a8;">Nenhuma avaliação ainda.</span>';
+    }
+
+    /* ---------- lista de avaliações ---------- */
+    var h='';
+    arr.forEach(function(a){
+      var fotos=(a.fotos||[]);
+      h+='<div class="aval-card">'
+        + '<div class="aval-topo">'
+          + '<div class="aval-avatar">'+escT(inicial(a.nomeExibicao))+'</div>'
+          + '<div class="aval-quem"><strong>'+escT(a.nomeExibicao||'Cliente')+'</strong>'
+            + '<span class="aval-selo">✅ Compra verificada</span></div>'
+          + '<div class="aval-nota">'+estrelas(a.nota)+'</div>'
+        + '</div>'
+        + (a.texto?'<p class="aval-txt">'+escT(a.texto)+'</p>':'')
+        + (fotos.length?'<div class="aval-fotos">'+fotos.map(function(f){
+            return '<img src="'+f+'" alt="" loading="lazy">';
+          }).join('')+'</div>':'')
+        + '<div class="aval-data">'+dataBr(a.data)+'</div>'
+        + (a.resposta?'<div class="aval-resp"><strong>Resposta da Meu 3D Labs</strong><p>'+escT(a.resposta)+'</p></div>':'')
+      + '</div>';
+    });
+
+    if(!arr.length){
+      h='<div class="aval-vazio">'
+        + '<div class="aval-vazio-ico">⭐</div>'
+        + '<strong>Esta peça ainda não tem avaliação</strong>'
+        + '<p>Compre e seja o primeiro a contar como foi. Sua opinião ajuda outros clientes a escolherem com segurança.</p>'
+        + '</div>';
+    }
+    lista.innerHTML=h;
+
+    /* ---------- convite / botão de avaliar ---------- */
+    if(!u){
+      cta.innerHTML='<div class="aval-cta-suave">'
+        + '<strong style="display:block;color:#0f1e3d;font-size:13.5px;margin-bottom:6px;">Avaliações desta peça</strong>'
+        + 'Só quem comprou pode avaliar. Entre na sua conta para deixar a sua.'
+        + '<br><a href="minha-conta.html" style="display:inline-block;margin-top:8px;">Entrar e avaliar →</a>'
+        + '</div>';
+      return;
+    }
+
+    if(!comprou){
+      cta.innerHTML='<div class="aval-cta-suave">'
+        + '<strong style="display:block;color:#0f1e3d;font-size:13.5px;margin-bottom:6px;">Avaliações desta peça</strong>'
+        + 'Conferindo o status do seu pedido…'
+        + '</div>';
+      conferirEntrega(slug,nomeProd,u);
+      return;
+    }
+
+    var minha=null;
+    arr.forEach(function(a){ if(u&&a.uid===u.uid) minha=a; });
+    cta.innerHTML='<button type="button" class="aval-btn" id="avalAbrir">⭐ '
+      + (minha?'Editar minha avaliação':'Seja o primeiro a avaliar esta peça') + '</button>';
+
+    document.getElementById('avalAbrir').onclick=function(){
+      abrirForm(minha,u,slug,nomeProd);
+    };
+  }
+
+  function abrirForm(minha,u,slug,nomeProd){
+    var cta=document.getElementById('avalCtaBox');
+    if(document.getElementById('avalForm')) return;
+    notaSel=minha?(parseInt(minha.nota,10)||0):0;
+    fotosTemp=(minha&&minha.fotos)?minha.fotos.slice(0,3):[];
+
+    var box=document.createElement('div');
+    box.className='aval-form';
+    box.id='avalForm';
+    box.innerHTML='<h3>'+(minha?'Editar avaliação':'Avaliar esta peça')+'</h3>'
+      + '<p class="sub">Sua avaliação é publicada na hora. Escreva com honestidade — é assim que ajudamos outros clientes.</p>'
+      + '<div class="aval-stars-pick" id="avalStars"></div>'
+      + '<textarea id="avalTexto" maxlength="700" placeholder="Como é a peça? Acabamento, tamanho, prazo de entrega...">'
+      + escT(minha?(minha.texto||''):'') + '</textarea>'
+      + '<div class="aval-fotos-add" id="avalFotos"></div>'
+      + '<input type="file" id="avalInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none;">'
+      + '<div class="aval-acoes">'
+        + '<button type="button" class="aval-btn" id="avalEnviar">Publicar avaliação</button>'
+        + '<button type="button" class="aval-btn" id="avalCancelar" style="background:#eef1f6;color:#0f1e3d;box-shadow:none;">Cancelar</button>'
+      + '</div>'
+      + '<div class="aval-msg" id="avalMsg"></div>';
+    cta.innerHTML='';
+    cta.appendChild(box);
+
+    desenharEstrelas();
+    desenharFotos();
+
+    document.getElementById('avalCancelar').onclick=function(){
+      box.remove();
+      pintarTudo(slug,nomeProd);
+    };
+
+    document.getElementById('avalInput').onchange=function(){
+      var arqs=Array.prototype.slice.call(this.files||[]).slice(0,3-fotosTemp.length);
+      this.value='';
+      if(!arqs.length) return;
+      var fila=Promise.resolve();
+      arqs.forEach(function(f){
+        fila=fila.then(function(){
+          return comprimir(f).then(function(d){
+            if(d&&fotosTemp.length<3) fotosTemp.push(d);
+          });
+        });
+      });
+      fila.then(function(){ desenharFotos(); });
+    };
+
+    document.getElementById('avalEnviar').onclick=function(){
+      var btn=this;
+      var msg=document.getElementById('avalMsg');
+      var texto=(document.getElementById('avalTexto').value||'').trim();
+      if(!notaSel){
+        msg.className='aval-msg err';
+        msg.textContent='Escolha de 1 a 5 estrelas.';
+        return;
+      }
+      if(texto.length<5){
+        msg.className='aval-msg err';
+        msg.textContent='Escreva pelo menos uma frase sobre a peça.';
+        return;
+      }
+      btn.disabled=true;
+      btn.textContent='Publicando...';
+      var agora=Date.now();
+      var doc=firebase.firestore().collection('avaliacoes').doc(slug+'__'+u.uid);
+      var dados={
+        produtoSlug:slug,
+        produtoNome:String(nomeProd||''),
+        uid:u.uid,
+        nomeExibicao:nomePublico(u),
+        nota:notaSel,
+        texto:texto,
+        fotos:fotosTemp.slice(0,3),
+        data:minha?(minha.data||agora):agora,
+        dataEdicao:agora
+      };
+      doc.set(dados,{merge:true})
+        .then(function(){
+          msg.className='aval-msg ok';
+          msg.textContent='Avaliação publicada. Obrigado!';
+          setTimeout(function(){ box.remove(); montar(slug,nomeProd); },900);
+        })
+        .catch(function(e){
+          console.error('avaliação:',e);
+          btn.disabled=false;
+          btn.textContent='Publicar avaliação';
+          msg.className='aval-msg err';
+          msg.textContent='Não foi possível publicar agora. Tente novamente.';
+        });
+    };
+  }
+
+  function pintarTudo(slug,nomeProd){
+    var db=firebase.firestore();
+    var auth=firebase.auth();
+    db.collection('avaliacoes').where('produtoSlug','==',slug).get().then(function(snap){
+      var arr=[];
+      snap.forEach(function(d){ var o=d.data()||{}; o.__id=d.id; arr.push(o); });
+      arr.sort(function(a,b){ return (b.data||0)-(a.data||0); });
+      var u=auth.currentUser;
+      var p=u?db.collection('clientes').doc(u.uid).get().then(function(sd){
+        if(!sd.exists) return false;
+        var c=sd.data()||{};
+        return !!(c.comprados&&c.comprados[slug]);
+      }).catch(function(){ return false; }):Promise.resolve(false);
+      p.then(function(ok){ pintar(arr,ok,u,slug,nomeProd); });
+    }).catch(function(){});
+  }
+
+  function desenharEstrelas(){
+    var box=document.getElementById('avalStars');
+    if(!box) return;
+    var h='';
+    for(var i=1;i<=5;i++){
+      h+='<button type="button" class="aval-star'+(i<=notaSel?' on':'')+'" data-n="'+i+'" aria-label="'+i+' estrela'+(i>1?'s':'')+'">★</button>';
+    }
+    box.innerHTML=h;
+    box.querySelectorAll('.aval-star').forEach(function(b){
+      b.onclick=function(){
+        notaSel=parseInt(b.getAttribute('data-n'),10);
+        desenharEstrelas();
+      };
+    });
+  }
+
+  function desenharFotos(){
+    var box=document.getElementById('avalFotos');
+    if(!box) return;
+    var h='';
+    fotosTemp.forEach(function(f,i){
+      h+='<div class="aval-foto-mini"><img src="'+f+'" alt="">'
+        + '<button type="button" data-i="'+i+'" aria-label="Remover">×</button></div>';
+    });
+    if(fotosTemp.length<3){
+      h+='<button type="button" class="aval-foto-btn" id="avalAddFoto">📷<span>Adicionar</span></button>';
+    }
+    box.innerHTML=h;
+    box.querySelectorAll('.aval-foto-mini button').forEach(function(b){
+      b.onclick=function(){
+        fotosTemp.splice(parseInt(b.getAttribute('data-i'),10),1);
+        desenharFotos();
+      };
+    });
+    var add=document.getElementById('avalAddFoto');
+    if(add) add.onclick=function(){ document.getElementById('avalInput').click(); };
+  }
+})();
+
+
 carregar();
 </script>
 </body>

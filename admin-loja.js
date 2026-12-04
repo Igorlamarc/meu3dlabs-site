@@ -48,7 +48,9 @@ let slugEditadoManual = false;
    Guardamos ÍNDICES das imagens (não URLs): curto e sempre consistente com imagens[].
    ================================================================= */
 var MARCA_VAR = 'M3DVAR:';
+var MARCA_REL = 'M3DREL:';
 let variacoesTemp = {};   /* cor → [urls limpas] (a primeira é a principal) */
+let relacoesTemp = [];    /* slugs de peças relacionadas (cross-sell do carrinho) */
 let corPendente = null;
 
 function urlLimpa(u){ return String(u || '').split('#')[0]; }
@@ -63,6 +65,21 @@ function lerVariacoesDaDescricao(desc){
     return JSON.parse(decodeURIComponent(bruto));
   }catch(e){ return null; }
 }
+
+/* ===== PEÇAS RELACIONADAS =====
+   Gravadas no fim da descrição como lista de slugs:
+   "texto|M3DREL:harry-potter,rony-weasley"
+   O carrinho lê dos dois lados (direto + reverso), então basta
+   cadastrar a relação em um produto só. */
+function lerRelacoesDaDescricao(desc){
+  var s = String(desc || '');
+  var i = s.indexOf(MARCA_REL);
+  if(i === -1) return [];
+  var bruto = s.slice(i + MARCA_REL.length).split('|')[0].trim();
+  if(!bruto) return [];
+  return bruto.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+}
+
 
 function corDaFoto(u){
   var alvo = urlLimpa(u);
@@ -736,9 +753,17 @@ function montarVariacoesMeta(){
 
 function montarDescricaoComMeta(textoBase){
   var base = descricaoLimpa(textoBase);
+  var partes = [];
   var mapa = montarVariacoesMeta();
-  if(!Object.keys(mapa).length) return base;
-  return base + '|' + MARCA_VAR + encodeURIComponent(JSON.stringify(mapa));
+  if(Object.keys(mapa).length){
+    partes.push(MARCA_VAR + encodeURIComponent(JSON.stringify(mapa)));
+  }
+  var rel = relacoesTemp.filter(Boolean);
+  if(rel.length){
+    partes.push(MARCA_REL + rel.join(','));
+  }
+  if(!partes.length) return base;
+  return base + '|' + partes.join('|');
 }
 
 function toggleCorChip(nome){
@@ -786,6 +811,7 @@ function abrirForm(id, duplicar){
   editandoId = (id && !duplicar) ? id : null;
   imagensTemp = [];
   variacoesTemp = {};
+  relacoesTemp = [];
   corPendente = null;
   slugEditadoManual = false;
 
@@ -818,7 +844,7 @@ function abrirForm(id, duplicar){
           '</div>' +
           '<div class="slug-preview" id="slugPreview">🔗 /loja/<span id="slugTexto">' + esc(slugInicial || 'será gerado do nome') + '</span></div>' +
         '</div>' +
-        '<div class="campo full"><label>Descrição</label><textarea id="fDesc" maxlength="500" placeholder="Detalhes, material, tamanho..." oninput="document.getElementById(\'contadorDesc\').textContent=this.value.length+\' / 500\';" style="padding:12px 14px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13.5px;color:#0f1e3d;font-family:inherit;">' + esc(descBase) + '</textarea><div class="slug-preview" id="contadorDesc">0 / 500</div></div>' +
+        '<div class="campo full"><label>Descrição</label><textarea id="fDesc" maxlength="900" placeholder="Detalhes, material, tamanho..." oninput="document.getElementById(\'contadorDesc\').textContent=this.value.length+\' / 900\';" style="padding:12px 14px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13.5px;color:#0f1e3d;font-family:inherit;">' + esc(descBase) + '</textarea><div class="slug-preview" id="contadorDesc">0 / 900</div></div>' +
         '<div class="campo"><label>Preço (R$) *</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="0,00" value="' + (p ? p.preco : '') + '" oninput="validarPrecoAoVivo()"></div>' +
         '<div class="campo"><label>Estoque (unidades)</label><input id="fEstoque" type="number" min="0" step="1" placeholder="0 = sem estoque" value="' + (p ? p.estoque : 0) + '"></div>' +
         '<div class="campo"><label>Material</label><select id="fMaterial">' +
@@ -868,6 +894,14 @@ function abrirForm(id, duplicar){
           '<input type="file" id="fileInput" accept="' + ACEITA_ARQUIVO + '" multiple class="hidden" onchange="enviarFotos(this)">' +
           '<div class="imgs-preview" id="preview"></div>' +
         '</div>' +
+        '<div class="campo full">' +
+          '<label>🔗 Peças relacionadas <span style="font-weight:400;color:#8a94a8;">— aparecem em "Complete seu pedido" no carrinho</span></label>' +
+          '<div id="relSelecionadas" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>' +
+          '<input id="relBusca" type="text" placeholder="Clique aqui para ver todas as peças, ou digite para filtrar..." onfocus="buscarRelacao()" oninput="buscarRelacao()" style="padding:11px 14px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">' +
+          '<div id="relResultados" style="margin-top:6px;max-height:320px;overflow-y:auto;padding-right:4px;"></div>' +
+          '<div id="relVinculadas"></div>' +
+          '<div style="font-size:11.5px;color:#8a94a8;margin-top:6px;line-height:1.5;">Basta cadastrar de um lado: se o Harry aponta para o Rony, o Rony também puxa o Harry.</div>' +
+        '</div>' +
         '<div class="campo"><label><input type="checkbox" id="fDestaque"' + (p && p.destaque ? ' checked' : '') + '> ⭐ Destaque (aparece primeiro)</label></div>' +
         '<div class="campo"><label><input type="checkbox" id="fAtivo"' + (p === null || p.ativo ? ' checked' : '') + '> Ativo na loja</label></div>' +
       '</div>' +
@@ -892,15 +926,216 @@ function abrirForm(id, duplicar){
     }
   }
 
+  relacoesTemp = p ? lerRelacoesDaDescricao(p.descricao) : [];
   document.getElementById('fCores').value = p ? (p.cores || []).join(', ') : '';
   renderPreview();
   renderCoresPick();
+  renderRelacoes();
 
   const cd = document.getElementById('contadorDesc');
   if(cd) cd.textContent = (descBase.length) + ' / 500';
   const cn = document.getElementById('contadorNome');
   if(cn) cn.textContent = String(document.getElementById('fNome').value.length) + ' / 80';
 }
+
+/* ===== UI DE PEÇAS RELACIONADAS ===== */
+function renderRelacoes(){
+  var box = document.getElementById('relSelecionadas');
+  if(!box) return;
+  if(!relacoesTemp.length){
+    box.innerHTML = '<span style="font-size:12px;color:#8a94a8;">Nenhuma peça relacionada ainda.</span>';
+    renderVinculadas();
+    return;
+  }
+  var html = '';
+  relacoesTemp.forEach(function(sg){
+    var p = produtos.filter(function(x){ return x.slug === sg; })[0];
+    var nome = p ? p.nome : sg;
+    html += '<span style="display:inline-flex;align-items:center;gap:6px;background:#eef1f6;border:1px solid #dde3ee;border-radius:20px;padding:5px 8px 5px 12px;font-size:12px;font-weight:600;color:#0f1e3d;">'
+      + esc(nome)
+      + '<button type="button" onclick="removerRelacao(\'' + sg.replace(/'/g, "\\'") + '\')" style="border:none;background:#0f1e3d;color:#fff;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1;padding:0;font-family:inherit;">×</button>'
+      + '</span>';
+  });
+  box.innerHTML = html;
+  renderVinculadas();
+}
+
+/* ===== Slug do produto que está sendo editado ===== */
+function slugDoEditando(){
+  if(!editandoId) return '';
+  var p = produtos.filter(function(x){ return String(x.id) === String(editandoId); })[0];
+  return p ? String(p.slug) : '';
+}
+
+function nomeDoSlug(sg){
+  var p = produtos.filter(function(x){ return String(x.slug) === String(sg); })[0];
+  return p ? p.nome : sg;
+}
+
+/* ===== GRUPO (direto + reverso + transitivo) =====
+   Mesmo cálculo do carrinho: se o Harry aponta para 12 peças,
+   qualquer uma delas enxerga as 12.
+   Aqui é só visualização — não grava nada. */
+function m3dGrupoAdmin(meuSlug){
+  if(!meuSlug) return [];
+  var adj = {};
+  produtos.forEach(function(p){
+    if(!p || !p.slug) return;
+    var s = String(p.slug);
+    var rel = lerRelacoesDaDescricao(p.descricao);
+    if(!rel.length) return;
+    if(!adj[s]) adj[s] = {};
+    rel.forEach(function(o){
+      o = String(o);
+      if(!o) return;
+      if(!adj[o]) adj[o] = {};
+      adj[s][o] = 1;
+      adj[o][s] = 1;
+    });
+  });
+  if(!adj[meuSlug]) return [];
+  var fila = [meuSlug];
+  var visto = {};
+  visto[meuSlug] = 1;
+  var ordem = [];
+  while(fila.length){
+    var cur = fila.shift();
+    var viz = adj[cur] || {};
+    Object.keys(viz).forEach(function(v){
+      if(visto[v]) return;
+      visto[v] = 1;
+      ordem.push(v);
+      fila.push(v);
+    });
+  }
+  return ordem;
+}
+
+/* ===== Painel "No mesmo grupo" (somente leitura) ===== */
+function renderVinculadas(){
+  var box = document.getElementById('relVinculadas');
+  if(!box) return;
+  var meuSlug = slugDoEditando();
+  if(!meuSlug){ box.innerHTML = ''; return; }
+
+  var faltando = m3dGrupoAdmin(meuSlug).filter(function(sg){
+    return relacoesTemp.indexOf(sg) === -1;
+  });
+
+  if(!faltando.length){ box.innerHTML = ''; return; }
+
+  var html = '<div style="background:#f0f7ff;border:1px solid #cfe3ff;border-radius:10px;padding:10px 12px;margin-top:10px;">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">'
+      + '<span style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#1f6feb;">'
+        + '🔗 No mesmo grupo (' + faltando.length + ')'
+      + '</span>'
+      + '<button type="button" onclick="copiarGrupoRelacoes()" style="background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">'
+        + '+ Marcar todas aqui'
+      + '</button>'
+    + '</div>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
+
+  faltando.forEach(function(sg){
+    html += '<span style="display:inline-flex;align-items:center;background:#fff;border:1px solid #cfe3ff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:#0f1e3d;">'
+      + esc(nomeDoSlug(sg))
+      + '</span>';
+  });
+
+  html += '</div>'
+    + '<div style="font-size:11px;color:#5a6472;margin-top:8px;line-height:1.5;">'
+      + 'Já ligadas por outro cadastro do grupo. Não precisa marcar em cada uma — o carrinho puxa todas.'
+    + '</div></div>';
+
+  box.innerHTML = html;
+}
+
+/* Botão opcional: materializa o grupo neste produto (chips editáveis) */
+function copiarGrupoRelacoes(){
+  var meuSlug = slugDoEditando();
+  if(!meuSlug) return;
+  m3dGrupoAdmin(meuSlug).forEach(function(sg){
+    if(relacoesTemp.indexOf(sg) === -1) relacoesTemp.push(sg);
+  });
+  renderRelacoes();
+  mostrarToast('🔗 Grupo marcado neste produto.', 'ok');
+}
+
+function buscarRelacao(){
+  var inp = document.getElementById('relBusca');
+  var box = document.getElementById('relResultados');
+  if(!inp || !box) return;
+  var termo = String(inp.value || '').toLowerCase().trim();
+
+  var res = produtos.filter(function(p){
+    if(!p || !p.slug) return false;
+    if(p.slug === slugDoEditando()) return false;
+    if(relacoesTemp.indexOf(p.slug) !== -1) return false;
+    if(!termo) return true;
+    var nome = String(p.nome || '').toLowerCase();
+    var cat = String(p.categoria || '').toLowerCase();
+    var norm = function(s){
+      return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    };
+    return norm(nome).indexOf(norm(termo)) !== -1 || cat.indexOf(termo) !== -1;
+  });
+
+  res.sort(function(a, b){
+    return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
+  });
+
+  var total = res.length;
+  var MAX = 80;
+  res = res.slice(0, MAX);
+
+  if(!res.length){
+    box.innerHTML = '<div style="font-size:12px;color:#8a94a8;padding:8px 2px;">Nenhuma peça encontrada'
+      + (termo ? ' para "' + esc(termo) + '"' : '') + '.</div>';
+    return;
+  }
+
+  var html = '<div style="font-size:11px;color:#8a94a8;padding:2px 2px 6px;">'
+    + (termo ? total + ' peça(s) encontrada(s)' : total + ' peça(s) — role para ver todas')
+    + (total > MAX ? ' · mostrando ' + MAX : '')
+    + '</div>';
+
+  res.forEach(function(p){
+    var img = (p.imagens && p.imagens.length) ? urlLimpa(p.imagens[0]) : '';
+    var thumb = img
+      ? '<img src="' + esc(img) + '" style="width:36px;height:36px;border-radius:7px;object-fit:cover;flex-shrink:0;" alt="" loading="lazy">'
+      : '<span style="width:36px;height:36px;border-radius:7px;background:#f0f3f8;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📦</span>';
+    var cat = String(p.categoria || '');
+    html += '<button type="button" onclick="adicionarRelacao(\'' + String(p.slug).replace(/'/g, "\\'") + '\')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;border:1px solid #e2e6ee;border-radius:9px;padding:7px 9px;margin-bottom:5px;cursor:pointer;font-family:inherit;">'
+      + thumb
+      + '<span style="flex:1;min-width:0;">'
+        + '<span style="display:block;font-size:12.5px;font-weight:600;color:#0f1e3d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.nome) + '</span>'
+        + (cat ? '<span style="display:block;font-size:10.5px;color:#8a94a8;text-transform:capitalize;">' + esc(cat) + '</span>' : '')
+      + '</span>'
+      + '<span style="font-size:17px;font-weight:800;color:#f26522;line-height:1;">+</span>'
+      + '</button>';
+  });
+
+  box.innerHTML = html;
+}
+
+function adicionarRelacao(slug){
+  if(!slug) return;
+  if(relacoesTemp.indexOf(slug) === -1) relacoesTemp.push(slug);
+  var inp = document.getElementById('relBusca');
+  var box = document.getElementById('relResultados');
+  if(inp) inp.value = '';
+  if(box) box.innerHTML = '';
+  renderRelacoes();
+  mostrarToast('🔗 Peça relacionada adicionada.', 'ok');
+}
+
+function removerRelacao(slug){
+  var i = relacoesTemp.indexOf(slug);
+  if(i > -1) relacoesTemp.splice(i, 1);
+  renderRelacoes();
+  var box = document.getElementById('relResultados');
+  if(box) box.innerHTML = '';
+}
+
 
 function toggleSpecs(el){
   el.classList.toggle('aberto');
@@ -949,6 +1184,7 @@ function fecharForm(){
   editandoId = null;
   imagensTemp = [];
   variacoesTemp = {};
+  relacoesTemp = [];
   corPendente = null;
   slugEditadoManual = false;
 }
@@ -2394,6 +2630,26 @@ function storyDimensoes(p){
   return partes.join('  ·  ');
 }
 
+/* ===== SELOS DO STORY: ALTURA · PESO · MATERIAL ===== */
+function storySelos(p){
+  var out=[];
+  var alt=parseFloat(p&&p.altura)||0;
+  if(!(alt>0)){
+    var comp=parseFloat(p&&p.profundidade!=null?p.profundidade:p&&p.comprimento)||0;
+    if(comp>0) alt=comp;
+  }
+  if(alt>0) out.push({rot:'Altura',val:String(alt).replace('.',',')+' cm'});
+  var peso=parseFloat(p&&p.peso)||0;
+  if(peso>0){
+    var ptxt=(peso>=1000)?((peso/1000).toFixed(2).replace('.',',')+' kg'):(Math.round(peso)+' g');
+    out.push({rot:'Peso',val:ptxt});
+  }
+  var mat=String((p&&p.material)||'').trim().toUpperCase();
+  if(mat) out.push({rot:'Material',val:mat});
+  return out;
+}
+
+
 function storyDesenharQuadro(ctx, W, H, p, midia, imgLogo, t, cache){
   var preco      = parseFloat(p.preco) || 0;
   var precoPromo = parseFloat(p.precoPromo) || 0;
@@ -2465,48 +2721,46 @@ function storyDesenharQuadro(ctx, W, H, p, midia, imgLogo, t, cache){
     ctx.stroke();
     ctx.restore();
 
-    var dimTxt = storyDimensoes(p);
-    if(dimTxt){
-      var badgeH = 58, badgePad = 24, icoLarg = 30;
-      var badgeX = rx + 20, badgeY = ry + 20;
-      ctx.font = 'bold 30px Inter, Arial, sans-serif';
-      var largTxt = ctx.measureText(dimTxt).width;
-      var largBadge = badgePad + icoLarg + 10 + largTxt + badgePad;
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.45)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 3;
-      ctx.fillStyle = 'rgba(15,30,61,0.88)';
-      ctx.beginPath();
-      if(ctx.roundRect){ ctx.roundRect(badgeX, badgeY, largBadge, badgeH, badgeH / 2); }
-      else { ctx.rect(badgeX, badgeY, largBadge, badgeH); }
-      ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = '#ff8a3d';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      var icoX = badgeX + badgePad;
-      var icoY = badgeY + badgeH / 2;
-      ctx.beginPath();
-      ctx.moveTo(icoX, icoY + 10);
-      ctx.lineTo(icoX + 20, icoY + 10);
-      ctx.lineTo(icoX + 20, icoY - 10);
-      ctx.stroke();
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(icoX + 6, icoY + 10); ctx.lineTo(icoX + 6, icoY + 3);
-      ctx.moveTo(icoX + 13, icoY + 10); ctx.lineTo(icoX + 13, icoY + 5);
-      ctx.stroke();
-      ctx.lineCap = 'butt';
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px Inter, Arial, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(dimTxt, icoX + icoLarg + 10, icoY + 1);
+    /* ===== SELOS EMPILHADOS: ALTURA · PESO · MATERIAL ===== */
+    var selosStory = storySelos(p);
+    if(selosStory.length){
+      var sX = rx + 22;
+      var sY = ry + 22;
+      var gapS = 10;
+      var boxH = 92;
+      selosStory.forEach(function(s){
+        ctx.font = '800 34px Inter, Arial, sans-serif';
+        var wVal = ctx.measureText(s.val).width;
+        ctx.font = '800 19px Inter, Arial, sans-serif';
+        var wRot = ctx.measureText(s.rot.toUpperCase()).width + 4;
+        var boxW = Math.max(wVal, wRot) + 46;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+        var gradS = ctx.createLinearGradient(sX, sY, sX + boxW, sY + boxH);
+        gradS.addColorStop(0, '#f26522');
+        gradS.addColorStop(1, '#e05512');
+        ctx.fillStyle = gradS;
+        ctx.beginPath();
+        if(ctx.roundRect){ ctx.roundRect(sX, sY, boxW, boxH, 16); }
+        else { ctx.rect(sX, sY, boxW, boxH); }
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = '800 19px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(s.rot.toUpperCase(), sX + 23, sY + 17);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 34px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(s.val, sX + 23, sY + 72);
+        sY += boxH + gapS;
+      });
     }
+
   }else{
     ctx.save();
     storyPathArredondado(ctx, rx, ry, rw, rh, raio);
@@ -3940,3 +4194,240 @@ async function storyRemuxar(blob, duracaoSeg){
     return null;
   }
 }
+
+/* ============================================================
+   AVALIAÇÕES — painel de respostas da loja
+   Lista as avaliações publicadas e permite responder.
+   Firebase carregado sob demanda + login anônimo para escrever.
+   ============================================================ */
+(function(){
+  var VER='10.12.2';
+  var CFG={
+    apiKey:"AIzaSyAZwBSpyU9KAsrvqjVaFIShbdhoPu-C11s",
+    authDomain:"meu3dlabs-loja.firebaseapp.com",
+    projectId:"meu3dlabs-loja",
+    storageBucket:"meu3dlabs-loja.firebasestorage.app",
+    messagingSenderId:"429562795244",
+    appId:"1:429562795244:web:d9d54e2b30941ab8eb81c9"
+  };
+  var pronto=false, carregando=false, db=null, todas=[], soSemResposta=true;
+
+  function fb(cb){
+    if(pronto){ cb(); return; }
+    if(carregando){ setTimeout(function(){ fb(cb); },150); return; }
+    carregando=true;
+    var urls=[
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-firestore-compat.js'
+    ];
+    var i=0;
+    (function next(){
+      if(i>=urls.length){
+        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
+        db=firebase.firestore();
+        pronto=true; carregando=false; cb();
+        return;
+      }
+      var s=document.createElement('script');
+      s.src=urls[i++];
+      s.onload=next;
+      s.onerror=function(){ carregando=false; };
+      document.head.appendChild(s);
+    })();
+  }
+
+  function garantirAuth(){
+    var a=firebase.auth();
+    if(a.currentUser) return Promise.resolve(a.currentUser);
+    return a.signInAnonymously().then(function(c){ return c.user; });
+  }
+
+  function injetar(){
+    if(document.getElementById('btnAvaliacoes')) return true;
+    var alvo=document.getElementById('btnNoturno')||document.getElementById('btnLote');
+    if(!alvo||!alvo.parentNode) return false;
+    var b=document.createElement('button');
+    b.id='btnAvaliacoes';
+    b.type='button';
+    b.textContent='⭐ Avaliações';
+    b.title='Ver as avaliações dos clientes e responder';
+    b.style.cssText='background:#f5b301;border:none;color:#3a2a00;padding:10px 16px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;';
+    b.onclick=abrirPainel;
+    alvo.parentNode.insertBefore(b, alvo.nextSibling);
+    return true;
+  }
+  var tent=0;
+  var timer=setInterval(function(){
+    if(injetar()||++tent>40) clearInterval(timer);
+  },600);
+
+  function abrirPainel(){
+    if(document.getElementById('avalOverlay')) return;
+    var ov=document.createElement('div');
+    ov.id='avalOverlay';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,30,61,.66);backdrop-filter:blur(3px);z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;';
+    ov.innerHTML=
+      '<div style="background:#fff;border-radius:18px;max-width:820px;width:100%;padding:24px 22px;box-shadow:0 22px 64px rgba(15,30,61,.4);font-family:inherit;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;">'
+        + '<div style="font-size:19px;font-weight:800;color:#0f1e3d;">⭐ Avaliações dos clientes</div>'
+        + '<button type="button" id="avalFechar" style="width:36px;height:36px;border-radius:50%;border:1px solid #e2e6ee;background:#fff;font-size:17px;cursor:pointer;color:#0f1e3d;">✕</button>'
+      + '</div>'
+      + '<div id="avalFiltros" style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap;">'
+        + '<button type="button" data-f="sem" style="background:#0f1e3d;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Sem resposta</button>'
+        + '<button type="button" data-f="todas" style="background:#eef1f6;color:#0f1e3d;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Todas</button>'
+      + '</div>'
+      + '<div id="avalCorpo" style="font-size:13px;color:#5a6472;line-height:1.6;">Carregando…</div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    document.getElementById('avalFechar').onclick=function(){ ov.remove(); };
+    ov.querySelectorAll('#avalFiltros button').forEach(function(b){
+      b.onclick=function(){
+        soSemResposta=(b.getAttribute('data-f')==='sem');
+        ov.querySelectorAll('#avalFiltros button').forEach(function(x){
+          var on=(x.getAttribute('data-f')==='sem')===soSemResposta;
+          x.style.background=on?'#0f1e3d':'#eef1f6';
+          x.style.color=on?'#fff':'#0f1e3d';
+        });
+        pintar();
+      };
+    });
+    fb(function(){
+      carregar();
+    });
+  }
+
+  function carregar(){
+    var corpo=document.getElementById('avalCorpo');
+    if(corpo) corpo.textContent='Carregando avaliações…';
+    garantirAuth().then(function(){
+      return db.collection('avaliacoes').orderBy('data','desc').limit(200).get();
+    }).then(function(snap){
+      todas=[];
+      snap.forEach(function(d){
+        var o=d.data()||{};
+        o.__id=d.id;
+        todas.push(o);
+      });
+      pintar();
+    }).catch(function(e){
+      console.error('avaliações admin:',e);
+      if(corpo){
+        corpo.innerHTML='<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">'
+        + 'Não foi possível carregar. Verifique se o login anônimo está ativo no Firebase e se as regras do Firestore foram publicadas.</div>';
+      }
+    });
+  }
+
+  function escT(v){
+    return String(v==null?'':v).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  var JANELA_APAGAR = 7*24*60*60*1000;   /* 7 dias */
+  function podeApagar(a){
+    var t=parseInt(a&&a.data,10)||0;
+    if(!t) return false;
+    return (Date.now()-t) < JANELA_APAGAR;
+  }
+
+  function estrelas(n){
+    n=Math.max(0,Math.min(5,parseInt(n,10)||0));
+    return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+  }
+  function dataBr(ts){
+    if(!ts) return '';
+    try{
+      return new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})+
+             ' · '+new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){ return ''; }
+  }
+
+  function pintar(){
+    var corpo=document.getElementById('avalCorpo');
+    if(!corpo) return;
+    var lista=todas.filter(function(a){ return soSemResposta ? !a.resposta : true; });
+    if(!lista.length){
+      corpo.innerHTML='<div style="background:#eaf6ee;border:1px solid #cbe5d2;border-radius:10px;padding:14px 16px;color:#186a35;font-weight:700;">'
+        + (soSemResposta?'Tudo respondido. Nenhuma avaliação pendente. 🎉':'Nenhuma avaliação publicada ainda.')+'</div>';
+      return;
+    }
+    var h='';
+    lista.forEach(function(a){
+      var fotos=(a.fotos||[]);
+      h+='<div style="border:1px solid #e2e6ee;border-radius:13px;padding:14px 15px;margin-bottom:11px;background:#fff;">'
+        + '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;">'
+          + '<strong style="font-size:13.5px;color:#0f1e3d;">'+escT(a.nomeExibicao||'Cliente')+'</strong>'
+          + '<span style="color:#f5b301;font-size:13px;letter-spacing:1px;">'+estrelas(a.nota)+'</span>'
+          + '<span style="font-size:10.5px;font-weight:800;color:#0f7a44;">✅ verificada</span>'
+          + '<span style="font-size:11.5px;color:#8a94a8;margin-left:auto;display:flex;align-items:center;gap:8px;">'
+            + dataBr(a.data)
+            + (podeApagar(a)
+                ? '<button type="button" data-apagar="'+a.__id+'" title="Apagar esta avaliação (até 7 dias)" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;">🗑️ Apagar</button>'
+                : '')
+          + '</span>'
+        + '</div>'
+        + '<div style="font-size:12px;font-weight:700;color:#0f1e3d;margin-bottom:6px;">'+escT(a.produtoNome||a.produtoSlug||'')+'</div>'
+        + (a.texto?'<div style="font-size:13px;color:#3d4856;line-height:1.6;margin-bottom:8px;">'+escT(a.texto)+'</div>':'')
+        + (fotos.length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">'
+            + fotos.map(function(f){return '<img src="'+f+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #e2e6ee;" alt="">';}).join('')
+            + '</div>':'')
+        + (a.resposta
+            ? '<div style="background:#f0f7ff;border:1px solid #cfe3ff;border-radius:9px;padding:9px 11px;">'
+                + '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1f6feb;margin-bottom:3px;">Sua resposta</div>'
+                + '<div style="font-size:12.5px;color:#0f1e3d;line-height:1.55;">'+escT(a.resposta)+'</div>'
+              + '</div>'
+            : '<textarea id="resp_'+a.__id+'" placeholder="Escreva um agradecimento ou um comentário..." style="width:100%;box-sizing:border-box;min-height:64px;border:1.5px solid #e2e6ee;border-radius:9px;padding:10px 12px;font-size:12.5px;font-family:inherit;color:#0f1e3d;resize:vertical;"></textarea>'
+              + '<button type="button" data-responder="'+a.__id+'" style="margin-top:7px;background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">Responder</button>')
+      + '</div>';
+    });
+    corpo.innerHTML=h;
+        corpo.querySelectorAll('[data-apagar]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-apagar');
+        var alvo=null;
+        todas.forEach(function(a){ if(a.__id===id) alvo=a; });
+        if(!alvo) return;
+        if(!podeApagar(alvo)){
+          alert('Só é possível apagar avaliações com menos de 7 dias.');
+          return;
+        }
+        if(!confirm('Apagar a avaliação de '+(alvo.nomeExibicao||'cliente')+' ('+alvo.nota+' estrela'+(alvo.nota>1?'s':'')+')?\n\nEssa ação não pode ser desfeita.')) return;
+        b.disabled=true; b.textContent='...';
+        db.collection('avaliacoes').doc(id).delete()
+          .then(function(){
+            todas=todas.filter(function(a){ return a.__id!==id; });
+            pintar();
+          })
+          .catch(function(e){
+            console.error('apagar avaliação:',e);
+            b.disabled=false; b.textContent='🗑️ Apagar';
+            alert('Não foi possível apagar. Confira se as regras do Firestore foram publicadas com allow delete.');
+          });
+      };
+    });
+
+    corpo.querySelectorAll('[data-responder]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-responder');
+        var ta=document.getElementById('resp_'+id);
+        var txt=ta?(ta.value||'').trim():'';
+        if(txt.length<2){ if(ta) ta.focus(); return; }
+        b.disabled=true; b.textContent='Enviando...';
+        db.collection('avaliacoes').doc(id)
+          .set({resposta:txt,respostaData:Date.now()},{merge:true})
+          .then(function(){
+            todas.forEach(function(a){ if(a.__id===id){ a.resposta=txt; a.respostaData=Date.now(); } });
+            pintar();
+          })
+          .catch(function(e){
+            console.error('resposta:',e);
+            b.disabled=false; b.textContent='Responder';
+            alert('Não foi possível salvar a resposta.');
+          });
+      };
+    });
+  }
+})();

@@ -2232,7 +2232,7 @@ header{
   }
   .btn-filtros{display:inline-flex;}
 
-  .toolbar-produtos{top:0;padding:10px 0;}
+  .toolbar-produtos{position:static;top:auto;padding:10px 0;margin-bottom:16px;}
   .toolbar-linha1{gap:10px;}
   .barra-direita{width:100%;justify-content:space-between;margin-left:0;}
 
