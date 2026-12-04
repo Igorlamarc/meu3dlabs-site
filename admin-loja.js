@@ -171,6 +171,10 @@ function fazerLogin(){
   })
   .then(r => r.json().then(t => ({ ok: r.ok, t })))
   .then(({ok, t}) => {
+    if(t && t.requiresTotp){
+      location.href = 'login.html';
+      return;
+    }
     if(!ok || !t.token){
       document.getElementById('loginErr').style.display = 'block';
       btn.disabled = false; btn.textContent = 'Entrar';
@@ -3884,7 +3888,8 @@ async function storyCorrigirDuracao(blob, segundos){
    O ffmpeg reescreve o container com a duração correta.
    Se falhar, mantém o arquivo local (nunca quebra).
    ============================================================ */
-var STORY_KEY = 'm3dlabs2563';
+/* Removido: a chave não fica mais no frontend (item B).
+   O remux agora usa o token do admin no header Authorization. */
 
 /* Retorna Blob MP4 em sucesso, ou null em falha.
    null = o chamador aplica a correção local do header.
@@ -3899,7 +3904,7 @@ async function storyRemuxar(blob, duracaoSeg){
       method: 'POST',
       headers: {
         'Content-Type': blob.type || 'application/octet-stream',
-        'x-story-key': STORY_KEY,
+        'Authorization': 'Bearer ' + token,
         'x-story-ext': (String(blob.type).indexOf('mp4') !== -1) ? 'mp4' : 'webm',
         'x-story-dur': String(duracaoSeg || 0)
       },

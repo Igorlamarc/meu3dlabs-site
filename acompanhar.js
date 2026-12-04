@@ -481,6 +481,7 @@ function buscarPedido(){
           return r2.json().then(function(j){ return { dados:j, tipo:'encomenda' }; });
         });
       }
+      if (r.status === 429) throw { tipo:'limite' };
       if (!r.ok) throw { tipo:'servidor' };
       return r.json().then(function(j){
         /* /status devolve { ok:true, pedido:{...} } — desembrulha */
@@ -499,10 +500,12 @@ function buscarPedido(){
       msg.className = 'busca-msg ok';
       msg.textContent = 'Pedido encontrado!';
     })
-    .catch(function(){
+    .catch(function(e){
       document.getElementById('statusBox').classList.remove('show');
       msg.className = 'busca-msg erro';
-      msg.textContent = 'Não foi possível consultar agora. Tente novamente em instantes ou chame no WhatsApp.';
+      msg.textContent = e && e.tipo === 'limite'
+        ? 'Muitas consultas seguidas. Aguarde alguns minutos e tente de novo.'
+        : 'Não foi possível consultar agora. Tente novamente em instantes ou chame no WhatsApp.';
     });
 }
 

@@ -568,7 +568,10 @@ function fazerLogin(){
   .then(function(res){
     const ok = res.ok;
     const t = res.t;
-
+    if(t && t.requiresTotp){
+      location.href = 'login.html';
+      return;
+    }
     if(!ok || !t || !t.token){
       err.textContent = (t && t.error) ? t.error : 'Senha incorreta';
       err.style.display = 'block';

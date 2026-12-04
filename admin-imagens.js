@@ -157,6 +157,10 @@ function entrar(){
     });
   })
   .then(function(res){
+    if(res.body && res.body.requiresTotp){
+      location.href = 'login.html';
+      return;
+    }
     if(!res.ok || !res.body.token){
       erroLogin(res.status === 401 ? 'Senha incorreta.' : 'Servidor respondeu ' + res.status + '.');
       liberarBotao();
@@ -299,7 +303,7 @@ function carregar(){
 
   fetch(API_IMG + '/admin', {
     cache: 'no-store',
-    headers: { 'x-story-key': chave }
+    headers: { 'Authorization': 'Bearer ' + token }
   })
   .then(function(r){
     if(r.status === 401) throw new Error('chave');
@@ -864,7 +868,7 @@ function enviarSlot(s){
 
   return fetch(API_IMG + '/' + encodeURIComponent(s.slot) + '/replace', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-story-key': chave },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify({
       itens: arr.map(function(i){ return { url: i.url, alt: '', link: '' }; })
     })
@@ -977,7 +981,7 @@ window.addEventListener('error', function(ev){
   }
   if(t){
     token = t;
-    chave = c;
+    chave = c || '';
     abrirApp();
   }
 

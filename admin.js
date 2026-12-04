@@ -447,9 +447,15 @@ function tentarLogin() {
     if (!res.ok) throw new Error('Senha incorreta');
     return res.json();
   })
-  .then(function(dados) {
-    token = dados.token;
-    guardarTokenGlobal(token);
+        .then(function(dados) {
+            /* Autenticador ativo: a porta única é o login.html */
+            if (dados && dados.requiresTotp) {
+                location.href = 'login.html';
+                return;
+            }
+            if (!dados || !dados.token) throw new Error('Senha incorreta');
+            token = dados.token;
+            guardarTokenGlobal(token);
     document.getElementById('loginOverlay').style.display = 'none';
     iniciar();
     registrarPush();

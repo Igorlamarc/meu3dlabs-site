@@ -221,6 +221,17 @@ a:focus-visible,
     <p class="gate-msg" id="gateMsg"></p>
   </form>
 
+  <form class="gate" id="gateTotp" hidden autocomplete="off">
+    <label class="gate-label" for="gateCodigo">Código do autenticador</label>
+    <div class="gate-row">
+      <input type="text" id="gateCodigo" class="gate-input" inputmode="numeric"
+             maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
+      <button type="submit" class="gate-btn" id="gateTotpBtn">Confirmar</button>
+    </div>
+    <p class="gate-msg" id="gateTotpMsg">Abra o app autenticador e digite o código de 6 dígitos.</p>
+  </form>
+
+
   <div id="painelEquipe" hidden>
     <div class="aviso-restrito">🔒 Escolha o painel que quer acessar.</div>
 
@@ -279,6 +290,11 @@ a:focus-visible,
   var btn    = document.getElementById('gateBtn');
   var msg    = document.getElementById('gateMsg');
   var painel = document.getElementById('painelEquipe');
+  var formTotp = document.getElementById('gateTotp');
+  var inputTotp = document.getElementById('gateCodigo');
+  var btnTotp = document.getElementById('gateTotpBtn');
+  var msgTotp = document.getElementById('gateTotpMsg');
+  var desafioTotp = '';
 
   function guardarToken(t){
     CHAVES.forEach(function(k){
@@ -322,6 +338,7 @@ a:focus-visible,
 
   function liberar(){
     form.hidden = true;
+    formTotp.hidden = true;
     painel.hidden = false;
     btn.disabled = false;
     btn.textContent = 'Entrar';
@@ -337,6 +354,64 @@ a:focus-visible,
   }
 
   if(tokenVivo(lerToken())) liberar();
+
+  formTotp.addEventListener('submit', function(ev){
+    ev.preventDefault();
+
+    var codigo = String(inputTotp.value || '').replace(/\D/g, '');
+    if(codigo.length !== 6){
+      msgTotp.className = 'gate-msg erro';
+      msgTotp.textContent = 'Digite os 6 dígitos.';
+      return;
+    }
+
+    btnTotp.disabled = true;
+    btnTotp.textContent = 'Verificando…';
+    msgTotp.className = 'gate-msg info';
+    msgTotp.textContent = '';
+
+    fetch(API_LOGIN + '/totp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ desafio: desafioTotp, codigo: codigo })
+    })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        return { ok: r.ok, status: r.status, d: d };
+      });
+    })
+    .then(function(x){
+      if(x.ok && x.d && x.d.token){
+        guardarToken(x.d.token);
+        formTotp.hidden = true;
+        msg.className = 'gate-msg ok';
+        msg.textContent = 'Acesso liberado.';
+        setTimeout(liberar, 250);
+        return;
+      }
+
+      btnTotp.disabled = false;
+      btnTotp.textContent = 'Confirmar';
+      msgTotp.className = 'gate-msg erro';
+
+      if(x.status === 401){
+        msgTotp.textContent = 'Código incorreto. O código muda a cada 30s — confira o número atual.';
+      } else if(x.status === 429){
+        msgTotp.textContent = 'Muitos códigos errados. Recomece pela senha.';
+      } else if(x.status === 400){
+        msgTotp.textContent = (x.d && (x.d.error || x.d.erro)) || 'Sessão expirada. Digite a senha novamente.';
+      } else {
+        msgTotp.textContent = (x.d && (x.d.error || x.d.erro)) || 'Não foi possível verificar agora.';
+      }
+      try{ inputTotp.select(); }catch(e){}
+    })
+    .catch(function(){
+      btnTotp.disabled = false;
+      btnTotp.textContent = 'Confirmar';
+      msgTotp.className = 'gate-msg erro';
+      msgTotp.textContent = 'Erro de conexão. Tente novamente.';
+    });
+  });
 
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
@@ -365,6 +440,16 @@ a:focus-visible,
         msg.className = 'gate-msg ok';
         msg.textContent = 'Acesso liberado.';
         setTimeout(liberar, 250);
+        return;
+      }
+      /* Autenticador (TOTP) — mostra o campo do código */
+      if(x.ok && x.d && x.d.requiresTotp && x.d.desafio){
+        desafioTotp = x.d.desafio;
+        form.hidden = true;
+        formTotp.hidden = false;
+        msgTotp.className = 'gate-msg';
+        msgTotp.textContent = 'Abra o app autenticador e digite o código de 6 dígitos.';
+        try{ inputTotp.value = ''; inputTotp.focus(); }catch(e){}
         return;
       }
       if(x.d && x.d.requires2fa){
