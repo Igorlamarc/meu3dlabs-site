@@ -537,7 +537,7 @@ function montarBackup(box){
           fila = fila.then(function(){
             return fetch(API_IMG + '/' + encodeURIComponent(slot) + '/replace', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-story-key': chave },
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
               body: JSON.stringify({
                 itens: (slots[slot] || []).map(function(it){
                   return { url: it.url, alt: '', link: '' };
