@@ -4210,7 +4210,7 @@ async function storyRemuxar(blob, duracaoSeg){
     messagingSenderId:"429562795244",
     appId:"1:429562795244:web:d9d54e2b30941ab8eb81c9"
   };
-  var pronto=false, carregando=false, db=null, todas=[], soSemResposta=true;
+  var pronto=false, carregando=false, db=null, todas=[], soSemResposta=true, appCrm=null;
 
   function fb(cb){
     if(pronto){ cb(); return; }
@@ -4224,8 +4224,17 @@ async function storyRemuxar(blob, duracaoSeg){
     var i=0;
     (function next(){
       if(i>=urls.length){
-        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
-        db=firebase.firestore();
+        try{
+          var nomeApp='m3dCrm';
+          var existente=null;
+          for(var k=0;k<firebase.apps.length;k++){
+            if(firebase.apps[k].name===nomeApp){ existente=firebase.apps[k]; break; }
+          }
+          appCrm = existente || firebase.initializeApp(CFG,nomeApp);
+        }catch(e){
+          try{ appCrm=firebase.app(nomeApp); }catch(e2){ appCrm=null; }
+        }
+        db=appCrm.firestore();
         pronto=true; carregando=false; cb();
         return;
       }
@@ -4238,7 +4247,7 @@ async function storyRemuxar(blob, duracaoSeg){
   }
 
   function garantirAuth(){
-    var a=firebase.auth();
+    var a=appCrm.auth();
     if(a.currentUser) return Promise.resolve(a.currentUser);
     return a.signInAnonymously().then(function(c){ return c.user; });
   }
@@ -4462,8 +4471,17 @@ async function storyRemuxar(blob, duracaoSeg){
     var i=0;
     (function next(){
       if(i>=urls.length){
-        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
-        db=firebase.firestore();
+        try{
+          var nomeApp='m3dCrm';
+          var existente=null;
+          for(var k=0;k<firebase.apps.length;k++){
+            if(firebase.apps[k].name===nomeApp){ existente=firebase.apps[k]; break; }
+          }
+          appCrm = existente || firebase.initializeApp(CFG,nomeApp);
+        }catch(e){
+          try{ appCrm=firebase.app(nomeApp); }catch(e2){ appCrm=null; }
+        }
+        db=appCrm.firestore();
         pronto=true; carregando=false; cb();
         return;
       }
@@ -4475,12 +4493,12 @@ async function storyRemuxar(blob, duracaoSeg){
     })();
   }
 
+  var appCrm=null;
   function garantirAuth(){
-    var a=firebase.auth();
+    var a=appCrm.auth();
     if(a.currentUser) return Promise.resolve(a.currentUser);
     return a.signInAnonymously().then(function(c){ return c.user; });
   }
-
   function contatados(){
     try{ var l=JSON.parse(localStorage.getItem(CHAVE_CONTATO)||'{}'); return l&&typeof l==='object'?l:{}; }
     catch(e){ return {}; }
@@ -4773,8 +4791,17 @@ async function storyRemuxar(blob, duracaoSeg){
     var i=0;
     (function next(){
       if(i>=urls.length){
-        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
-        db=firebase.firestore();
+        try{
+          var nomeApp='m3dCrm';
+          var existente=null;
+          for(var k=0;k<firebase.apps.length;k++){
+            if(firebase.apps[k].name===nomeApp){ existente=firebase.apps[k]; break; }
+          }
+          appCrm = existente || firebase.initializeApp(CFG,nomeApp);
+        }catch(e){
+          try{ appCrm=firebase.app(nomeApp); }catch(e2){ appCrm=null; }
+        }
+        db=appCrm.firestore();
         pronto=true; carregando=false; cb();
         return;
       }
@@ -4786,12 +4813,12 @@ async function storyRemuxar(blob, duracaoSeg){
     })();
   }
 
+  var appCrm=null;
   function garantirAuth(){
-    var a=firebase.auth();
+    var a=appCrm.auth();
     if(a.currentUser) return Promise.resolve(a.currentUser);
     return a.signInAnonymously().then(function(c){ return c.user; });
   }
-
   function enviados(){
     try{ var l=JSON.parse(localStorage.getItem(CHAVE_ENVIO)||'{}'); return l&&typeof l==='object'?l:{}; }
     catch(e){ return {}; }
@@ -4832,17 +4859,21 @@ async function storyRemuxar(blob, duracaoSeg){
     return String(n||'').trim().split(/\s+/)[0] || 'cliente';
   }
 
+  /* Emojis gerados por código Unicode — imunes a erro de encoding do arquivo */
+  var EMOJI_BOLO    = String.fromCodePoint(0x1F382);        /* 🎂 bolo */
+  var EMOJI_PRESENTE = String.fromCodePoint(0x1F381);       /* 🎁 presente */
+
   function msgWhats(c){
-    return '🎂 Feliz mês de aniversário, '+primeiroNome(c.nome)+'!\n\n'
+    return EMOJI_BOLO + ' Feliz mês de aniversário, '+primeiroNome(c.nome)+'!\n\n'
       + 'A Meu 3D Labs separou um presente: 10% de desconto em qualquer peça da loja durante todo o mês de '
       + MESES[mesSel-1]+'.\n\n'
-      + '🎟️ Cupom: '+CUPOM+'\n'
+      + EMOJI_PRESENTE + ' Cupom: '+CUPOM+'\n'
       + 'Vale uma vez, até o último dia do mês.\n\n'
       + 'meu3dlabs.com.br/loja';
   }
   function msgEmail(c){
     return 'Olá, '+primeiroNome(c.nome)+'!\n\n'
-      + 'Passando para desejar um feliz mês de aniversário! 🎂\n\n'
+      + 'Passando para desejar um feliz mês de aniversário! ' + EMOJI_BOLO + '\n\n'
       + 'A Meu 3D Labs separou um presente para você: 10% de desconto em qualquer peça da loja durante todo o mês de '
       + MESES[mesSel-1]+'.\n\n'
       + 'Cupom: '+CUPOM+'\n'
@@ -4935,6 +4966,7 @@ async function storyRemuxar(blob, duracaoSeg){
 
   function carregar(){
     var corpo=document.getElementById('anivCorpo');
+    var resumo=document.getElementById('anivResumo');
     if(corpo) corpo.textContent='Carregando aniversariantes…';
     garantirAuth().then(function(){
       return db.collection('clientes_crm').limit(1000).get();

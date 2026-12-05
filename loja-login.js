@@ -879,6 +879,8 @@
     }
   }
   auth.onAuthStateChanged(function(u){
+    /* Sessão anônima do painel admin nunca conta como cliente logado */
+    if(u && u.isAnonymous) u=null;
     window.m3lUser=u?{uid:u.uid,nome:(u.displayName||''),email:u.email,fone:'',endereco:null}:null;
     if(!u){perfilCache=null;abaPanel='dados';}
     try{document.dispatchEvent(new CustomEvent('m3l-user-changed',{detail:window.m3lUser}));}catch(e){}
