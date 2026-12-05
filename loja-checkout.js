@@ -453,7 +453,7 @@ function aplicarCupomAniversario(codigo){
   function aplicar(){
     var desconto=c.tipo==='porcentagem'?totalCarrinho()*c.valor/100:Math.min(c.valor,totalCarrinho());
     cupomAtivo={codigo:codigo,desc:desconto};
-    if(msg){ msg.className='cupom-msg ok'; msg.textContent='🎂 Feliz aniversário! Cupom aplicado.'; }
+    if(msg){ msg.className='cupom-msg ok'; msg.textContent='🎂 Feliz mês de aniversário! Cupom aplicado.'; }
     criarChipCupom();
     atualizarTotalResumo();
   }
@@ -463,8 +463,9 @@ function aplicarCupomAniversario(codigo){
     falha('Este cupom já foi utilizado neste navegador — ele vale uma vez.'); return;
   }
 
+  var MESES_NOME=['janeiro','fevereiro','março','abril','maio','junho',
+                  'julho','agosto','setembro','outubro','novembro','dezembro'];
   var hoje=new Date();
-  var diaHoje=hoje.getDate();
   var mesHoje=hoje.getMonth()+1;
 
   if(typeof firebase==='undefined'||!firebase.firestore){
@@ -482,8 +483,8 @@ function aplicarCupomAniversario(codigo){
       if(!dia||!mes){
         falha('Cadastre sua data de nascimento em Minha conta para usar este cupom.'); return;
       }
-      if(dia!==diaHoje||mes!==mesHoje){
-        falha('🎂 Este cupom vale só no dia do seu aniversário.'); return;
+      if(mes!==mesHoje){
+        falha('🎂 Este cupom vale só no mês do seu aniversário ('+MESES_NOME[mes-1]+').'); return;
       }
       aplicar();
     })

@@ -4531,6 +4531,51 @@ async function storyRemuxar(blob, duracaoSeg){
     return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7,11);
   }
 
+  /* Envia o e-mail de carrinho abandonado direto pelo backend (1 clique) */
+  function enviarEmailCarrinho(id, btn){
+    var c=null;
+    todos.forEach(function(x){ if(x.__id===id) c=x; });
+    if(!c || !c.email) return;
+    var rotulo=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='Enviando...';
+    var itens=(c.itens||[]).map(function(i){
+      return { nome:i.nome||'', cor:i.cor||'', qtd:parseInt(i.qtd,10)||1, preco:parseFloat(i.preco)||0 };
+    });
+    fetch(API + '/admin/email/carrinho', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+token
+      },
+      body: JSON.stringify({ para:c.email, nome:c.nome, itens:itens, total:c.total })
+    })
+    .then(function(r){
+      return r.json().then(function(j){ return { ok:r.ok, d:j||{} }; })
+                    .catch(function(){ return { ok:r.ok, d:{} }; });
+    })
+    .then(function(res){
+      if(!res.ok || !res.d.ok){
+        var motivo=(res.d && (res.d.erro||res.d.error)) || ('HTTP '+res.status);
+        throw new Error(motivo);
+      }
+      btn.textContent='✅ Enviado';
+      marcarContatado(id);
+      setTimeout(function(){
+        btn.disabled=false;
+        btn.textContent=rotulo;
+        pintar();
+      }, 1400);
+    })
+    .catch(function(e){
+      console.error('envio de carrinho:',e);
+      btn.disabled=false;
+      btn.textContent=rotulo;
+      alert('Não foi possível enviar o e-mail: ' + (e.message||'erro'));
+    });
+  }
+
+
   function abrir(){
     if(document.getElementById('carOverlay')) return;
     var ov=document.createElement('div');
@@ -4652,13 +4697,19 @@ async function storyRemuxar(blob, duracaoSeg){
         + '</div>'
         + '<div style="font-size:14px;font-weight:800;color:#f26522;margin-bottom:10px;">'+money(c.total)+'</div>';
 
-      if(!feito && zap){
-        h+='<div style="display:flex;gap:7px;flex-wrap:wrap;">'
-          + '<a href="https://wa.me/55'+zap+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" '
-            + 'style="background:#25d366;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none;">📱 Abrir WhatsApp</a>'
-          + '<button type="button" data-copiar="'+c.__id+'" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Copiar mensagem</button>'
+      if(!feito && (zap || c.email)){
+        h+='<div style="display:flex;gap:7px;flex-wrap:wrap;">';
+        if(zap){
+          h+='<a href="https://wa.me/55'+zap+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" '
+            + 'style="background:#25d366;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none;">📱 Abrir WhatsApp</a>';
+        }
+        if(c.email){
+          h+='<button type="button" data-email="'+c.__id+'" '
+            + 'style="background:#0f1e3d;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✉️ Enviar e-mail</button>';
+        }
+        h+='<button type="button" data-copiar="'+c.__id+'" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Copiar mensagem</button>'
           + (cont?'':'<button type="button" data-contatar="'+c.__id+'" style="border:1px solid #0f7e44;background:#eaf6ee;color:#186a35;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Marcar contatado</button>')
-        + '</div>';
+          + '</div>';
       }
       h+='</div>';
     });
@@ -4677,10 +4728,305 @@ async function storyRemuxar(blob, duracaoSeg){
         }else{ alert(txt); }
       };
     });
+    corpo.querySelectorAll('[data-email]').forEach(function(b){
+      b.onclick=function(){ enviarEmailCarrinho(b.getAttribute('data-email'), b); };
+    });
+
     corpo.querySelectorAll('[data-contatar]').forEach(function(b){
       b.onclick=function(){
         marcarContatado(b.getAttribute('data-contatar'));
         pintar();
+      };
+    });
+  }
+})();
+
+/* ============================================================
+   ADMIN ANIVERSARIANTES — CRM de aniversário
+   Lê clientes_crm. Mês inteiro. Botão de WhatsApp e e-mail.
+   ============================================================ */
+(function(){
+  var VER='10.12.2';
+  var CFG={
+    apiKey:"AIzaSyAZwBSpyU9KAsrvqjVaFIShbdhoPu-C11s",
+    authDomain:"meu3dlabs-loja.firebaseapp.com",
+    projectId:"meu3dlabs-loja",
+    storageBucket:"meu3dlabs-loja.firebasestorage.app",
+    messagingSenderId:"429562795244",
+    appId:"1:429562795244:web:d9d54e2b30941ab8eb81c9"
+  };
+  var CUPOM='MEUANIVERSARIO3D';
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho',
+             'julho','agosto','setembro','outubro','novembro','dezembro'];
+  var CHAVE_ENVIO='m3d_aniversario_enviados';
+  var pronto=false, carregando=false, db=null, todos=[], mesSel=new Date().getMonth()+1;
+
+  function fb(cb){
+    if(pronto){ cb(); return; }
+    if(carregando){ setTimeout(function(){ fb(cb); },150); return; }
+    carregando=true;
+    var urls=[
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/'+VER+'/firebase-firestore-compat.js'
+    ];
+    var i=0;
+    (function next(){
+      if(i>=urls.length){
+        try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
+        db=firebase.firestore();
+        pronto=true; carregando=false; cb();
+        return;
+      }
+      var s=document.createElement('script');
+      s.src=urls[i++];
+      s.onload=next;
+      s.onerror=function(){ carregando=false; };
+      document.head.appendChild(s);
+    })();
+  }
+
+  function garantirAuth(){
+    var a=firebase.auth();
+    if(a.currentUser) return Promise.resolve(a.currentUser);
+    return a.signInAnonymously().then(function(c){ return c.user; });
+  }
+
+  function enviados(){
+    try{ var l=JSON.parse(localStorage.getItem(CHAVE_ENVIO)||'{}'); return l&&typeof l==='object'?l:{}; }
+    catch(e){ return {}; }
+  }
+  function marcarEnviado(uid){
+    var m=enviados(); m[uid]=Date.now();
+    try{ localStorage.setItem(CHAVE_ENVIO,JSON.stringify(m)); }catch(e){}
+  }
+
+  function injetar(){
+    if(document.getElementById('btnAniversario')) return true;
+    var alvo=document.getElementById('btnCarrinhos')||document.getElementById('btnAvaliacoes');
+    if(!alvo||!alvo.parentNode) return false;
+    var b=document.createElement('button');
+    b.id='btnAniversario';
+    b.type='button';
+    b.textContent='🎂 Aniversariantes';
+    b.title='Clientes que fazem aniversário no mês';
+    b.style.cssText='background:#c2185b;border:none;color:#fff;padding:10px 16px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;';
+    b.onclick=abrir;
+    alvo.parentNode.insertBefore(b, alvo.nextSibling);
+    return true;
+  }
+  var tent=0;
+  var timer=setInterval(function(){ if(injetar()||++tent>40) clearInterval(timer); },600);
+
+  function escT(v){
+    return String(v==null?'':v).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function foneFmt(f){
+    var d=String(f||'').replace(/\D/g,'');
+    if(d.length<10) return 'sem telefone';
+    return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7,11);
+  }
+  function primeiroNome(n){
+    return String(n||'').trim().split(/\s+/)[0] || 'cliente';
+  }
+
+  function msgWhats(c){
+    return '🎂 Feliz mês de aniversário, '+primeiroNome(c.nome)+'!\n\n'
+      + 'A Meu 3D Labs separou um presente: 10% de desconto em qualquer peça da loja durante todo o mês de '
+      + MESES[mesSel-1]+'.\n\n'
+      + '🎟️ Cupom: '+CUPOM+'\n'
+      + 'Vale uma vez, até o último dia do mês.\n\n'
+      + 'meu3dlabs.com.br/loja';
+  }
+  function msgEmail(c){
+    return 'Olá, '+primeiroNome(c.nome)+'!\n\n'
+      + 'Passando para desejar um feliz mês de aniversário! 🎂\n\n'
+      + 'A Meu 3D Labs separou um presente para você: 10% de desconto em qualquer peça da loja durante todo o mês de '
+      + MESES[mesSel-1]+'.\n\n'
+      + 'Cupom: '+CUPOM+'\n'
+      + 'Use no checkout em meu3dlabs.com.br/loja\n'
+      + 'Vale uma vez, até o último dia do mês.\n\n'
+      + 'Qualquer dúvida, é só responder este e-mail ou chamar no WhatsApp.\n\n'
+      + 'Meu 3D Labs';
+  }
+
+  /* Envia o e-mail de aniversário direto pelo backend (1 clique) */
+  function enviarEmailAniversario(id, btn){
+    var c=null;
+    todos.forEach(function(x){ if(x.__id===id) c=x; });
+    if(!c || !c.email) return;
+    var rotulo=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='Enviando...';
+    fetch(API + '/admin/email/aniversario', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+token
+      },
+      body: JSON.stringify({ para:c.email, nome:c.nome, mes:mesSel })
+    })
+    .then(function(r){
+      return r.json().then(function(j){ return { ok:r.ok, d:j||{} }; })
+                    .catch(function(){ return { ok:r.ok, d:{} }; });
+    })
+    .then(function(res){
+      if(!res.ok || !res.d.ok){
+        var motivo=(res.d && (res.d.erro||res.d.error)) || ('HTTP '+res.status);
+        throw new Error(motivo);
+      }
+      btn.textContent='✅ Enviado';
+      marcarEnviado(id);
+      setTimeout(function(){
+        btn.disabled=false;
+        btn.textContent=rotulo;
+        pintar();
+      }, 1400);
+    })
+    .catch(function(e){
+      console.error('envio de aniversário:',e);
+      btn.disabled=false;
+      btn.textContent=rotulo;
+      alert('Não foi possível enviar o e-mail: ' + (e.message||'erro'));
+    });
+  }
+
+
+  function abrir(){
+    if(document.getElementById('anivOverlay')) return;
+    var opts='';
+    for(var m=1;m<=12;m++){
+      opts+='<option value="'+m+'"'+(m===mesSel?' selected':'')+'>'+MESES[m-1].charAt(0).toUpperCase()+MESES[m-1].slice(1)+'</option>';
+    }
+    var ov=document.createElement('div');
+    ov.id='anivOverlay';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,30,61,.66);backdrop-filter:blur(3px);z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;';
+    ov.innerHTML=
+      '<div style="background:#fff;border-radius:18px;max-width:880px;width:100%;padding:24px 22px;box-shadow:0 22px 64px rgba(15,30,61,.4);font-family:inherit;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;">'
+        + '<div style="font-size:19px;font-weight:800;color:#0f1e3d;">🎂 Aniversariantes</div>'
+        + '<div style="display:flex;gap:8px;align-items:center;">'
+          + '<button type="button" id="anivAtualizar" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">↻ Atualizar</button>'
+          + '<button type="button" id="anivFechar" style="width:36px;height:36px;border-radius:50%;border:1px solid #e2e6ee;background:#fff;font-size:17px;cursor:pointer;color:#0f1e3d;">✕</button>'
+        + '</div>'
+      + '</div>'
+      + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;">'
+        + '<label style="font-size:12.5px;font-weight:700;color:#5a6472;">Mês:</label>'
+        + '<select id="anivMes" style="padding:9px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;">'+opts+'</select>'
+        + '<span id="anivResumo" style="font-size:12.5px;color:#8a94a8;"></span>'
+      + '</div>'
+      + '<div style="background:#f0f7ff;border:1px solid #cfe3ff;border-radius:10px;padding:11px 13px;font-size:12.5px;color:#1f6feb;font-weight:600;line-height:1.5;margin-bottom:14px;">'
+        + 'Cupom liberado: <b>'+CUPOM+'</b> · 10% · vale o mês inteiro, uma vez.'
+      + '</div>'
+      + '<div id="anivCorpo" style="font-size:13px;color:#5a6472;line-height:1.6;">Carregando…</div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    document.getElementById('anivFechar').onclick=function(){ ov.remove(); };
+    document.getElementById('anivAtualizar').onclick=function(){ carregar(); };
+    document.getElementById('anivMes').onchange=function(){
+      mesSel=parseInt(this.value,10)||1;
+      carregar();
+    };
+    fb(function(){ carregar(); });
+  }
+
+  function carregar(){
+    var corpo=document.getElementById('anivCorpo');
+    if(corpo) corpo.textContent='Carregando aniversariantes…';
+    garantirAuth().then(function(){
+      return db.collection('clientes_crm').where('nascimentoMes','==',mesSel).get();
+    }).then(function(snap){
+      todos=[];
+      snap.forEach(function(d){
+        var o=d.data()||{};
+        o.__id=d.id;
+        todos.push(o);
+      });
+      todos.sort(function(a,b){
+        return (parseInt(a.nascimentoDia,10)||0)-(parseInt(b.nascimentoDia,10)||0);
+      });
+      pintar();
+    }).catch(function(e){
+      console.error('aniversariantes:',e);
+      if(corpo){
+        corpo.innerHTML='<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">'
+        + 'Não foi possível carregar. Confira se as regras da coleção <b>clientes_crm</b> foram publicadas.</div>';
+      }
+    });
+  }
+
+  function pintar(){
+    var corpo=document.getElementById('anivCorpo');
+    var resumo=document.getElementById('anivResumo');
+    if(!corpo) return;
+    var map=enviados();
+
+    if(resumo){
+      resumo.textContent = todos.length
+        ? todos.length + (todos.length>1?' aniversariantes':' aniversariante') + ' em ' + MESES[mesSel-1]
+        : 'nenhum aniversariante em ' + MESES[mesSel-1];
+    }
+
+    if(!todos.length){
+      corpo.innerHTML='<div style="background:#eaf6ee;border:1px solid #cbe5d2;border-radius:10px;padding:14px 16px;color:#186a35;font-weight:700;">'
+        + 'Nenhum cliente cadastrado com aniversário em '+MESES[mesSel-1]+'.</div>';
+      return;
+    }
+
+    var h='';
+    todos.forEach(function(c){
+      var enviado=!!map[c.__id];
+      var zap=String(c.whatsapp||'').replace(/\D/g,'');
+      var dia=parseInt(c.nascimentoDia,10)||0;
+
+      h+='<div style="border:1px solid #e2e6ee;border-radius:13px;padding:14px 15px;margin-bottom:11px;background:#fff;">'
+        + '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px;">'
+          + '<strong style="font-size:13.5px;color:#0f1e3d;">'+escT(c.nome||'Cliente sem nome')+'</strong>'
+          + '<span style="background:#fce4ec;color:#c2185b;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">🎂 dia '+dia+'</span>'
+          + (enviado?'<span style="background:#fff4d6;color:#8a5a00;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">📨 Enviado</span>':'')
+          + (c.email?'':'<span style="background:#eef1f6;color:#5a6472;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">sem e-mail</span>')
+        + '</div>'
+        + '<div style="font-size:12.5px;color:#5a6472;margin-bottom:10px;">'
+          + escT(foneFmt(c.whatsapp)) + (c.email?' · '+escT(c.email):'')
+        + '</div>'
+        + '<div style="display:flex;gap:7px;flex-wrap:wrap;">';
+
+      if(zap){
+        h+='<a href="https://wa.me/55'+zap+'?text='+encodeURIComponent(msgWhats(c))+'" target="_blank" rel="noopener" '
+          + 'data-enviado="'+c.__id+'" '
+          + 'style="background:#25d366;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none;">📱 WhatsApp</a>';
+      }
+      if(c.email){
+        h+='<button type="button" data-email="'+c.__id+'" '
+          + 'style="background:#0f1e3d;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✉️ Enviar e-mail</button>';
+      }
+      h+='<button type="button" data-copiar="'+c.__id+'" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Copiar</button>'
+        + '</div></div>';
+    });
+    corpo.innerHTML=h;
+
+    corpo.querySelectorAll('[data-enviado]').forEach(function(a){
+      a.addEventListener('click',function(){ marcarEnviado(a.getAttribute('data-enviado')); });
+    });
+
+    corpo.querySelectorAll('[data-email]').forEach(function(b){
+      b.onclick=function(){ enviarEmailAniversario(b.getAttribute('data-email'), b); };
+    });
+
+    corpo.querySelectorAll('[data-copiar]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-copiar');
+        var c=null;
+        todos.forEach(function(x){ if(x.__id===id) c=x; });
+        if(!c) return;
+        var txt=msgWhats(c);
+        function ok(){ b.textContent='✅ Copiado'; setTimeout(function(){ b.textContent='Copiar'; },1800); }
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok).catch(function(){ alert(txt); });
+        }else{ alert(txt); }
       };
     });
   }

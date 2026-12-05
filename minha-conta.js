@@ -172,6 +172,27 @@
       });
   }
 
+  /* ===== Espelho de CRM — dados mínimos para o Admin Aniversariantes ===== */
+  function salvarEspelhoCRM(extra) {
+    if (!db || !uidAtual) return Promise.resolve();
+    var email = (perfil && perfil.email)
+      || (auth.currentUser && auth.currentUser.email) || '';
+    var dados = {
+      uid: uidAtual,
+      nome: String((perfil && perfil.nome) || '').trim(),
+      email: String(email).toLowerCase(),
+      whatsapp: String((perfil && perfil.whatsapp) || '').replace(/\D/g, ''),
+      nascimentoDia: (perfil && perfil.nascimentoDia) || null,
+      nascimentoMes: (perfil && perfil.nascimentoMes) || null,
+      atualizado: Date.now()
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { dados[k] = extra[k]; });
+    return db.collection('clientes_crm').doc(uidAtual)
+      .set(dados, { merge: true })
+      .catch(function (e) { console.warn('minha-conta: espelho CRM não salvo', e); });
+  }
+
+
   /* ==================== 5. NAVEGAÇÃO ==================== */
   Array.prototype.forEach.call(el.navBtns, function (btn) {
     btn.addEventListener('click', function () {
@@ -248,6 +269,7 @@
         renderCPF(perfil.cpf);
         mostrarFotoBase64(perfil.foto);
         atualizarSidebar(perfil.nome, perfil.email, perfil.foto);
+        salvarEspelhoCRM();
         revelar();
 
       })
@@ -425,7 +447,7 @@
       wrap.style.display = 'none';
       if (tag) tag.style.display = 'none';
       if (hint) {
-        hint.textContent = 'Usada no cupom de aniversário. O cupom vale só no dia do seu aniversário.';
+        hint.textContent = 'Usada no cupom de aniversário. O cupom vale durante todo o mês do seu aniversário.';
         hint.className = 'hint';
       }
     }
@@ -468,6 +490,7 @@
           if (perfil) { perfil.nascimentoDia = dia; perfil.nascimentoMes = mes; }
           if (perfilOriginal) { perfilOriginal.nascimentoDia = dia; perfilOriginal.nascimentoMes = mes; }
           renderNasc(dia, mes);
+          salvarEspelhoCRM({ nascimentoDia: dia, nascimentoMes: mes });
           mostrarToast('Data de nascimento salva.', 'ok');
           btn.disabled = false;
           btn.textContent = rotulo;
@@ -944,6 +967,7 @@
 
         /* Atualiza o espelho com nome/foto atuais */
         salvarEspelhoFoto(perfil.foto, { nome: nome });
+        salvarEspelhoCRM();
 
         atualizarSidebar(nome, user.email, perfil.foto);
         mostrarToast('Dados atualizados com sucesso.', 'ok');
