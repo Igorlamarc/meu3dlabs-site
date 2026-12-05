@@ -49,6 +49,18 @@ let slugEditadoManual = false;
    ================================================================= */
 var MARCA_VAR = 'M3DVAR:';
 var MARCA_REL = 'M3DREL:';
+var MARCA_COR = 'M3DCOR:';   /* nomes → hex das cores personalizadas */
+
+function lerCoresDaDescricao(desc){
+  var s = String(desc || '');
+  var i = s.indexOf(MARCA_COR);
+  if(i === -1) return {};
+  try{
+    var bruto = s.slice(i + MARCA_COR.length).split('|')[0].trim();
+    var obj = JSON.parse(decodeURIComponent(bruto));
+    return (obj && typeof obj === 'object') ? obj : {};
+  }catch(e){ return {}; }
+}
 let variacoesTemp = {};   /* cor → [urls limpas] (a primeira é a principal) */
 let relacoesTemp = [];    /* slugs de peças relacionadas (cross-sell do carrinho) */
 let corPendente = null;
@@ -61,7 +73,8 @@ function lerVariacoesDaDescricao(desc){
   var i = s.indexOf(MARCA_VAR);
   if(i === -1) return null;
   try{
-    var bruto = s.slice(i + MARCA_VAR.length).trim();
+    /* corta no próximo | para não engolir M3DREL / M3DCOR */
+    var bruto = s.slice(i + MARCA_VAR.length).split('|')[0].trim();
     return JSON.parse(decodeURIComponent(bruto));
   }catch(e){ return null; }
 }
@@ -567,13 +580,42 @@ function toggleSel(id, ev){
 /* ============================================================
    SELETOR DE CORES
    ============================================================ */
-const CORES_USADAS = [
-  ['Preto','#111111'],['Branco','#f5f5f5'],['Cinza','#9aa4b8'],
-  ['Vermelho','#d73a49'],['Laranja','#f26522'],['Amarelo','#e8c33a'],
-  ['Verde','#25a858'],['Azul','#1f6feb'],['Roxo','#8250df'],
-  ['Rosa','#e066a8'],['Marrom','#8a5a2b'],['Dourado','#d4af37'],
-  ['Prata','#c0c6cf']
+var CORES_USADAS = [
+  ['Preto','#111111'],['Grafite','#39414d'],['Cinza','#9aa4b8'],['Prata','#c0c6cf'],
+  ['Branco','#f7f7f7'],['Bege','#e6d5b8'],['Nude','#d9b8a5'],['Caramelo','#b87333'],
+  ['Marrom','#8a5a2b'],['Vinho','#7b1e2b'],['Vermelho','#d73a49'],['Coral','#ff6b5a'],
+  ['Salmão','#fa8072'],['Laranja','#f26522'],['Amarelo','#e8c33a'],['Mostarda','#c9a227'],
+  ['Dourado','#d4af37'],['Verde Limão','#8bc34a'],['Verde','#25a858'],['Verde Água','#7fd1c1'],
+  ['Turquesa','#1abc9c'],['Ciano','#00bcd4'],['Azul Bebê','#a7c7e7'],['Azul','#1f6feb'],
+  ['Azul Marinho','#1b2a4a'],['Lilás','#c8a2c8'],['Violeta','#7d5ba6'],['Roxo','#8250df'],
+  ['Rosa Bebê','#f4c2c2'],['Rosa','#e066a8'],['Pink','#ff2d95'],['Transparente','#e9edf3']
 ];
+
+/* nome (minúsculo) → hex. Base para a bolinha exata. */
+var MAPA_CORES = {};
+CORES_USADAS.forEach(function(c){ MAPA_CORES[String(c[0]).toLowerCase()] = c[1]; });
+
+/* cores personalizadas: { 'azul metalico': '#4a6fa5' } */
+var coresHexTemp = {};
+
+/* Cor visual de um nome: hex custom → hex da paleta → HSL estável do nome */
+function hslDoNome(nome){
+  var s = String(nome || '');
+  var h = 0;
+  for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) % 360; }
+  if(h < 0) h += 360;
+  var sat = 58 + (s.length * 7) % 18;   /* 58–75% */
+  return 'hsl(' + h + ', ' + sat + '%, 55%)';
+}
+function corVisual(nome){
+  var k = String(nome || '').toLowerCase();
+  if(coresHexTemp[k]) return coresHexTemp[k];
+  if(MAPA_CORES[k])   return MAPA_CORES[k];
+  return hslDoNome(nome);
+}
+function hexValido(v){
+  return /^#[0-9a-f]{6}$/i.test(String(v || '').trim());
+}
 
 function coresAtuais(){
   try{
@@ -582,14 +624,31 @@ function coresAtuais(){
 }
 
 function renderCoresPick(){
-  const box = document.getElementById('coresPick');
+  var box = document.getElementById('coresPick');
   if(!box) return;
-  const atuais = coresAtuais();
-  let html = '';
+  var atuais = coresAtuais();
+  var html = '';
+
+  /* 1. paleta fixa */
   CORES_USADAS.forEach(function(c){
-    const sel = atuais.indexOf(c[0]) !== -1;
-    html += '<span class="cor-chip' + (sel ? ' sel' : '') + '" onclick="toggleCorChip(\'' + c[0] + '\')"><span class="dot" style="background:' + c[1] + '"></span>' + c[0] + '</span>';
+    var sel = atuais.indexOf(c[0]) !== -1;
+    html += '<span class="cor-chip' + (sel ? ' sel' : '') + '" data-cor="' + esc(c[0]) + '"'
+      + ' onclick="toggleCorChip(this.getAttribute(\'data-cor\'))" title="' + esc(c[1]) + '">'
+      + '<span class="dot" style="background:' + c[1] + ';box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);"></span>'
+      + esc(c[0]) + '</span>';
   });
+
+  /* 2. cores personalizadas que não estão na paleta */
+  atuais.forEach(function(nome){
+    var naPaleta = Object.prototype.hasOwnProperty.call(MAPA_CORES, String(nome).toLowerCase());
+    if(naPaleta) return;
+    var cor = corVisual(nome);
+    html += '<span class="cor-chip sel" data-cor="' + esc(nome) + '"'
+      + ' onclick="toggleCorChip(this.getAttribute(\'data-cor\'))" title="' + esc(cor) + '">'
+      + '<span class="dot" style="background:' + cor + ';box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);"></span>'
+      + esc(nome) + '</span>';
+  });
+
   box.innerHTML = html;
   atualizarCoresPreview();
   renderFotosPorCor();
@@ -751,17 +810,38 @@ function montarVariacoesMeta(){
   return mapa;
 }
 
+function montarCoresMeta(){
+  var mapa = {};
+  coresAtuais().forEach(function(nome){
+    var k = String(nome).toLowerCase();
+    var hex = coresHexTemp[k];
+    if(!hex) return;                       /* sem custom → não grava nada */
+    var padrao = MAPA_CORES[k] || '';
+    if(padrao && padrao.toLowerCase() === hex.toLowerCase()) return;
+    mapa[nome] = hex;
+  });
+  return mapa;
+}
+
 function montarDescricaoComMeta(textoBase){
   var base = descricaoLimpa(textoBase);
   var partes = [];
+
   var mapa = montarVariacoesMeta();
   if(Object.keys(mapa).length){
     partes.push(MARCA_VAR + encodeURIComponent(JSON.stringify(mapa)));
   }
+
   var rel = relacoesTemp.filter(Boolean);
   if(rel.length){
     partes.push(MARCA_REL + rel.join(','));
   }
+
+  var coresCustom = montarCoresMeta();
+  if(Object.keys(coresCustom).length){
+    partes.push(MARCA_COR + encodeURIComponent(JSON.stringify(coresCustom)));
+  }
+
   if(!partes.length) return base;
   return base + '|' + partes.join('|');
 }
@@ -780,21 +860,63 @@ function toggleCorChip(nome){
 }
 
 function toggleOutraCor(){
-  const inp = document.getElementById('fCorOutra');
-  inp.classList.toggle('hidden');
-  if(!inp.classList.contains('hidden')) inp.focus();
+  var box = document.getElementById('corNovaBox');
+  if(!box) return;
+  var abrir = (box.style.display !== 'flex');
+  box.style.display = abrir ? 'flex' : 'none';
+  if(abrir){
+    var nome = document.getElementById('fCorNovaNome');
+    if(nome) nome.focus();
+  }
 }
 
 function adicionarCorDigitada(){
-  const inp = document.getElementById('fCorOutra');
-  const v = (inp.value || '').trim();
-  if(!v) return;
-  const atuais = coresAtuais();
-  if(atuais.indexOf(v) === -1) atuais.push(v);
-  document.getElementById('fCores').value = atuais.join(', ');
-  inp.value = '';
+  var inpNome = document.getElementById('fCorNovaNome');
+  var inpHex  = document.getElementById('fCorNovaHex');
+  if(!inpNome) return;
+
+  var nome = String(inpNome.value || '').replace(/\s+/g, ' ').trim();
+  if(!nome){
+    inpNome.focus();
+    mostrarToast('Escreva o nome da cor.', 'erro');
+    return;
+  }
+  if(nome.length > 24) nome = nome.slice(0, 24).trim();
+
+  var atual = coresAtuais();
+
+  /* Já existe com esse nome exato? só avisa */
+  var jaIgual = atual.filter(function(c){ return c.toLowerCase() === nome.toLowerCase(); })[0];
+  if(jaIgual){
+    mostrarToast('A cor "' + jaIgual + '" já está selecionada.', 'erro');
+    inpNome.value = '';
+    return;
+  }
+
+  /* Nome é de uma cor da paleta? usa o nome canônico da paleta */
+  var canonico = null;
+  CORES_USADAS.forEach(function(c){
+    if(String(c[0]).toLowerCase() === nome.toLowerCase()) canonico = c[0];
+  });
+
+  var hex = inpHex ? String(inpHex.value || '').trim() : '';
+  if(!hexValido(hex)) hex = '#1f6feb';
+
+  var nomeFinal = canonico || nome;
+  atual.push(nomeFinal);
+
+  /* Guarda o hex sempre que ele diferir do padrão da paleta */
+  var padrao = MAPA_CORES[String(nomeFinal).toLowerCase()] || '';
+  if(!canonico || padrao.toLowerCase() !== hex.toLowerCase()){
+    coresHexTemp[String(nomeFinal).toLowerCase()] = hex;
+  }
+
+  document.getElementById('fCores').value = atual.join(', ');
+  inpNome.value = '';
+
+  renderCoresPick();          /* ← o chip agora aparece */
   atualizarCoresPreview();
-  renderFotosPorCor();
+  mostrarToast('🎨 Cor "' + nomeFinal + '" adicionada.', 'ok');
 }
 
 function atualizarCoresPreview(){
@@ -812,9 +934,9 @@ function abrirForm(id, duplicar){
   imagensTemp = [];
   variacoesTemp = {};
   relacoesTemp = [];
+  coresHexTemp = {};
   corPendente = null;
   slugEditadoManual = false;
-
   if(modoLote){ modoLote = false; selecionados = []; atualizarBarraLote(); document.getElementById('btnLote').textContent = '☑️ Selecionar'; document.getElementById('btnLote').classList.remove('btn-laranja'); }
   if(mesclando){ mesclando = false; document.getElementById('barraMesclar').classList.add('hidden'); document.getElementById('btnMesclar').textContent = '🔗 Mesclar'; }
 
@@ -868,8 +990,12 @@ function abrirForm(id, duplicar){
         '</select></div>' +
         '<div class="campo full"><label>Cores (toque para selecionar)</label>' +
           '<div class="cores-pick" id="coresPick"></div>' +
-          '<div style="margin-top:8px;"><button type="button" class="btn-cinza-mini" onclick="toggleOutraCor()">+ Outra cor</button></div>' +
-          '<input id="fCorOutra" class="hidden" style="margin-top:6px;padding:10px;border:1px solid #dde3ee;border-radius:8px;width:100%;box-sizing:border-box;" placeholder="Escreva o nome da cor e aperte Enter" onkeydown="if(event.key===\'Enter\'){event.preventDefault();adicionarCorDigitada();}">' +
+          '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn-cinza-mini" onclick="toggleOutraCor()">+ Nova cor</button></div>' +
+          '<div id="corNovaBox" style="display:none;margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap;background:#f8f9fc;border:1.5px solid #dde3ee;border-radius:10px;padding:10px;">' +
+            '<input type="color" id="fCorNovaHex" value="#1f6feb" title="Escolha a cor exata" style="width:52px;height:44px;border:none;background:none;padding:0;cursor:pointer;flex-shrink:0;">' +
+            '<input id="fCorNovaNome" type="text" maxlength="24" placeholder="Nome da cor (ex.: Azul Bebê)" style="flex:1;min-width:150px;padding:10px 12px;border:1px solid #dde3ee;border-radius:8px;font-family:inherit;font-size:13px;color:#0f1e3d;" onkeydown="if(event.key===\'Enter\'){event.preventDefault();adicionarCorDigitada();}">' +
+            '<button type="button" onclick="adicionarCorDigitada()" style="background:#0f1e3d;color:#fff;border:none;border-radius:8px;padding:11px 18px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap;">Adicionar</button>' +
+          '</div>' +
           '<input type="hidden" id="fCores">' +
           '<div class="slug-preview" id="coresPreview"></div>' +
         '</div>' +
@@ -927,6 +1053,17 @@ function abrirForm(id, duplicar){
   }
 
   relacoesTemp = p ? lerRelacoesDaDescricao(p.descricao) : [];
+
+  /* recupera os hex das cores personalizadas deste produto */
+  coresHexTemp = {};
+  if(p){
+    var mapaCores = lerCoresDaDescricao(p.descricao);
+    Object.keys(mapaCores).forEach(function(nome){
+      var hex = mapaCores[nome];
+      if(hexValido(hex)) coresHexTemp[String(nome).toLowerCase()] = hex;
+    });
+  }
+
   document.getElementById('fCores').value = p ? (p.cores || []).join(', ') : '';
   renderPreview();
   renderCoresPick();
@@ -1185,6 +1322,7 @@ function fecharForm(){
   imagensTemp = [];
   variacoesTemp = {};
   relacoesTemp = [];
+  coresHexTemp = {};
   corPendente = null;
   slugEditadoManual = false;
 }
