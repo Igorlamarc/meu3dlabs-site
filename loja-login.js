@@ -1107,4 +1107,42 @@ window.m3lAbrirLogin=function(){
       if(++tent<40)setTimeout(tenta,300);
     })();
   })();
+  /* ============================================================
+   ESPELHO DE CRM
+   Copia nome/email/fone/aniversário para clientes_crm,
+   coleção lida pelo Admin Aniversariantes.
+   Colar no FINAL do loja-login.js. Roda 1x por sessão.
+   ============================================================ */
+(function(){
+  if(typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) return;
+
+  var _jaFeito = {};
+  var _auth = firebase.auth();
+  var _db   = firebase.firestore();
+
+  _auth.onAuthStateChanged(function(u){
+    if(!u || _jaFeito[u.uid]) return;
+    _jaFeito[u.uid] = true;
+
+    _db.collection('clientes').doc(u.uid).get()
+      .then(function(snap){
+        var p = snap.exists ? (snap.data() || {}) : {};
+        return _db.collection('clientes_crm').doc(u.uid).set({
+          uid:           u.uid,
+          nome:          String(p.nome || u.displayName || '').trim(),
+          email:         String(p.email || u.email || '').toLowerCase(),
+          whatsapp:      String(p.whatsapp || '').replace(/\D/g,''),
+          nascimentoDia: parseInt(p.nascimentoDia, 10) || null,
+          nascimentoMes: parseInt(p.nascimentoMes, 10) || null,
+          atualizado:    Date.now()
+        }, { merge: true });
+      })
+      .then(function(){
+        console.log('loja-login: espelho CRM gravado');
+      })
+      .catch(function(e){
+        console.warn('loja-login: espelho CRM não gravado', e);
+      });
+  });
+})();
 })();

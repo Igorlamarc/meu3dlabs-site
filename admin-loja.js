@@ -4937,17 +4937,40 @@ async function storyRemuxar(blob, duracaoSeg){
     var corpo=document.getElementById('anivCorpo');
     if(corpo) corpo.textContent='Carregando aniversariantes…';
     garantirAuth().then(function(){
-      return db.collection('clientes_crm').where('nascimentoMes','==',mesSel).get();
+      return db.collection('clientes_crm').limit(1000).get();
     }).then(function(snap){
-      todos=[];
+      var todosBrutos=[];
       snap.forEach(function(d){
         var o=d.data()||{};
         o.__id=d.id;
-        todos.push(o);
+        todosBrutos.push(o);
       });
+
+      window.__m3dCRMTotal = todosBrutos.length;
+
+      /* filtro no navegador: aceita número ou texto */
+      todos=todosBrutos.filter(function(c){
+        return parseInt(c.nascimentoMes,10)===mesSel;
+      });
+
       todos.sort(function(a,b){
         return (parseInt(a.nascimentoDia,10)||0)-(parseInt(b.nascimentoDia,10)||0);
       });
+
+      /* diagnóstico visível quando a coleção está vazia */
+      if(!todosBrutos.length){
+        var corpoVazio=document.getElementById('anivCorpo');
+        if(corpoVazio){
+          corpoVazio.innerHTML='<div style="background:#fff4d6;border:1px solid #f0dca8;border-radius:10px;'
+            + 'padding:14px 16px;color:#8a5a00;font-weight:600;line-height:1.6;">'
+            + 'A coleção <b>clientes_crm</b> está vazia no Firestore. '
+            + 'O espelho de CRM é gravado quando o cliente entra na loja ou em Minha conta. '
+            + 'Confira também se as regras de <b>clientes_crm</b> foram publicadas.</div>';
+        }
+        if(resumo) resumo.textContent='coleção vazia';
+        return;
+      }
+
       pintar();
     }).catch(function(e){
       console.error('aniversariantes:',e);
