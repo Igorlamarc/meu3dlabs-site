@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal do Afiliado — Meu 3D Labs</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1e3d; --navy2:#16294f; --navy3:#1d3a6b;
+  --orange:#f26522; --orange2:#ff8a3d;
+  --verde:#0f7a44; --roxo:#7c3aed; --azul:#1f6feb;
+  --cinza:#5a6472; --claro:#eef1f6; --borda:#e2e6ee;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,Arial,sans-serif;background:var(--claro);color:#1c2430;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}
+.hidden{display:none!important}
+
+/* ================= HEADER ================= */
+.topoSite{background:var(--navy);border-bottom:3px solid var(--orange);padding:12px 16px}
+.topoInner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marca{display:flex;align-items:center;gap:10px}
+.marca img{height:36px;width:auto;display:block}
+.marca .nome{font-weight:900;font-size:18px;color:#fff;letter-spacing:-.5px}
+.marca .nome i{font-style:normal;color:var(--orange2)}
+.marca .sub{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:#9fb0d0;margin-top:-2px}
+.btnTopo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .18s}
+.btnTopo:hover{background:rgba(255,255,255,.18)}
+.btnTopo.sair:hover{background:rgba(229,72,77,.35);border-color:rgba(229,72,77,.6)}
+
+/* ================= LOGIN ================= */
+#telaLogin,#telaSenha{min-height:100vh;display:flex;flex-direction:column}
+.centro{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 16px}
+.cardLogin{background:#fff;border-radius:20px;max-width:410px;width:100%;box-shadow:0 20px 60px rgba(15,30,61,.16);overflow:hidden}
+.cardLogin .faixa{height:5px;background:linear-gradient(90deg,var(--orange),var(--orange2))}
+.cardLogin .corpo{padding:30px 26px 26px}
+.cardLogin .logoC{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:20px}
+.cardLogin .logoC img{height:52px;width:auto}
+.cardLogin .logoC .nm{font-weight:900;font-size:19px;color:var(--navy);letter-spacing:-.5px}
+.cardLogin .logoC .nm i{font-style:normal;color:var(--orange)}
+.cardLogin .logoC .tg{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.6px;color:#8a94a8}
+.cardLogin h2{font-size:18px;font-weight:800;color:var(--navy);text-align:center;margin-bottom:5px}
+.cardLogin .desc{font-size:12.5px;color:var(--cinza);text-align:center;line-height:1.55;margin-bottom:20px}
+
+label{display:block;font-size:12px;font-weight:700;color:#4a5670;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border:1.5px solid #dde3ee;border-radius:10px;font-size:14px;font-family:inherit;color:var(--navy);margin-bottom:12px;background:#f8f9fc;transition:border-color .15s,background .15s,box-shadow .15s}
+input::placeholder{color:#9aa3b2}
+input:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(242,101,34,.12)}
+.dica{font-size:11.5px;color:#8a94a8;line-height:1.5;margin:-6px 0 14px}
+button.principal{width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--orange),#e05512);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit;box-shadow:0 5px 16px rgba(242,101,34,.34);transition:transform .15s}
+button.principal:hover:not(:disabled){transform:translateY(-1px)}
+button.principal:disabled{opacity:.6;cursor:default;transform:none}
+.msg{font-size:12.5px;font-weight:700;line-height:1.5;padding:11px 13px;border-radius:9px;margin-bottom:14px;display:none}
+.msg.erro{display:block;background:#fdecea;color:#a93226;border:1px solid #f4c7c3}
+.msg.ok{display:block;background:#eaf6ee;color:#186a35;border:1px solid #cbe5d2}
+
+.blocoAfiliado{margin-top:20px;padding-top:18px;border-top:1px solid #eef1f6;text-align:center}
+.blocoAfiliado .tt{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.1px;color:#9aa3b2;margin-bottom:10px}
+.linkSeja{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--roxo);border-radius:10px;background:#f8f4ff;color:var(--roxo);font-weight:800;font-size:13px;transition:background .18s}
+.linkSeja:hover{background:#f1e9ff}
+.footLogin{font-size:11.5px;color:#8a94a8;text-align:center;padding:18px 16px 22px;line-height:1.6}
+
+/* ================= PAINEL ================= */
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:20px;padding:26px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px}
+.hero:after{content:'';position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,101,34,.28),transparent 70%)}
+.hero .selo{display:inline-flex;align-items:center;gap:6px;background:rgba(242,101,34,.16);border:1px solid rgba(242,101,34,.42);border-radius:20px;padding:5px 12px;font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:var(--orange2);margin-bottom:12px;position:relative;z-index:2}
+.hero h1{margin:0 0 12px;font-size:26px;font-weight:900;letter-spacing:-.7px;line-height:1.18;position:relative;z-index:2}
+.hero h1 span{color:var(--orange2)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;position:relative;z-index:2}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800;font-family:monospace;letter-spacing:.4px}
+.chip.laranja{background:rgba(242,101,34,.24);border-color:rgba(242,101,34,.5);color:#ffb08a}
+
+/* ================= KPIs ================= */
+.gridKpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:720px){.gridKpi{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:15px 14px;position:relative;overflow:hidden}
+.kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.kpi.v:before{background:var(--verde)}
+.kpi.r:before{background:var(--roxo)}
+.kpi.a:before{background:var(--azul)}
+.kpi.p:before{background:#e0a020}
+.kpi .rot{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#8a94a8;margin-bottom:8px}
+.kpi .val{font-size:19px;font-weight:900;letter-spacing:-.5px}
+.kpi .pe{font-size:10.5px;color:#8a94a8;margin-top:4px;line-height:1.4}
+
+/* ================= CARDS ================= */
+.card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 17px;margin-bottom:14px}
+.card h2{margin:0 0 14px;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#8a94a8}
+.linha{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2f6;font-size:13px}
+.linha:last-child{border-bottom:none}
+.linha .k{color:var(--cinza);font-weight:600}
+.linha .v{color:var(--navy);font-weight:800;text-align:right;word-break:break-word}
+
+.cupomBox{background:#f8f9fc;border:1.5px dashed #c9cfdb;border-radius:12px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cupomBox:last-child{margin-bottom:0}
+.cupomBox .cod{font-family:monospace;font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy)}
+.cupomBox .desc{font-size:11.5px;color:var(--cinza);font-weight:700}
+.cupomBox .etq{font-size:9.5px;font-weight:900;padding:3px 9px;border-radius:8px;text-transform:uppercase;letter-spacing:.4px}
+.etq.on{background:#eaf6ee;color:#186a35}
+.etq.off{background:#eef1f6;color:#8a94a8}
+
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acao{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border-radius:10px;font-size:13px;font-weight:800;border:1.5px solid var(--borda);background:#fff;color:var(--navy);cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,transform .15s;text-align:center}
+.acao:hover{background:#f4f6fa;border-color:#c8cfda;transform:translateY(-1px)}
+.acao.primaria{background:var(--navy);border-color:var(--navy);color:#fff}
+.acao.primaria:hover{background:var(--navy2);border-color:var(--navy2)}
+.acao.zap{background:#25d366;border-color:#25d366;color:#fff}
+.acao.zap:hover{background:#1fb857;border-color:#1fb857}
+.ajudaAcao{font-size:11.5px;color:#8a94a8;line-height:1.55;margin-top:9px}
+
+.venda{border:1px solid var(--borda);border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.venda:last-child{margin-bottom:0}
+.venda .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:4px}
+.venda .id{font-family:monospace;font-weight:800;color:var(--navy)}
+.venda .vl{margin-left:auto;font-weight:900;color:var(--verde)}
+.venda .pe{font-size:11px;color:#8a94a8;line-height:1.5}
+.etqPag{font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:7px}
+.etqPag.pago{background:#eaf6ee;color:#186a35}
+.etqPag.pend{background:#fff4d6;color:#8a5a00}
+
+.vazio{background:#f8f9fc;border:1px solid var(--borda);border-radius:12px;padding:26px 16px;text-align:center}
+.vazio b{display:block;font-size:13.5px;color:var(--cinza);margin-bottom:5px}
+.vazio p{margin:0;font-size:12px;color:#8a94a8;line-height:1.55}
+
+/* ================= FOOTER ================= */
+.rodape{background:var(--navy);color:#9fb0d0;padding:24px 16px}
+.rodapeInner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+.rodape .col{min-width:165px}
+.rodape .marcaRod{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.rodape .marcaRod img{height:30px;width:auto;display:block}
+.rodape .marcaRod .nm{font-weight:900;font-size:16px;color:#fff;letter-spacing:-.4px;line-height:1.1;white-space:nowrap}
+.rodape .marcaRod .nm i{font-style:normal;color:var(--orange2)}
+.rodape .col .tt{display:block;color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.rodape .col a{display:block;font-size:12.5px;padding:4px 0;transition:color .15s}
+.rodape .col a:hover{color:var(--orange2)}
+.rodape .assin{max-width:960px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#6d7f9e;text-align:center;line-height:1.6}
+
+@media(max-width:440px){
+  .hero{padding:22px 18px;border-radius:16px}
+  .hero h1{font-size:22px}
+  .cardLogin .corpo{padding:24px 18px 22px}
+  .marca img{height:30px}
+  .marca .nome{font-size:16px}
+  .rodapeInner{flex-direction:column;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="telaLogin">
+  <div class="topoSite">
+    <div class="topoInner">
+      <a class="marca" href="index.html">
+        <img src="img/logo/logo.png" alt="Meu 3D Labs">
+        <span>
+          <span class="nome">Meu<i>3D</i>Labs</span>
+          <span class="sub">Portal do afiliado</span>
+        </span>
+      </a>
+      <a class="btnTopo" href="loja.html">← Loja</a>
+    </div>
+  </div>
+  <div class="centro">
+    <div class="cardLogin">
+      <div class="faixa"></div>
+      <div class="corpo">
+        <div class="logoC">
+          <img src="img/logo/logo.png" alt="Meu 3D Labs">
+          <span class="nm">Meu<i>3D</i>Labs</span>
+          <span class="tg">Portal do afiliado</span>
+        </div>
+        <h2>Entrar no portal</h2>
+        <p class="desc">Acompanhe suas vendas, comissões e acertos.</p>
+        <div class="msg" id="loginMsg"></div>
+        <label for="inCodigo">Código de acesso</label>
+        <input id="inCodigo" type="text" placeholder="AF-SEUCODIGO" autocomplete="username" autocapitalize="characters">
+        <div class="dica">É o mesmo código que enviamos quando sua inscrição foi aprovada.</div>
+        <label for="inSenha">Senha</label>
+        <input id="inSenha" type="password" placeholder="Sua senha" autocomplete="current-password">
+        <button class="principal" id="btnEntrar" onclick="entrar()">Entrar</button>
+
+        <div class="blocoAfiliado">
+          <div class="tt">Ainda não é afiliado?</div>
+          <a class="linkSeja" href="seja-afiliado.html">🤝 Seja afiliado e trabalhe conosco</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footLogin">No primeiro acesso você cria sua própria senha.<br>Perdeu o código? Fale com a gente no WhatsApp.</div>
+  <footer class="rodape">
+    <div class="rodapeInner">
+      <div class="col">
+        <div class="marcaRod">
+          <img src="img/logo/logo.png" alt="Meu 3D Labs">
+          <span class="nm">Meu<i>3D</i>Labs</span>
+        </div>
+        <div style="font-size:12px;line-height:1.6;">Impressão 3D personalizada<br>Nilópolis / RJ</div>
+      </div>
+      <div class="col">
+        <span class="tt">Loja</span>
+        <a href="loja.html">Todos os produtos</a>
+        <a href="acompanhar.html">Rastrear pedido</a>
+        <a href="minha-conta.html">Minha conta</a>
+      </div>
+      <div class="col">
+        <span class="tt">Afiliados</span>
+        <a href="seja-afiliado.html">Quero ser afiliado</a>
+        <a href="afiliado.html">Portal do afiliado</a>
+      </div>
+      <div class="col">
+        <span class="tt">Fale com a gente</span>
+        <a href="https://wa.me/5521980284930" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="index.html">Site</a>
+      </div>
+    </div>
+    <div class="assin">© Meu 3D Labs — Portal do afiliado.</div>
+  </footer>
+</div>
+
+<!-- ============ TROCAR SENHA ============ -->
+<div id="telaSenha" class="hidden">
+  <div class="topoSite">
+    <div class="topoInner">
+      <a class="marca" href="index.html">
+        <img src="img/logo/logo.png" alt="Meu 3D Labs">
+        <span>
+          <span class="nome">Meu<i>3D</i>Labs</span>
+          <span class="sub">Portal do afiliado</span>
+        </span>
+      </a>
+    </div>
+  </div>
+  <div class="centro">
+    <div class="cardLogin">
+      <div class="faixa"></div>
+      <div class="corpo">
+        <div class="logoC">
+          <img src="img/logo/logo.png" alt="Meu 3D Labs">
+          <span class="nm">Meu<i>3D</i>Labs</span>
+          <span class="tg">Primeiro acesso</span>
+        </div>
+        <h2>Crie sua senha</h2>
+        <p class="desc">Você entrou com a senha provisória. Crie uma senha só sua para continuar.</p>
+        <div class="msg" id="senhaMsg"></div>
+        <label for="inNova">Nova senha</label>
+        <input id="inNova" type="password" placeholder="Mínimo 6 caracteres, com letra e número" autocomplete="new-password">
+        <label for="inNova2">Repita a senha</label>
+        <input id="inNova2" type="password" placeholder="Repita a senha" autocomplete="new-password">
+        <button class="principal" id="btnSalvarSenha" onclick="salvarSenha()">Salvar senha</button>
+      </div>
+    </div>
+  </div>
+  <footer class="rodape">
+    <div class="assin" style="border-top:none;margin-top:0;padding-top:0;">© Meu 3D Labs — Portal do afiliado.</div>
+  </footer>
+</div>
+
+<!-- ============ PAINEL ============ -->
+<div id="telaPainel" class="hidden">
+  <div class="topoSite">
+    <div class="topoInner">
+      <a class="marca" href="index.html">
+        <img src="img/logo/logo.png" alt="Meu 3D Labs">
+        <span>
+          <span class="nome">Meu<i>3D</i>Labs</span>
+          <span class="sub">Portal do afiliado</span>
+        </span>
+      </a>
+      <button class="btnTopo sair" onclick="sair()">Sair</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="selo">🤝 Portal do afiliado</div>
+      <h1>Olá, <span id="hNome">—</span></h1>
+      <div class="chips">
+        <span class="chip" id="hCodigo">—</span>
+        <span class="chip laranja" id="hComissao">—</span>
+        <span class="chip" id="hCupom">—</span>
+      </div>
+    </div>
+
+    <div class="gridKpi">
+      <div class="kpi v">
+        <div class="rot">Vendido</div>
+        <div class="val" style="color:#0f7a44" id="kVendido">R$ 0,00</div>
+        <div class="pe" id="kPedidos">0 pedidos pagos</div>
+      </div>
+      <div class="kpi r">
+        <div class="rot">A receber</div>
+        <div class="val" style="color:#7c3aed" id="kReceber">R$ 0,00</div>
+        <div class="pe" id="kDia">pagamento —</div>
+      </div>
+      <div class="kpi a">
+        <div class="rot">Já recebido</div>
+        <div class="val" style="color:#1f6feb" id="kRecebido">R$ 0,00</div>
+        <div class="pe" id="kUltimo">nenhum acerto</div>
+      </div>
+      <div class="kpi p">
+        <div class="rot">Aguardando</div>
+        <div class="val" style="color:#b26a00" id="kPendentes">0</div>
+        <div class="pe">pedidos não pagos</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Seu cupom</h2>
+      <div id="listaCupons"></div>
+      <div class="acoes" id="acoesCupom" style="display:none;">
+        <button type="button" class="acao primaria" onclick="copiarCupom()">📋 Copiar cupom</button>
+        <button type="button" class="acao zap" onclick="compartilharCupom()">💬 Enviar no WhatsApp</button>
+      </div>
+      <div class="ajudaAcao" id="ajudaCupom" style="display:none;">
+        O cliente aplica esse código no checkout da loja e o desconto entra na hora. Sua comissão é registrada quando o pagamento é aprovado.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dados de pagamento</h2>
+      <div class="linha"><span class="k">Chave PIX</span><span class="v" id="dPix">—</span></div>
+      <div class="linha"><span class="k">WhatsApp</span><span class="v" id="dZap">—</span></div>
+      <div class="linha"><span class="k">E-mail</span><span class="v" id="dEmail">—</span></div>
+      <div class="linha"><span class="k">Comissão por venda</span><span class="v" id="dComissao">—</span></div>
+      <div class="linha"><span class="k">Dia de pagamento</span><span class="v" id="dDia">—</span></div>
+      <div class="linha"><span class="k">Próximo acerto</span><span class="v" id="dProximo">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Últimas vendas</h2>
+      <div id="listaVendas"></div>
+    </div>
+
+    <div class="card">
+      <h2>Acertos recebidos</h2>
+      <div id="listaPagamentos"></div>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <div class="rodapeInner">
+      <div class="col">
+        <div class="marcaRod">
+          <img src="img/logo/logo.png" alt="Meu 3D Labs">
+          <span class="nm">Meu<i>3D</i>Labs</span>
+        </div>
+        <div style="font-size:12px;line-height:1.6;">Impressão 3D personalizada<br>Nilópolis / RJ</div>
+      </div>
+      <div class="col">
+        <span class="tt">Loja</span>
+        <a href="loja.html">Todos os produtos</a>
+        <a href="acompanhar.html">Rastrear pedido</a>
+        <a href="minha-conta.html">Minha conta</a>
+      </div>
+      <div class="col">
+        <span class="tt">Afiliados</span>
+        <a href="seja-afiliado.html">Quero ser afiliado</a>
+      </div>
+      <div class="col">
+        <span class="tt">Fale com a gente</span>
+        <a href="https://wa.me/5521980284930" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="index.html">Site</a>
+      </div>
+    </div>
+    <div class="assin">© Meu 3D Labs — Portal do afiliado.</div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   Portal do afiliado — Meu 3D Labs
+   ============================================================ */
+var API = 'https://meu3dlabs-backend.onrender.com/api/loja/afiliados';
+var CHAVE_TK = 'm3l_afil_token';
+var token = '';
+var dadosAtuais = null;
+var cupomPrincipalCodigo = '';
+
+var NOMES_DIA = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+
+function $(id){ return document.getElementById(id); }
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+
+function money(v){
+  v = parseFloat(v) || 0;
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+function dataBr(iso){
+  if(!iso) return '';
+  try{
+    var d = new Date(iso);
+    return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})
+      + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+
+function dataCurta(iso){
+  if(!iso) return '';
+  try{
+    var d = new Date(iso);
+    return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  }catch(e){ return ''; }
+}
+
+function proximoPagamento(dia){
+  if(!dia || dia < 1 || dia > 6) return 'não definido';
+  var hoje = new Date();
+  var diff = (dia - hoje.getDay() + 7) % 7;
+  var alvo = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + diff);
+  var dd = alvo.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  if(diff === 0) return 'hoje (' + dd + ')';
+  return NOMES_DIA[dia] + ', ' + dd;
+}
+
+function msg(el, txt, tipo){
+  var m = $(el);
+  if(!m) return;
+  if(!txt){ m.className = 'msg'; m.textContent = ''; return; }
+  m.className = 'msg ' + (tipo || 'erro');
+  m.textContent = txt;
+}
+
+function apiGet(caminho){
+  return fetch(API + caminho, {
+    headers: { 'Authorization': 'Bearer ' + token },
+    cache: 'no-store'
+  }).then(function(r){
+    return r.json().then(function(d){ return { ok: r.ok, status: r.status, dados: d }; });
+  });
+}
+
+function apiPost(caminho, corpo){
+  return fetch(API + caminho, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    body: JSON.stringify(corpo || {})
+  }).then(function(r){
+    return r.json().then(function(d){ return { ok: r.ok, status: r.status, dados: d }; });
+  });
+}
+
+function mostrarTela(id){
+  ['telaLogin','telaSenha','telaPainel'].forEach(function(t){
+    var el = $(t);
+    if(el) el.classList.add('hidden');
+  });
+  var alvo = $(id);
+  if(alvo) alvo.classList.remove('hidden');
+}
+
+/* ---------- LOGIN ---------- */
+function entrar(){
+  var cod = ($('inCodigo').value || '').trim().toUpperCase();
+  var senha = $('inSenha').value || '';
+  msg('loginMsg','');
+  if(!cod || !senha){ msg('loginMsg','Preencha o código e a senha.'); return; }
+
+  var btn = $('btnEntrar');
+  btn.disabled = true; btn.textContent = 'Entrando...';
+
+  fetch(API + '/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ codigo_acesso: cod, senha: senha })
+  })
+  .then(function(r){
+    return r.json().then(function(d){ return { ok: r.ok, dados: d }; });
+  })
+  .then(function(res){
+    if(!res.ok){
+      msg('loginMsg', (res.dados && res.dados.error) || 'Não foi possível entrar.');
+      btn.disabled = false; btn.textContent = 'Entrar';
+      return;
+    }
+    token = res.dados.token;
+    try{ localStorage.setItem(CHAVE_TK, token); }catch(e){}
+
+    if(res.dados.senha_provisoria === true){
+      $('inSenha').value = '';
+      mostrarTela('telaSenha');
+      return;
+    }
+    $('inSenha').value = '';
+    carregarPainel();
+  })
+  .catch(function(){
+    msg('loginMsg','Erro de conexão. Tente novamente.');
+    btn.disabled = false; btn.textContent = 'Entrar';
+  });
+}
+
+/* ---------- TROCAR SENHA ---------- */
+function salvarSenha(){
+  var a = $('inNova').value || '';
+  var b = $('inNova2').value || '';
+  msg('senhaMsg','');
+  if(a.length < 6){ msg('senhaMsg','A senha precisa de ao menos 6 caracteres.'); return; }
+  if(!/[A-Za-z]/.test(a) || !/[0-9]/.test(a)){ msg('senhaMsg','Use ao menos uma letra e um número.'); return; }
+  if(a !== b){ msg('senhaMsg','As senhas não conferem.'); return; }
+
+  var btn = $('btnSalvarSenha');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+
+  apiPost('/trocar-senha', { senha_nova: a })
+  .then(function(res){
+    if(!res.ok){
+      msg('senhaMsg', (res.dados && res.dados.error) || 'Não foi possível salvar.');
+      btn.disabled = false; btn.textContent = 'Salvar senha';
+      return;
+    }
+    $('inNova').value = '';
+    $('inNova2').value = '';
+    btn.disabled = false; btn.textContent = 'Salvar senha';
+    carregarPainel();
+  })
+  .catch(function(){
+    msg('senhaMsg','Erro de conexão. Tente novamente.');
+    btn.disabled = false; btn.textContent = 'Salvar senha';
+  });
+}
+
+/* ---------- PAINEL ---------- */
+function carregarPainel(){
+  apiGet('/painel')
+  .then(function(res){
+    if(!res.ok){
+      if(res.status === 401){
+        try{ localStorage.removeItem(CHAVE_TK); }catch(e){}
+        token = '';
+        mostrarTela('telaLogin');
+        msg('loginMsg','Sessão expirada. Entre novamente.');
+        return;
+      }
+      mostrarTela('telaPainel');
+      $('listaVendas').innerHTML = '<div class="vazio"><b>Não foi possível carregar</b><p>' + esc((res.dados && res.dados.error) || '') + '</p></div>';
+      return;
+    }
+    dadosAtuais = res.dados;
+    pintar(res.dados);
+    mostrarTela('telaPainel');
+  })
+  .catch(function(){
+    mostrarTela('telaLogin');
+    msg('loginMsg','Erro de conexão. Tente novamente.');
+  });
+}
+
+function pintar(d){
+  var a = d.afiliado || {};
+  var r = d.resumo || {};
+
+  $('hNome').textContent = String(a.nome || '').split(' ')[0] || 'afiliado';
+  $('hCodigo').textContent = a.codigo_acesso || '—';
+  $('hComissao').textContent = (parseFloat(a.comissao) || 0) + '% por venda';
+
+  var cupomPrincipal = (d.cupons && d.cupons[0]) ? d.cupons[0].codigo : null;
+  cupomPrincipalCodigo = cupomPrincipal || '';
+  $('hCupom').textContent = cupomPrincipal ? ('cupom ' + cupomPrincipal) : '';
+  $('hCupom').style.display = cupomPrincipal ? '' : 'none';
+
+  $('kVendido').textContent = money(r.total_vendido);
+  $('kPedidos').textContent = (r.pedidos_pagos || 0) + ' pedido' + (r.pedidos_pagos === 1 ? '' : 's') + ' pago' + (r.pedidos_pagos === 1 ? '' : 's');
+  $('kReceber').textContent = money(r.a_receber);
+  $('kDia').textContent = a.dia_pagamento_nome ? ('toda ' + a.dia_pagamento_nome) : 'dia não definido';
+  $('kRecebido').textContent = money(r.comissao_paga);
+  $('kUltimo').textContent = r.ultimo_pagamento ? ('em ' + dataCurta(r.ultimo_pagamento)) : 'nenhum acerto';
+  $('kPendentes').textContent = r.pedidos_pendentes || 0;
+
+  $('dPix').textContent = a.chave_pix || 'não cadastrado';
+  $('dZap').textContent = a.whatsapp || 'não cadastrado';
+  $('dEmail').textContent = a.email || 'não cadastrado';
+  $('dComissao').textContent = (parseFloat(a.comissao) || 0) + '%';
+  $('dDia').textContent = a.dia_pagamento_nome ? (a.dia_pagamento_nome.charAt(0).toUpperCase() + a.dia_pagamento_nome.slice(1) + '-feira') : 'não definido';
+  $('dProximo').textContent = proximoPagamento(a.dia_pagamento);
+
+  /* cupons */
+  var cupons = d.cupons || [];
+  if(!cupons.length){
+    $('listaCupons').innerHTML = '<div class="vazio"><b>Nenhum cupom vinculado</b><p>Fale com a loja para receber seu cupom.</p></div>';
+    $('acoesCupom').style.display = 'none';
+    $('ajudaCupom').style.display = 'none';
+  } else {
+    var hc = '';
+    cupons.forEach(function(c){
+      var val = (c.tipo === 'fixo') ? money(c.valor) : (parseFloat(c.valor) || 0).toFixed(0) + '% OFF';
+      hc += '<div class="cupomBox">'
+        + '<span class="cod">' + esc(c.codigo) + '</span>'
+        + '<span class="desc">' + esc(val) + (c.minimo > 0 ? ' · mínimo ' + money(c.minimo) : '') + '</span>'
+        + '<span class="etq ' + (c.ativo ? 'on' : 'off') + '" style="margin-left:auto;">' + (c.ativo ? 'ativo' : 'inativo') + '</span>'
+        + '</div>';
+    });
+    $('listaCupons').innerHTML = hc;
+    $('acoesCupom').style.display = 'flex';
+    $('ajudaCupom').style.display = 'block';
+  }
+
+  /* vendas */
+  var pedidos = d.pedidos || [];
+  if(!pedidos.length){
+    $('listaVendas').innerHTML = '<div class="vazio"><b>Nenhuma venda ainda</b><p>Assim que alguém comprar com o seu cupom, a venda aparece aqui — mesmo antes de o pagamento cair.</p></div>';
+  } else {
+    var hv = '';
+    pedidos.forEach(function(p){
+      hv += '<div class="venda">'
+        + '<div class="top">'
+          + '<span class="id">' + esc(p.cupom) + '</span>'
+          + '<span class="etqPag ' + (p.pago ? 'pago' : 'pend') + '">' + (p.pago ? 'pago' : esc(p.status || 'pendente')) + '</span>'
+          + '<span style="color:#8a94a8;font-size:11px;">#' + esc(p.pedido_id) + '</span>'
+          + '<span class="vl">' + money(p.total) + '</span>'
+        + '</div>'
+        + '<div class="pe">' + dataBr(p.data) + ' · desconto ' + money(p.desconto)
+          + (p.comissao_valor > 0 ? ' · <b style="color:#7c3aed;">sua comissão ' + money(p.comissao_valor) + '</b>' : '')
+        + '</div>'
+        + '</div>';
+    });
+    $('listaVendas').innerHTML = hv;
+  }
+
+  /* pagamentos */
+  var pgs = d.pagamentos || [];
+  if(!pgs.length){
+    $('listaPagamentos').innerHTML = '<div class="vazio"><b>Nenhum acerto ainda</b><p>Quando a loja fizer o pagamento da sua comissão, o registro aparece aqui.</p></div>';
+  } else {
+    var hp = '';
+    pgs.forEach(function(p){
+      hp += '<div class="linha">'
+        + '<span class="k">' + dataCurta(p.data) + (p.obs ? ' · ' + esc(p.obs) : '') + '</span>'
+        + '<span class="v">' + money(p.valor) + '</span>'
+        + '</div>';
+    });
+    $('listaPagamentos').innerHTML = hp;
+  }
+}
+
+/* ---------- COMPARTILHAR CUPOM ---------- */
+function copiarCupom(){
+  if(!cupomPrincipalCodigo) return;
+  var txt = cupomPrincipalCodigo;
+  function ok(){
+    var b = document.querySelector('#acoesCupom .primaria');
+    if(!b) return;
+    var orig = b.innerHTML;
+    b.innerHTML = '✅ Copiado!';
+    setTimeout(function(){ b.innerHTML = orig; }, 2000);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok).catch(function(){ alert(txt); });
+  } else {
+    alert(txt);
+  }
+}
+
+function compartilharCupom(){
+  if(!cupomPrincipalCodigo) return;
+  var texto = 'Olha que legal! Peças de impressão 3D na Meu 3D Labs 🎁\n\n'
+    + 'Use meu cupom *' + cupomPrincipalCodigo + '* no checkout e ganhe desconto:\n'
+    + 'meu3dlabs.com.br/loja';
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+/* ---------- SAIR ---------- */
+function sair(){
+  if(!confirm('Sair do portal?')) return;
+  apiPost('/logout', {}).catch(function(){}).then(function(){
+    try{ localStorage.removeItem(CHAVE_TK); }catch(e){}
+    token = '';
+    dadosAtuais = null;
+    cupomPrincipalCodigo = '';
+    $('inCodigo').value = '';
+    $('inSenha').value = '';
+    mostrarTela('telaLogin');
+    msg('loginMsg','');
+  });
+}
+
+/* ---------- ENTER nos campos ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  $('inSenha').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); entrar(); }
+  });
+  $('inNova2').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); salvarSenha(); }
+  });
+
+  try{ token = localStorage.getItem(CHAVE_TK) || ''; }catch(e){ token = ''; }
+  if(token){ carregarPainel(); }
+});
+</script>
+</body>
+</html>

@@ -1148,3 +1148,46 @@ window.m3lAbrirLogin=function(){
   });
 })();
 })();
+
+/* ============================================================
+   LINK DE AFILIADO NO MODAL DO CLIENTE
+   Aparece no rodapé do modal "Entrar / Cadastrar" e em "Minha conta".
+   Independente do IIFE acima: só usa o DOM.
+   ============================================================ */
+(function(){
+  function injetar(){
+    var card = document.querySelector('#m3lLoginOv .m3l-card');
+    if(!card) return false;
+    if(document.getElementById('m3lBlocoAfiliado')) return true;
+
+    if(!document.getElementById('m3lAfilCss')){
+      var st = document.createElement('style');
+      st.id = 'm3lAfilCss';
+      st.textContent =
+        '.m3l-afl{margin:16px 0 0;padding-top:14px;border-top:1px solid #eef1f6;}' +
+        '.m3l-afl-tit{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#9aa3b2;text-align:center;margin-bottom:9px;}' +
+        '.m3l-afl-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;padding:11px;border-radius:10px;font-size:.85rem;font-weight:800;text-decoration:none;font-family:inherit;transition:background .15s,border-color .15s,transform .15s;margin-bottom:7px;line-height:1.2;text-align:center;}' +
+        '.m3l-afl-btn:last-child{margin-bottom:0;}' +
+        '.m3l-afl-portal{background:#0f1e3d;color:#fff;border:1.5px solid #0f1e3d;}' +
+        '.m3l-afl-portal:hover{background:#1a2f57;border-color:#1a2f57;transform:translateY(-1px);}' +
+        '.m3l-afl-novo{background:#f8f4ff;color:#7c3aed;border:1.5px solid #c9b8f0;}' +
+        '.m3l-afl-novo:hover{background:#f1e9ff;border-color:#a98ee6;transform:translateY(-1px);}';
+      document.head.appendChild(st);
+    }
+
+    var box = document.createElement('div');
+    box.id = 'm3lBlocoAfiliado';
+    box.className = 'm3l-afl';
+    box.innerHTML =
+      '<div class="m3l-afl-tit">Programa de afiliados</div>' +
+      '<a class="m3l-afl-btn m3l-afl-portal" href="afiliado.html">🤝 Já sou afiliado — acessar o portal</a>' +
+      '<a class="m3l-afl-btn m3l-afl-novo" href="seja-afiliado.html">✨ Seja afiliado e trabalhe conosco</a>';
+    card.appendChild(box);
+    return true;
+  }
+
+  var tent = 0;
+  var t = setInterval(function(){
+    if(injetar() || ++tent > 60) clearInterval(t);
+  }, 250);
+})();

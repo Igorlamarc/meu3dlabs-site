@@ -333,6 +333,8 @@ function gerarPedido(){
       if(totaisConf.subtotal!=null)pedidoAtual.subtotal=totaisConf.subtotal;
       if(totaisConf.desconto_pix!=null)pedidoAtual.descPix=totaisConf.desconto_pix;
     }
+    /* Cupom: PIX marca aqui embaixo; cartão marca no pagamentoAprovado.
+       Marcar antes queimava o cupom quando o cartão era recusado. */
     var ehCartao=(pedidoAtual.forma==='cartao');
     if(!ehCartao){salvarMeuPedido(pedidoAtual);}
     if(ehCartao){
@@ -345,7 +347,7 @@ function gerarPedido(){
       return;
     }
     /* PIX */
-    if(cupomAtivo){marcarCupomUsado(cupomAtivo.codigo);}
+
     sincronizarMeusPedidos(pedidoAtual);
     salvarPerfilDoPedido();
     limparCarrinhoAposPedido();
@@ -508,6 +510,35 @@ function gerarPedido(){
       /* 409 = servidor recusou (estoque ou preço) */
       if(res.status===409 || d.erro==='preco_alterado' || d.erro==='estoque'){
         mostrarMudancaCritica(d);
+        return;
+      }
+      /* Cupom recusado pelo servidor: limpa o desconto e oferece finalizar de novo */
+      if(d.erro==='cupom_ja_usado' || d.erro==='cupom_invalido' || d.erro==='cupom_em_uso' || d.erro==='cupom_minimo'){
+        if(btn){btn.disabled=false;btn.textContent='Finalizar pedido';}
+        var _minC = Number(d.minimo) || 0;
+        var _subC = Number(d.subtotal) || 0;
+        var _faltaC = Math.max(0, _minC - _subC);
+        var _rsC = function(v){ return (Number(v) || 0).toFixed(2).replace('.', ','); };
+
+        var txtCupom = (d.erro === 'cupom_minimo')
+          ? 'Cupom ' + (d.cupom || '') + ': faltam R$ ' + _rsC(_faltaC) + ' para você usar. O mínimo é R$ ' + _rsC(_minC) + ' e seu carrinho está em R$ ' + _rsC(_subC) + '. Removemos o desconto, confira o total.'
+          : (d.erro === 'cupom_em_uso')
+            ? 'Cupom ' + (d.cupom || '') + ': já está em uso no pedido ' + (d.pedido_anterior || '') + ' ("' + (d.status_anterior || 'pendente') + '"). Finalize aquele pedido ou aguarde 30 minutos. Removemos o desconto aqui.'
+            : (d.erro === 'cupom_ja_usado')
+              ? 'Cupom ' + (d.cupom || '') + ': já foi utilizado' + (d.pedido_anterior ? (' no pedido ' + d.pedido_anterior) : '') + ' nesta conta. Removemos o desconto, confira o total e finalize de novo.'
+              : 'Cupom ' + (d.cupom || '') + ': não é válido para este pedido. Removemos o desconto, confira o total e finalize de novo.';
+        try{ if(typeof removerCupom==='function') removerCupom(); }catch(e){}
+        document.getElementById('modalTitulo').textContent='Cupom recusado';
+        document.getElementById('modalBody').innerHTML =
+          '<div class="pedido-ok">'+
+            '<div class="ok-icon" style="background:#fff4e0;color:#b3541e;">🎟️</div>'+
+            '<h3 style="color:#b3541e;">Cupom recusado</h3>'+
+            '<p style="color:#4a5161;line-height:1.6;">'+txtCupom+'</p>'+
+            '<div class="entrega-aviso" style="margin:0 0 16px;text-align:left;">🔒 <strong>Nada foi cobrado.</strong> Seu carrinho continua salvo.</div>'+
+            '<button class="btn-wa" onclick="m3dRetomarPedido()" style="background:#0f7a44;">✅ Finalizar sem o cupom</button>'+
+            '<button class="btn-voltar" onclick="fecharModal()">Fechar</button>'+
+          '</div>';
+        abrirModal();
         return;
       }
       if(!res.ok){

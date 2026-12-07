@@ -5224,3 +5224,857 @@ async function storyRemuxar(blob, duracaoSeg){
     });
   }
 })();
+
+/* ============================================================
+   ADMIN CUPONS — painel com 3 abas: Cupons | Uso | Afiliados
+   ============================================================ */
+(function(){
+  var tent = 0;
+  var afiliados = [];
+  var abaAtual = 'cupons';
+  var cupomEditandoId = null;
+
+  function injetar(){
+    if(document.getElementById('btnCupons')) return true;
+    var alvo = document.getElementById('btnAniversario')
+            || document.getElementById('btnCarrinhos')
+            || document.getElementById('btnAvaliacoes')
+            || document.getElementById('btnReotimizarMidia')
+            || document.getElementById('btnNoturno');
+    if(!alvo || !alvo.parentNode) return false;
+    var b = document.createElement('button');
+    b.id = 'btnCupons';
+    b.type = 'button';
+    b.textContent = '🎟️ Cupons';
+    b.title = 'Cupons, uso e afiliados';
+    b.style.cssText = 'background:#0f7a44;border:none;color:#fff;padding:10px 16px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;';
+    b.onclick = abrir;
+    alvo.parentNode.insertBefore(b, alvo.nextSibling);
+    return true;
+  }
+  var timer = setInterval(function(){ if(injetar() || ++tent > 40) clearInterval(timer); }, 600);
+
+  function money(v){ v = parseFloat(v) || 0; return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function dataBr(iso){
+    if(!iso) return '';
+    try{
+      var d = new Date(iso);
+      return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})
+        + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){ return ''; }
+  }
+  function aviso(txt, erro){
+    var m = document.getElementById('cupMsg');
+    if(!m) return;
+    if(!txt){ m.style.display = 'none'; m.textContent = ''; return; }
+    m.style.display = 'block';
+    m.style.color = erro ? '#a93226' : '#0f7a44';
+    m.textContent = txt;
+  }
+
+  function abrir(){
+    if(document.getElementById('cupOverlay')) return;
+    var ov = document.createElement('div');
+    ov.id = 'cupOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,61,.66);backdrop-filter:blur(3px);z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;';
+    ov.innerHTML =
+      '<div style="background:#fff;border-radius:18px;max-width:820px;width:100%;padding:24px 22px;box-shadow:0 22px 64px rgba(15,30,61,.4);font-family:inherit;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">'
+        + '<div style="font-size:19px;font-weight:800;color:#0f1e3d;">🎟️ Cupons e afiliados</div>'
+        + '<button type="button" id="cupFechar" style="width:36px;height:36px;border-radius:50%;border:1px solid #e2e6ee;background:#fff;font-size:17px;cursor:pointer;color:#0f1e3d;">✕</button>'
+      + '</div>'
+      + '<div id="cupAbas" style="display:flex;gap:6px;background:#f0f2f6;border-radius:999px;padding:4px;margin-bottom:16px;">'
+        + '<button type="button" data-aba="cupons" style="flex:1;padding:9px 6px;border:none;border-radius:999px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;">Cupons</button>'
+        + '<button type="button" data-aba="uso" style="flex:1;padding:9px 6px;border:none;border-radius:999px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;">Uso</button>'
+        + '<button type="button" data-aba="afiliados" style="flex:1;padding:9px 6px;border:none;border-radius:999px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;">Afiliados</button>'
+        + '<button type="button" data-aba="candidaturas" style="flex:1;padding:9px 6px;border:none;border-radius:999px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;position:relative;">Candidaturas<span id="cupCandBadge" style="display:none;position:absolute;top:2px;right:4px;background:#c0392b;color:#fff;font-size:9px;font-weight:900;border-radius:9px;padding:1px 5px;"></span></button>'
+      + '</div>'
+      + '<div id="cupMsg" style="font-size:12px;font-weight:700;margin-bottom:10px;display:none;"></div>'
+      + '<div id="cupCorpo"></div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target === ov) ov.remove(); });
+    document.getElementById('cupFechar').onclick = function(){ ov.remove(); };
+    ov.querySelectorAll('#cupAbas button').forEach(function(b){
+      b.onclick = function(){ trocarAba(b.getAttribute('data-aba')); };
+    });
+    carregarAfiliados().then(function(){ trocarAba('cupons'); });
+  }
+
+  function trocarAba(a){
+    abaAtual = a;
+    var ov = document.getElementById('cupOverlay');
+    if(!ov) return;
+    ov.querySelectorAll('#cupAbas button').forEach(function(b){
+      var on = b.getAttribute('data-aba') === a;
+      b.style.background = on ? '#0f1e3d' : 'transparent';
+      b.style.color = on ? '#fff' : '#5a6472';
+    });
+    aviso('');
+    var corpo = document.getElementById('cupCorpo');
+    if(!corpo) return;
+    if(a === 'cupons') pintarCupons(corpo);
+    if(a === 'uso') pintarUso(corpo);
+    if(a === 'afiliados') pintarAfiliados(corpo);
+        if(a === 'candidaturas') pintarCandidaturas(corpo);
+  }
+
+  function carregarAfiliados(){
+    return api('/loja/afiliados')
+      .then(function(r){ afiliados = Array.isArray(r) ? r : []; })
+      .catch(function(){ afiliados = []; });
+  }
+
+  /* ================= ABA CUPONS ================= */
+  function pintarCupons(corpo){
+    var optsAfil = '<option value="">Sem afiliado (cupom da loja)</option>';
+    afiliados.forEach(function(a){
+      if(!a.ativo) return;
+      optsAfil += '<option value="' + a.id + '">' + esc(a.nome) + ' · ' + (parseFloat(a.comissao)||0) + '%</option>';
+    });
+
+    corpo.innerHTML =
+      '<div style="background:#f8f9fc;border:1.5px solid #e2e6ee;border-radius:12px;padding:14px;margin-bottom:16px;">'
+      + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#8a94a8;margin-bottom:10px;">Novo cupom</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+        + '<input id="cupCodigo" type="text" maxlength="24" placeholder="CODIGO" style="flex:1;min-width:130px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:monospace;font-weight:700;text-transform:uppercase;color:#0f1e3d;">'
+        + '<select id="cupTipo" style="padding:11px 8px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="porcentagem">%</option><option value="fixo">R$</option></select>'
+        + '<input id="cupValor" type="number" step="0.01" min="0" placeholder="10" style="width:86px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '<input id="cupMinimo" type="number" step="0.01" min="0" placeholder="mín. R$" style="width:94px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+      + '</div>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">'
+        + '<select id="cupAfiliado" style="flex:1;min-width:180px;padding:9px 10px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;font-weight:700;">' + optsAfil + '</select>'
+        + '<input id="cupComissao" type="number" step="0.5" min="0" max="100" placeholder="comissão %" style="width:112px;padding:9px 10px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;">'
+      + '</div>'
+      + '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;">'
+        + '<label style="font-size:12px;font-weight:700;color:#5a6472;cursor:pointer;"><input type="checkbox" id="cupUnico" checked> Uso único por cliente</label>'
+        + '<label style="font-size:12px;font-weight:700;color:#5a6472;">Regra: '
+          + '<select id="cupRegra" style="padding:7px 8px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;font-weight:700;">'
+            + '<option value="">nenhuma</option><option value="aniversario">só no mês do aniversário</option>'
+          + '</select>'
+        + '</label>'
+      + '</div>'
+      + '<button type="button" id="cupCriar" style="margin-top:12px;width:100%;padding:12px;border:none;border-radius:9px;background:#0f1e3d;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;">Criar cupom</button>'
+      + '<button type="button" id="cupCancelarEdicao" style="display:none;margin-top:8px;width:100%;padding:11px;border:1.5px solid #dde3ee;border-radius:9px;background:#fff;color:#0f1e3d;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Cancelar edição</button>'
+      + '</div>'
+      + '<div id="cupLista" style="font-size:13px;color:#5a6472;">Carregando…</div>';
+
+    document.getElementById('cupCriar').onclick = criarCupom;
+    document.getElementById('cupCancelarEdicao').onclick = cancelarEdicao;
+    document.getElementById('cupCodigo').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); criarCupom(); }
+    });
+    carregarCupons();
+  }
+
+  async function criarCupom(){
+    var cod = (document.getElementById('cupCodigo').value || '').trim().toUpperCase().replace(/\s+/g, '');
+    var tipo = document.getElementById('cupTipo').value;
+    var valor = parseFloat(document.getElementById('cupValor').value) || 0;
+    var minimo = parseFloat(document.getElementById('cupMinimo').value) || 0;
+    var unico = document.getElementById('cupUnico').checked;
+    var regra = document.getElementById('cupRegra').value || null;
+    var afiliado_id = document.getElementById('cupAfiliado').value || null;
+    var comissao = document.getElementById('cupComissao').value;
+    var editando = cupomEditandoId;
+
+    if(cod.length < 3){ aviso('O código precisa de ao menos 3 caracteres.', true); return; }
+    if(!/^[A-Z0-9_-]+$/.test(cod)){ aviso('Use só letras, números, hífen e underline.', true); return; }
+    if(valor <= 0){ aviso('Informe um valor maior que zero.', true); return; }
+    if(tipo === 'porcentagem' && valor > 100){ aviso('O percentual não pode passar de 100.', true); return; }
+    if(!afiliado_id && comissao !== ''){ aviso('Comissão só vale com afiliado selecionado.', true); return; }
+
+    var btn = document.getElementById('cupCriar');
+    btn.disabled = true;
+    btn.textContent = editando ? 'Salvando...' : 'Criando...';
+    aviso('');
+
+    var corpoCupom = {
+      codigo: cod, tipo: tipo, valor: valor, minimo: minimo,
+      uso_unico: unico, regra: regra,
+      afiliado_id: afiliado_id, comissao: comissao === '' ? null : comissao
+    };
+
+    try{
+      if(editando){
+        await api('/loja/cupons/' + editando, 'PUT', corpoCupom);
+        cancelarEdicao();
+        aviso('✅ Cupom ' + cod + ' atualizado.', false);
+      }else{
+        corpoCupom.ativo = true;
+        await api('/loja/cupons', 'POST', corpoCupom);
+        document.getElementById('cupCodigo').value = '';
+        document.getElementById('cupValor').value = '';
+        document.getElementById('cupMinimo').value = '';
+        document.getElementById('cupComissao').value = '';
+        aviso('✅ Cupom ' + cod + ' criado e já ativo na loja.', false);
+      }
+      carregarCupons();
+    }catch(e){
+      aviso('Erro: ' + e.message, true);
+    }
+
+    btn.disabled = false;
+    btn.textContent = cupomEditandoId ? '💾 Salvar alterações' : 'Criar cupom';
+  }
+
+  async function carregarCupons(){
+    var box = document.getElementById('cupLista');
+    if(!box) return;
+    box.textContent = 'Carregando…';
+    try{
+      var rows = await api('/loja/cupons');
+      var lista = Array.isArray(rows) ? rows : [];
+      if(!lista.length){
+        box.innerHTML = '<div style="background:#fff4d6;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;color:#8a5a00;font-weight:600;">Nenhum cupom cadastrado ainda.</div>';
+        return;
+      }
+      var h = '';
+      lista.forEach(function(c){
+        var etqAtivo = c.ativo
+          ? '<span style="background:#eaf6ee;color:#186a35;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">Ativo</span>'
+          : '<span style="background:#eef1f6;color:#5a6472;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">Inativo</span>';
+        var etqUnico = c.uso_unico
+          ? '<span style="background:#f0f7ff;color:#1f6feb;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">uso único</span>'
+          : '<span style="background:#fff4d6;color:#8a5a00;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">multiuso</span>';
+        var etqReg = c.regra
+          ? '<span style="background:#fce4ec;color:#c2185b;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">' + esc(c.regra) + '</span>'
+          : '';
+        var etqAfil = c.afiliado_id
+          ? '<span style="background:#f3e8ff;color:#7c3aed;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">🤝 ' + esc(c.afiliado_nome || 'afiliado') + '</span>'
+          : '';
+        var valorTxt = (String(c.tipo).toLowerCase() === 'fixo')
+          ? money(c.valor)
+          : (parseFloat(c.valor)||0).toFixed(0) + '% OFF';
+        var minTxt = (parseFloat(c.minimo)||0) > 0 ? ' · mínimo ' + money(c.minimo) : '';
+
+        h += '<div style="border:1px solid #e2e6ee;border-radius:12px;padding:13px 14px;margin-bottom:9px;background:#fff;">'
+          + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+            + '<strong style="font-size:14px;color:#0f1e3d;font-family:monospace;letter-spacing:.5px;">' + esc(c.codigo) + '</strong>'
+            + etqAtivo + etqUnico + etqReg + etqAfil
+          + '</div>'
+          + '<div style="font-size:12.5px;color:#5a6472;margin-bottom:10px;"><b style="color:#f26522;">' + esc(valorTxt) + '</b>' + esc(minTxt) + '</div>'
+          + '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
+            + '<button type="button" data-edit="' + c.id + '" style="border:1px solid #1f6feb;background:#f0f7ff;color:#1f6feb;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✏️ Editar</button>'
+            + '<button type="button" data-toggle="' + c.id + '" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">' + (c.ativo ? 'Desativar' : 'Ativar') + '</button>'
+            + '<button type="button" data-del="' + c.id + '" data-cod="' + esc(c.codigo) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Excluir</button>'
+          + '</div>'
+        + '</div>';
+      });
+      box.innerHTML = h;
+
+      box.querySelectorAll('[data-toggle]').forEach(function(btn){
+        btn.onclick = async function(){
+          var id = btn.getAttribute('data-toggle');
+          var alvo = null;
+          lista.forEach(function(c){ if(String(c.id) === String(id)) alvo = c; });
+          if(!alvo) return;
+          btn.disabled = true;
+          try{ await api('/loja/cupons/' + id, 'PUT', { ativo: !alvo.ativo }); carregarCupons(); }
+          catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; }
+        };
+      });
+
+      box.querySelectorAll('[data-edit]').forEach(function(btn){
+        btn.onclick = function(){
+          var id = btn.getAttribute('data-edit');
+          var c = null;
+          lista.forEach(function(x){ if(String(x.id) === String(id)) c = x; });
+          if(!c) return;
+          cupomEditandoId = c.id;
+          document.getElementById('cupCodigo').value = c.codigo || '';
+          document.getElementById('cupTipo').value = (String(c.tipo).toLowerCase() === 'fixo') ? 'fixo' : 'porcentagem';
+          document.getElementById('cupValor').value = parseFloat(c.valor) || '';
+          document.getElementById('cupMinimo').value = (parseFloat(c.minimo) || 0) > 0 ? c.minimo : '';
+          document.getElementById('cupUnico').checked = c.uso_unico !== false;
+          document.getElementById('cupRegra').value = c.regra || '';
+          document.getElementById('cupAfiliado').value = c.afiliado_id ? String(c.afiliado_id) : '';
+          document.getElementById('cupComissao').value = (c.comissao === null || c.comissao === undefined) ? '' : c.comissao;
+          document.getElementById('cupCriar').textContent = '💾 Salvar alterações';
+          document.getElementById('cupCancelarEdicao').style.display = 'block';
+          aviso('Editando o cupom ' + c.codigo + '.', false);
+          var corpo = document.getElementById('cupCorpo');
+          if(corpo) corpo.scrollIntoView({behavior:'smooth', block:'start'});
+        };
+      });
+
+      
+      box.querySelectorAll('[data-del]').forEach(function(btn){
+        btn.onclick = async function(){
+          var id = btn.getAttribute('data-del');
+          var cod = btn.getAttribute('data-cod');
+          if(!confirm('Excluir o cupom "' + cod + '"?\n\nO histórico de uso continua no relatório. Pedidos já feitos não mudam.')) return;
+          btn.disabled = true; btn.textContent = '...';
+          try{ await api('/loja/cupons/' + id, 'DELETE'); aviso('🗑️ Cupom ' + cod + ' excluído.', false); carregarCupons(); }
+          catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; btn.textContent = '✕ Excluir'; }
+        };
+      });
+    }catch(e){
+      box.innerHTML = '<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">Não foi possível carregar. ' + esc(e.message) + '</div>';
+    }
+  }
+
+  function mostrarAcessoAfiliado(nome, codigo, senha, whatsapp, cupom){
+    var antigo = document.getElementById('aflAcessoOv');
+    if(antigo) antigo.remove();
+
+    var zap = String(whatsapp || '').replace(/\D/g, '');
+    var codCupom = String(cupom || '').trim().toUpperCase();
+
+    var textoWpp =
+      'Olá, ' + (nome || '') + '! Seu acesso ao Portal do Afiliado da Meu 3D Labs está pronto. 🎉\n\n'
+      + '🔑 CÓDIGO DE ACESSO (é o seu login)\n'
+      + codigo + '\n'
+      + 'Senha provisória: ' + senha + '\n\n'
+      + (codCupom
+          ? '🎟️ SEU CUPOM DE DIVULGAÇÃO (é este que você passa para os clientes)\n'
+            + codCupom + '\n\n'
+            + 'São duas coisas diferentes:\n'
+            + '• O código ' + codigo + ' serve só para você entrar no portal.\n'
+            + '• O cupom ' + codCupom + ' é o que o cliente digita no checkout da loja — e é ele que registra a sua comissão.\n\n'
+          : '')
+      + 'Portal: meu3dlabs.com.br/afiliado.html\n'
+      + 'No primeiro acesso você cria a sua própria senha.\n\n'
+      + 'Qualquer dúvida, é só chamar aqui. 💛';
+
+    var textoCopia =
+      'Meu 3D Labs — Portal do Afiliado\n\n'
+      + 'CÓDIGO DE ACESSO (login): ' + codigo + '\n'
+      + 'Senha provisória: ' + senha + '\n'
+      + (codCupom ? 'CUPOM DE DIVULGAÇÃO (para clientes): ' + codCupom + '\n' : '')
+      + '\nLink: meu3dlabs.com.br/afiliado.html\n'
+      + 'No primeiro acesso você cria sua senha.';
+
+    var ov = document.createElement('div');
+    ov.id = 'aflAcessoOv';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,61,.72);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;font-family:inherit;';
+
+    var botoes = '';
+    if(zap.length >= 10){
+      botoes += '<a id="aflAcessoZap" href="https://wa.me/55' + zap + '?text=' + encodeURIComponent(textoWpp) + '" target="_blank" rel="noopener" '
+        + 'style="display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;padding:13px;border:none;border-radius:10px;background:#25d366;color:#fff;font-weight:800;font-size:13.5px;font-family:inherit;margin-bottom:8px;">💬 Enviar no WhatsApp do afiliado</a>';
+    }
+
+    ov.innerHTML =
+      '<div style="background:#fff;border-radius:16px;max-width:470px;width:100%;padding:24px 22px;box-shadow:0 20px 60px rgba(15,30,61,.4);">'
+      + '<div style="font-size:18px;font-weight:800;color:#0f1e3d;margin-bottom:6px;">🔑 Acesso do afiliado</div>'
+      + '<div style="font-size:13px;color:#5a6472;line-height:1.55;margin-bottom:16px;">Envie estes dados para <b>' + esc(nome) + '</b>. A senha é provisória e ele troca no primeiro acesso. <b>Copie agora</b> — ela não aparece de novo.</div>'
+
+      + '<div style="background:#f8f9fc;border:1.5px solid #e2e6ee;border-radius:11px;padding:14px;margin-bottom:12px;">'
+        + '<div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#7c3aed;margin-bottom:2px;">🔑 Código do portal (login)</div>'
+        + '<div style="font-size:11px;color:#8a94a8;line-height:1.45;margin-bottom:5px;">Serve só para ele entrar no portal.</div>'
+        + '<div style="font-size:17px;font-weight:800;color:#0f1e3d;font-family:monospace;letter-spacing:1px;margin-bottom:12px;">' + esc(codigo) + '</div>'
+        + '<div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#7c3aed;margin-bottom:2px;">Senha provisória</div>'
+        + '<div style="font-size:17px;font-weight:800;color:#7c3aed;font-family:monospace;letter-spacing:1px;">' + esc(senha) + '</div>'
+      + '</div>'
+
+      + (codCupom
+          ? '<div style="background:#fff8f4;border:1.5px solid #f2b28f;border-radius:11px;padding:14px;margin-bottom:12px;">'
+              + '<div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#b26a00;margin-bottom:2px;">🎟️ Cupom de divulgação (clientes)</div>'
+              + '<div style="font-size:11px;color:#8a5a00;line-height:1.45;margin-bottom:5px;">É este que o cliente digita no checkout — e o que gera a comissão.</div>'
+              + '<div style="font-size:17px;font-weight:800;color:#f26522;font-family:monospace;letter-spacing:1px;">' + esc(codCupom) + '</div>'
+            + '</div>'
+          : '<div style="background:#fff4d6;border:1px solid #f0dca8;border-radius:11px;padding:11px 13px;margin-bottom:12px;font-size:12px;color:#8a5a00;line-height:1.5;">⚠️ Este afiliado não tem cupom vinculado. Crie um na aba <b>Cupons</b> e escolha o nome dele no seletor de afiliado.</div>')
+
+      + '<div style="font-size:12px;color:#5a6472;line-height:1.55;margin-bottom:16px;">Portal: <b>meu3dlabs.com.br/afiliado.html</b></div>'
+
+      + botoes
+      + '<button type="button" id="aflAcessoCopiar" style="width:100%;padding:12px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;margin-bottom:8px;">📋 Copiar código, senha e cupom</button>'
+      + '<button type="button" id="aflAcessoFechar" style="width:100%;padding:11px;border:1.5px solid #dde3ee;border-radius:10px;background:#fff;color:#0f1e3d;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Fechar</button>'
+      + '</div>';
+
+    document.body.appendChild(ov);
+
+    document.getElementById('aflAcessoFechar').onclick = function(){ ov.remove(); };
+    ov.addEventListener('click', function(e){ if(e.target === ov) ov.remove(); });
+
+    document.getElementById('aflAcessoCopiar').onclick = function(){
+      var btn = document.getElementById('aflAcessoCopiar');
+      function ok(){ btn.textContent = '✅ Copiado!'; setTimeout(function(){ btn.textContent = '📋 Copiar código, senha e cupom'; }, 2000); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(textoCopia).then(ok).catch(function(){ alert(textoCopia); });
+      } else { alert(textoCopia); }
+    };
+  }
+
+    /* ================= ABA CANDIDATURAS ================= */
+  var DIAS = { 1:'segunda', 2:'terça', 3:'quarta', 4:'quinta', 5:'sexta', 6:'sábado' };
+
+  function pintarCandidaturas(corpo){
+    corpo.innerHTML = '<div id="candLista" style="font-size:13px;color:#5a6472;">Carregando…</div>';
+    carregarCandidaturas();
+  }
+
+  async function carregarCandidaturas(){
+    var box = document.getElementById('candLista');
+    if(!box) return;
+    box.textContent = 'Carregando…';
+    try{
+      var lista = await api('/loja/afiliados/candidaturas');
+      if(!Array.isArray(lista)) lista = [];
+
+      var pend = lista.filter(function(c){ return c.status === 'pendente'; }).length;
+      var badge = document.getElementById('cupCandBadge');
+      if(badge){
+        badge.style.display = pend ? 'block' : 'none';
+        badge.textContent = pend;
+      }
+
+      if(!lista.length){
+        box.innerHTML = '<div style="background:#f8f9fc;border:1.5px dashed #dde3ee;border-radius:12px;padding:24px 16px;text-align:center;color:#8a94a8;font-weight:600;">Nenhuma candidatura recebida ainda.<br><span style="font-size:12px;font-weight:500;">Divulgue o link <b>meu3dlabs.com.br/seja-afiliado.html</b></span></div>';
+        return;
+      }
+
+      var h = '';
+      lista.forEach(function(c){
+        var etq = c.status === 'pendente'
+          ? '<span style="background:#fff4d6;color:#8a5a00;font-size:10px;font-weight:900;padding:3px 9px;border-radius:9px;">⏳ pendente</span>'
+          : (c.status === 'aprovado'
+              ? '<span style="background:#eaf6ee;color:#186a35;font-size:10px;font-weight:900;padding:3px 9px;border-radius:9px;">✅ aprovado</span>'
+              : '<span style="background:#fdecea;color:#a93226;font-size:10px;font-weight:900;padding:3px 9px;border-radius:9px;">✕ recusado</span>');
+
+        h += '<div style="border:1px solid #e2e6ee;border-radius:12px;padding:13px 14px;margin-bottom:9px;background:' + (c.status === 'pendente' ? '#fff' : '#fbfcfd') + ';">'
+          + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+            + '<strong style="font-size:14px;color:#0f1e3d;">' + esc(c.nome) + '</strong>'
+            + etq
+            + (c.instagram ? '<span style="background:#fce4ec;color:#c2185b;font-size:10px;font-weight:800;padding:3px 9px;border-radius:9px;">@' + esc(c.instagram) + '</span>' : '')
+            + (c.nicho ? '<span style="background:#eef1f6;color:#5a6472;font-size:10px;font-weight:800;padding:3px 9px;border-radius:9px;">' + esc(c.nicho) + '</span>' : '')
+          + '</div>'
+          + '<div style="font-size:12px;color:#5a6472;line-height:1.7;margin-bottom:8px;">'
+            + '📱 ' + esc(c.whatsapp || '—') + ' · ✉️ ' + esc(c.email || '—') + '<br>'
+            + (c.seguidores ? '👥 ' + esc(c.seguidores) + ' seguidores<br>' : '')
+            + (c.chave_pix ? '💳 PIX: ' + esc(c.chave_pix) + '<br>' : '')
+            + '<span style="color:#8a94a8;font-size:11.5px;">Enviado em ' + dataBr(c.criado_em) + '</span>'
+          + '</div>'
+          + (c.como_divulga ? '<div style="background:#f8f9fc;border-radius:9px;padding:10px 12px;font-size:12px;color:#4a5161;line-height:1.6;margin-bottom:10px;">' + esc(c.como_divulga) + '</div>' : '')
+          + (c.obs_admin ? '<div style="font-size:11.5px;color:#8a94a8;margin-bottom:10px;">Obs.: ' + esc(c.obs_admin) + '</div>' : '');
+
+        if(c.status === 'pendente'){
+          h += '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
+            + '<button type="button" data-cand-aprovar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:none;background:#0f7a44;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✅ Aprovar</button>'
+            + '<button type="button" data-cand-recusar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Recusar</button>'
+            + '</div>';
+        }
+        h += '</div>';
+      });
+      box.innerHTML = h;
+
+      box.querySelectorAll('[data-cand-aprovar]').forEach(function(btn){
+        btn.onclick = function(){ aprovarCandidatura(btn.getAttribute('data-cand-aprovar'), btn.getAttribute('data-nome')); };
+      });
+      box.querySelectorAll('[data-cand-recusar]').forEach(function(btn){
+        btn.onclick = async function(){
+          var nome = btn.getAttribute('data-nome');
+          if(!confirm('Recusar a candidatura de ' + nome + '?')) return;
+          btn.disabled = true;
+          try{
+            await api('/loja/afiliados/candidaturas/' + btn.getAttribute('data-cand-recusar') + '/recusar', 'POST', {});
+            aviso('Candidatura de ' + nome + ' recusada.', false);
+            carregarCandidaturas();
+          }catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; }
+        };
+      });
+    }catch(e){
+      box.innerHTML = '<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">' + esc(e.message) + '</div>';
+    }
+  }
+
+  function aprovarCandidatura(id, nome){
+    var ov = document.createElement('div');
+    ov.id = 'candAprovarOv';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,61,.7);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;font-family:inherit;';
+    ov.innerHTML =
+      '<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:24px 22px;box-shadow:0 20px 60px rgba(15,30,61,.4);">'
+      + '<div style="font-size:18px;font-weight:800;color:#0f1e3d;margin-bottom:4px;">✅ Aprovar ' + esc(nome) + '</div>'
+      + '<div style="font-size:12.5px;color:#5a6472;margin-bottom:16px;">Ao aprovar, o afiliado e o acesso são criados na hora.</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">'
+        + '<div style="flex:1;min-width:130px;"><label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Comissão %</label><input id="candComissao" type="number" step="0.5" min="0" max="100" value="10" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;"></div>'
+        + '<div style="flex:1;min-width:130px;"><label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Dia de pagamento</label><select id="candDia" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="">Não definido</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option></select></div>'
+      + '</div>'
+      + '<div style="background:#f8f4ff;border:1.5px dashed #c9b8f0;border-radius:11px;padding:12px;margin-bottom:12px;">'
+        + '<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#7c3aed;margin-bottom:9px;">Cupom do afiliado (opcional)</div>'
+        + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">'
+          + '<input id="candCupCod" type="text" maxlength="24" placeholder="CODIGO" style="flex:1;min-width:120px;padding:10px 11px;border:1.5px solid #dde3ee;border-radius:8px;font-size:13px;font-family:monospace;font-weight:700;text-transform:uppercase;color:#0f1e3d;">'
+          + '<input id="candCupVal" type="number" step="0.01" min="0" placeholder="10" style="width:80px;padding:10px 11px;border:1.5px solid #dde3ee;border-radius:8px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+          + '<select id="candCupTipo" style="padding:10px 8px;border:1.5px solid #dde3ee;border-radius:8px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="porcentagem">%</option><option value="fixo">R$</option></select>'
+        + '</div>'
+        + '<label style="font-size:11.5px;font-weight:700;color:#5a6472;cursor:pointer;"><input type="checkbox" id="candCupUnico" checked> Uso único por cliente</label>'
+      + '</div>'
+      + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Observação interna (opcional)</label>'
+      + '<input id="candObs" type="text" placeholder="Ex: aprovado por indicação" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;margin-bottom:14px;">'
+      + '<div id="candAprovarMsg" style="font-size:12px;font-weight:700;margin-bottom:10px;display:none;"></div>'
+      + '<button type="button" id="candBtAprovar" style="width:100%;padding:13px;border:none;border-radius:10px;background:#0f7a44;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;margin-bottom:8px;">Aprovar e criar acesso</button>'
+      + '<button type="button" id="candBtFechar" style="width:100%;padding:11px;border:1.5px solid #dde3ee;border-radius:10px;background:#fff;color:#0f1e3d;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Cancelar</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    document.getElementById('candBtFechar').onclick = function(){ ov.remove(); };
+
+    document.getElementById('candBtAprovar').onclick = async function(){
+      var bt = document.getElementById('candBtAprovar');
+      var m = document.getElementById('candAprovarMsg');
+      var comissao = parseFloat(document.getElementById('candComissao').value) || 0;
+      var cod = (document.getElementById('candCupCod').value || '').trim().toUpperCase().replace(/\s+/g, '');
+      var val = parseFloat(document.getElementById('candCupVal').value) || 0;
+
+      if(comissao <= 0 || comissao > 100){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Comissão entre 0 e 100.';
+        return;
+      }
+      if(cod && val <= 0){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Informe o desconto do cupom ou apague o código.';
+        return;
+      }
+
+      bt.disabled = true; bt.textContent = 'Aprovando...';
+      m.style.display = 'none';
+
+      var corpo = {
+        comissao: comissao,
+        dia_pagamento: document.getElementById('candDia').value || null,
+        obs: document.getElementById('candObs').value || ''
+      };
+      if(cod){
+        corpo.cupom = {
+          codigo: cod,
+          tipo: document.getElementById('candCupTipo').value,
+          valor: val,
+          uso_unico: document.getElementById('candCupUnico').checked
+        };
+      }
+
+      try{
+        var r = await api('/loja/afiliados/candidaturas/' + id + '/aprovar', 'POST', corpo);
+        ov.remove();
+        aviso('✅ ' + nome + ' agora é afiliado.', false);
+        mostrarAcessoAfiliado(
+          nome,
+          r.acesso.codigo_acesso,
+          r.acesso.senha,
+          (r.afiliado && r.afiliado.whatsapp) || '',
+          (r.cupom && r.cupom.codigo) || ''
+        );
+        carregarCandidaturas();
+        carregarListaAfiliados();
+      }catch(e){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Erro: ' + e.message;
+        bt.disabled = false; bt.textContent = 'Aprovar e criar acesso';
+      }
+    };
+  }
+
+
+  function cancelarEdicao(){
+    cupomEditandoId = null;
+    document.getElementById('cupCodigo').value = '';
+    document.getElementById('cupValor').value = '';
+    document.getElementById('cupMinimo').value = '';
+    document.getElementById('cupComissao').value = '';
+    document.getElementById('cupUnico').checked = true;
+    document.getElementById('cupRegra').value = '';
+    document.getElementById('cupAfiliado').value = '';
+    document.getElementById('cupCriar').textContent = 'Criar cupom';
+    var cb = document.getElementById('cupCancelarEdicao');
+    if(cb) cb.style.display = 'none';
+    aviso('');
+  }
+
+  /* ================= ABA USO ================= */
+  function pintarUso(corpo){
+    corpo.innerHTML = '<div style="font-size:12.5px;color:#5a6472;margin-bottom:10px;">Quem usou cada cupom, quando e por quanto. Comissão contada só em pedido pago.</div>'
+      + '<div id="cupUsoResumo" style="margin-bottom:16px;">Carregando…</div>'
+      + '<div id="cupUsoLista"></div>';
+    api('/loja/cupons/uso')
+      .then(function(r){
+        pintarUsoDados(r || {});
+      })
+      .catch(function(e){
+        var b = document.getElementById('cupUsoResumo');
+        if(b) b.innerHTML = '<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">' + esc(e.message) + '</div>';
+      });
+  }
+
+  function pintarUsoDados(d){
+    var resumo = d.resumo || [];
+    var pedidos = d.pedidos || [];
+    var boxR = document.getElementById('cupUsoResumo');
+    var boxL = document.getElementById('cupUsoLista');
+    if(!boxR || !boxL) return;
+
+    if(!resumo.length){
+      boxR.innerHTML = '<div style="background:#fff4d6;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;color:#8a5a00;font-weight:600;">Nenhum cupom usado ainda.</div>';
+      boxL.innerHTML = '';
+      return;
+    }
+
+    var hr = '';
+    resumo.forEach(function(s){
+      hr += '<div style="border:1px solid #e2e6ee;border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff;">'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">'
+          + '<strong style="font-size:13.5px;font-family:monospace;color:#0f1e3d;">' + esc(s.cupom) + '</strong>'
+          + (s.afiliado_nome ? '<span style="background:#f3e8ff;color:#7c3aed;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">🤝 ' + esc(s.afiliado_nome) + '</span>' : '')
+        + '</div>'
+        + '<div style="font-size:12px;color:#5a6472;line-height:1.7;">'
+          + s.usos + ' uso' + (s.usos>1?'s':'') + ' · ' + s.usos_pagos + ' pago' + (s.usos_pagos===1?'':'s')
+          + ' · vendido <b style="color:#0f7a44;">' + money(s.total_pago) + '</b>'
+          + ' · desconto dado <b style="color:#c0392b;">' + money(s.desconto_dado) + '</b>'
+          + (s.comissao_total > 0 ? '<br>Comissão devida: <b style="color:#7c3aed;">' + money(s.comissao_total) + '</b>' : '')
+        + '</div>'
+      + '</div>';
+    });
+    boxR.innerHTML = hr;
+
+    var hl = '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#8a94a8;margin:14px 0 8px;">Últimos pedidos com cupom</div>';
+    pedidos.slice(0, 60).forEach(function(p){
+      var etq = p.pago
+        ? '<span style="background:#eaf6ee;color:#186a35;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;">pago</span>'
+        : '<span style="background:#fff4d6;color:#8a5a00;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;">' + esc(p.status || 'pendente') + '</span>';
+      hl += '<div style="border:1px solid #e2e6ee;border-radius:10px;padding:10px 12px;margin-bottom:6px;background:#fff;">'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">'
+          + '<strong style="font-family:monospace;color:#0f1e3d;">' + esc(p.cupom) + '</strong>'
+          + etq
+          + '<span style="color:#5a6472;font-size:11.5px;">#' + esc(p.pedido_id) + '</span>'
+          + '<span style="margin-left:auto;font-weight:800;color:#0f7a44;">' + money(p.total) + '</span>'
+        + '</div>'
+        + '<div style="font-size:11px;color:#8a94a8;margin-top:3px;">'
+          + dataBr(p.data) + ' · ' + esc(p.cliente || '') + ' · desconto ' + money(p.desconto)
+          + (p.comissao_valor > 0 ? ' · comissão ' + money(p.comissao_valor) : '')
+        + '</div>'
+      + '</div>';
+    });
+    boxL.innerHTML = hl;
+  }
+
+  /* ================= ABA AFILIADOS ================= */
+  function pintarAfiliados(corpo){
+    corpo.innerHTML =
+      '<div style="background:#f8f9fc;border:1.5px solid #e2e6ee;border-radius:12px;padding:14px;margin-bottom:16px;">'
+      + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#8a94a8;margin-bottom:10px;">Novo afiliado</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+        + '<input id="aflNome" type="text" maxlength="60" placeholder="Nome" style="flex:2;min-width:140px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '<input id="aflComissao" type="number" step="0.5" min="0" max="100" placeholder="comissão %" style="width:112px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+      + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">'
+        + '<input id="aflZap" type="tel" maxlength="16" placeholder="WhatsApp" style="flex:1;min-width:130px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '<input id="aflEmail" type="email" placeholder="E-mail" style="flex:1;min-width:130px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+      + '</div>'
+      + '<input id="aflPix" type="text" placeholder="Chave PIX para pagamento" style="width:100%;box-sizing:border-box;margin-top:8px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">'
+        + '<label style="font-size:12px;font-weight:700;color:#5a6472;white-space:nowrap;">📅 Melhor dia de pagamento</label>'
+        + '<select id="aflDia" style="flex:1;min-width:150px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;">'
+          + '<option value="">Não definido</option>'
+          + '<option value="1">Segunda-feira</option>'
+          + '<option value="2">Terça-feira</option>'
+          + '<option value="3">Quarta-feira</option>'
+          + '<option value="4">Quinta-feira</option>'
+          + '<option value="5">Sexta-feira</option>'
+          + '<option value="6">Sábado</option>'
+        + '</select>'
+      + '</div>'
+            + '<div style="background:#fff;border:1.5px dashed #c9b8f0;border-radius:11px;padding:12px;margin-top:10px;">'
+        + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#7c3aed;margin-bottom:9px;">🎟️ Cupom do afiliado (opcional)</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<input id="aflCupCodigo" type="text" maxlength="24" placeholder="CODIGO" style="flex:1;min-width:130px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:monospace;font-weight:700;text-transform:uppercase;color:#0f1e3d;">'
+          + '<select id="aflCupTipo" style="padding:11px 8px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="porcentagem">%</option><option value="fixo">R$</option></select>'
+          + '<input id="aflCupValor" type="number" step="0.01" min="0" placeholder="10" style="width:86px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+          + '<input id="aflCupMinimo" type="number" step="0.01" min="0" placeholder="mín. R$" style="width:94px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '</div>'
+        + '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:9px;">'
+          + '<label style="font-size:12px;font-weight:700;color:#5a6472;cursor:pointer;"><input type="checkbox" id="aflCupUnico"> Uso único por cliente</label>'
+          + '<label style="font-size:12px;font-weight:700;color:#5a6472;">Regra: <select id="aflCupRegra" style="padding:7px 8px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="">nenhuma</option><option value="aniversario">só no mês do aniversário</option></select></label>'
+        + '</div>'
+        + '<div style="font-size:11px;color:#8a94a8;margin-top:8px;line-height:1.5;">Deixe o código vazio para cadastrar o afiliado sem cupom.</div>'
+      + '</div>'
+      + '<button type="button" id="aflCriar" style="margin-top:10px;width:100%;padding:12px;border:none;border-radius:9px;background:#7c3aed;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;">Cadastrar afiliado</button>'
+      + '</div>'
+      + '<div id="aflLista" style="font-size:13px;color:#5a6472;">Carregando…</div>';
+
+    document.getElementById('aflCriar').onclick = criarAfiliado;
+    carregarListaAfiliados();
+  }
+
+  async function criarAfiliado(){
+    var nome = (document.getElementById('aflNome').value || '').trim();
+    var comissao = parseFloat(document.getElementById('aflComissao').value) || 0;
+    var zap = (document.getElementById('aflZap').value || '').replace(/\D/g, '');
+    var email = (document.getElementById('aflEmail').value || '').trim();
+    var pix = (document.getElementById('aflPix').value || '').trim();
+    var dia = document.getElementById('aflDia').value || null;
+        var cupCodigo = (document.getElementById('aflCupCodigo').value || '').trim().toUpperCase().replace(/\s+/g, '');
+    var cupTipo = document.getElementById('aflCupTipo').value;
+    var cupValor = parseFloat(document.getElementById('aflCupValor').value) || 0;
+    var cupMinimo = parseFloat(document.getElementById('aflCupMinimo').value) || 0;
+    var cupUnico = document.getElementById('aflCupUnico').checked;
+    var cupRegra = document.getElementById('aflCupRegra').value || null;
+    if(cupCodigo && cupValor <= 0){
+      aviso('Informe o desconto do cupom ' + cupCodigo + ' ou apague o código.', true);
+      return;
+    }
+
+    if(nome.length < 3){ aviso('Informe o nome do afiliado.', true); return; }
+    if(comissao <= 0 || comissao > 100){ aviso('Comissão entre 0 e 100.', true); return; }
+
+    var btn = document.getElementById('aflCriar');
+    btn.disabled = true; btn.textContent = 'Cadastrando...';
+    aviso('');
+    try{
+      var corpoAfl = {
+        nome: nome, comissao: comissao, whatsapp: zap, email: email, chave_pix: pix,
+        dia_pagamento: dia
+      };
+      if(cupCodigo){
+        corpoAfl.cupom = {
+          codigo: cupCodigo, tipo: cupTipo, valor: cupValor,
+          minimo: cupMinimo, uso_unico: cupUnico, regra: cupRegra,
+          comissao: null
+        };
+      }
+      var res = await api('/loja/afiliados', 'POST', corpoAfl);
+      document.getElementById('aflNome').value = '';
+      document.getElementById('aflComissao').value = '';
+      document.getElementById('aflZap').value = '';
+      document.getElementById('aflEmail').value = '';
+      document.getElementById('aflPix').value = '';
+            document.getElementById('aflDia').value = '';
+                  document.getElementById('aflCupCodigo').value = '';
+      document.getElementById('aflCupValor').value = '';
+      document.getElementById('aflCupMinimo').value = '';
+      document.getElementById('aflCupUnico').checked = false;
+      document.getElementById('aflCupRegra').value = '';
+      aviso('✅ Afiliado ' + nome + ' cadastrado.', false);
+      if(res && res.acesso){
+        mostrarAcessoAfiliado(nome, res.acesso.codigo_acesso, res.acesso.senha, zap, cupCodigo);
+      }
+      await carregarAfiliados();
+      carregarListaAfiliados();
+    }catch(e){
+      aviso('Erro: ' + e.message, true);
+    }
+    btn.disabled = false; btn.textContent = 'Cadastrar afiliado';
+  }
+
+  var DIAS_PAG = { 1:'segunda', 2:'terça', 3:'quarta', 4:'quinta', 5:'sexta', 6:'sábado' };
+
+  async function carregarListaAfiliados(){
+    var box = document.getElementById('aflLista');
+    if(!box) return;
+    box.textContent = 'Carregando…';
+    try{
+      var lista = await api('/loja/afiliados/resumo');
+      if(!Array.isArray(lista)) lista = [];
+      if(!lista.length){
+        box.innerHTML = '<div style="background:#fff4d6;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;color:#8a5a00;font-weight:600;">Nenhum afiliado cadastrado ainda.</div>';
+        return;
+      }
+      var h = '';
+      lista.forEach(function(a){
+        var etq = a.ativo
+          ? '<span style="background:#eaf6ee;color:#186a35;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">Ativo</span>'
+          : '<span style="background:#eef1f6;color:#5a6472;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">Inativo</span>';
+        var etqDia = a.dia_pagamento
+          ? '<span style="background:#eef1f6;color:#0f1e3d;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">📅 ' + esc(DIAS_PAG[a.dia_pagamento] || '') + '</span>'
+          : '';
+        var aPagar = parseFloat(a.comissao_a_pagar) || 0;
+        var pagoTxt = a.ultimo_pagamento ? dataBr(a.ultimo_pagamento) : 'nenhum acerto ainda';
+
+        h += '<div style="border:1px solid #e2e6ee;border-radius:12px;padding:13px 14px;margin-bottom:9px;background:#fff;">'
+          + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+            + '<strong style="font-size:14px;color:#0f1e3d;">' + esc(a.nome) + '</strong>'
+            + etq
+            + '<span style="background:#f3e8ff;color:#7c3aed;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">' + (parseFloat(a.comissao)||0) + '%</span>'
+            + etqDia
+            + (a.codigo_acesso ? '<span style="background:#0f1e3d;color:#fff;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;font-family:monospace;">' + esc(a.codigo_acesso) + '</span>' : '')
+          + '</div>'
+          + '<div style="font-size:12px;color:#5a6472;line-height:1.7;margin-bottom:8px;">'
+            + (a.whatsapp ? '📱 ' + esc(a.whatsapp) + '<br>' : '')
+            + (a.email ? '✉️ ' + esc(a.email) + '<br>' : '')
+            + (a.chave_pix ? '💳 PIX: ' + esc(a.chave_pix) : '')
+          + '</div>'
+          + '<div style="background:#f8f9fc;border:1px solid #e2e6ee;border-radius:9px;padding:10px 12px;font-size:12px;color:#5a6472;line-height:1.75;margin-bottom:10px;">'
+            + 'Vendido <b style="color:#0f7a44;">' + money(a.total_vendido) + '</b>'
+            + ' · ' + (a.pedidos_pagos || 0) + ' pedido' + (a.pedidos_pagos === 1 ? '' : 's') + ' pago' + (a.pedidos_pagos === 1 ? '' : 's') + '<br>'
+            + 'Comissão gerada <b>' + money(a.comissao_bruta) + '</b> · já pago <b>' + money(a.comissao_paga) + '</b>'
+            + '<div style="margin-top:6px;font-size:13px;">A pagar: <b style="color:' + (aPagar > 0 ? '#7c3aed' : '#0f7a44') + ';">' + money(aPagar) + '</b></div>'
+            + '<div style="font-size:11px;color:#8a94a8;margin-top:4px;">Último acerto: ' + esc(pagoTxt) + '</div>'
+          + '</div>'
+          + '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
+            + (aPagar > 0
+                ? '<button type="button" data-afl-pagar="' + a.id + '" data-nome="' + esc(a.nome) + '" data-valor="' + aPagar + '" style="border:none;background:#7c3aed;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">💸 Registrar pagamento</button>'
+                : '<span style="border:1px solid #cbe5d2;background:#eaf6ee;color:#186a35;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;">✅ Tudo acertado</span>')
+            + '<button type="button" data-afl-senha="' + a.id + '" data-nome="' + esc(a.nome) + '" style="border:1px solid #c9b8f0;background:#f8f4ff;color:#7c3aed;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">🔑 Nova senha</button>'
+            + '<button type="button" data-afl-toggle="' + a.id + '" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">' + (a.ativo ? 'Desativar' : 'Ativar') + '</button>'
+            + '<button type="button" data-afl-del="' + a.id + '" data-nome="' + esc(a.nome) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Excluir</button>'
+          + '</div>'
+        + '</div>';
+      });
+      box.innerHTML = h;
+
+      box.querySelectorAll('[data-afl-pagar]').forEach(function(btn){
+        btn.onclick = function(){
+          pagarAfiliado(
+            btn.getAttribute('data-afl-pagar'),
+            btn.getAttribute('data-nome'),
+            btn.getAttribute('data-valor')
+          );
+        };
+      });
+
+      box.querySelectorAll('[data-afl-senha]').forEach(function(btn){
+        btn.onclick = async function(){
+          var id = btn.getAttribute('data-afl-senha');
+          var nome = btn.getAttribute('data-nome');
+          if(!confirm('Gerar uma nova senha provisória para ' + nome + '?\n\nA senha atual deixa de funcionar e ele será desconectado.')) return;
+          btn.disabled = true; btn.textContent = '...';
+          try{
+            var r = await api('/loja/afiliados/' + id + '/nova-senha', 'POST', {});
+            mostrarAcessoAfiliado(r.nome || nome, r.codigo_acesso, r.senha, r.whatsapp || '', '');
+            carregarListaAfiliados();
+          }catch(e){
+            aviso('Erro: ' + e.message, true);
+          }
+          btn.disabled = false; btn.textContent = '🔑 Nova senha';
+        };
+      });
+
+
+      box.querySelectorAll('[data-afl-toggle]').forEach(function(btn){
+        btn.onclick = async function(){
+          var id = btn.getAttribute('data-afl-toggle');
+          var alvo = null;
+          lista.forEach(function(a){ if(String(a.id) === String(id)) alvo = a; });
+          if(!alvo) return;
+          btn.disabled = true;
+          try{ await api('/loja/afiliados/' + id, 'PUT', { ativo: !alvo.ativo }); carregarListaAfiliados(); }
+          catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; }
+        };
+      });
+
+      box.querySelectorAll('[data-afl-del]').forEach(function(btn){
+        btn.onclick = async function(){
+          var id = btn.getAttribute('data-afl-del');
+          var nome = btn.getAttribute('data-nome');
+          if(!confirm('Excluir o afiliado "' + nome + '"?\n\nOs cupons dele continuam existindo, mas ficam sem dono. O histórico de uso não é apagado.')) return;
+          btn.disabled = true; btn.textContent = '...';
+          try{ await api('/loja/afiliados/' + id, 'DELETE'); aviso('🗑️ Afiliado ' + nome + ' excluído.', false); carregarListaAfiliados(); }
+          catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; btn.textContent = '✕ Excluir'; }
+        };
+      });
+    }catch(e){
+      box.innerHTML = '<div style="background:#fdecea;border:1px solid #f4c7c3;border-radius:10px;padding:12px 14px;color:#a93226;font-weight:600;">' + esc(e.message) + '</div>';
+    }
+  }
+
+  async function pagarAfiliado(id, nome, valor){
+    var v = parseFloat(valor) || 0;
+    if(v <= 0) return;
+    var txt = 'Registrar o pagamento de ' + money(v) + ' para ' + nome + '?\n\n'
+      + 'Isso zera a comissão pendente dele. O histórico não é apagado.';
+    if(!confirm(txt)) return;
+    try{
+      var r = await api('/loja/afiliados/' + id + '/pagar', 'POST', {});
+      aviso('💸 Pagamento de ' + money(r.pago) + ' registrado para ' + nome + '.', false);
+      carregarListaAfiliados();
+    }catch(e){
+      aviso('Erro: ' + e.message, true);
+    }
+  }
+})();

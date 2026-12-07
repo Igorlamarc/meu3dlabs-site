@@ -6,15 +6,56 @@
    "API_PEDIDOS" e sobrescrevia este valor, gerando /pedidos/pedidos/. */
 var API_LOJA_CHECKOUT = 'https://meu3dlabs-backend.onrender.com/api/loja';
 
-/* ================= CUPONS ================= */
-var CUPONS={
-  'MEUPRIMEIRO3D10': {tipo:'porcentagem', valor:10},
-  'MEUANIVERSARIO3D': {tipo:'porcentagem', valor:10, aniversario:true}
-  /* Formato para adicionar outros cupons:
-  'BEMVINDO10': {tipo:'porcentagem', valor:10},
-  'M3D5': {tipo:'fixo', valor:5}
-  */
+/* ================= CUPONS =================
+   A lista vem do banco (GET /loja/cupons/ativos).
+   Criar cupom no admin já aparece aqui, sem mexer em código.
+   FALLBACK garante que os dois cupons antigos sigam funcionando
+   se a rota pública falhar. */
+var CUPONS = {};
+
+var M3L_CUPONS_FALLBACK = {
+  'MEUPRIMEIRO3D10': { tipo:'porcentagem', valor:10, minimo:0, uso_unico:true, aniversario:false },
+  'MEUANIVERSARIO3D': { tipo:'porcentagem', valor:10, minimo:0, uso_unico:true, aniversario:true }
 };
+
+var m3lCuponsPromessa = null;
+
+function m3lCarregarCupons(){
+  if(m3lCuponsPromessa) return m3lCuponsPromessa;
+
+  /* o ?t= força o navegador e o servidor a não usarem cache */
+  m3lCuponsPromessa = fetch(API_LOJA_CHECKOUT + '/cupons/ativos?t=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(t){
+      var lista = (t && t.cupons) ? t.cupons : (Array.isArray(t) ? t : []);
+      lista.forEach(function(c){
+        if(!c || !c.codigo) return;
+        CUPONS[String(c.codigo).toUpperCase()] = {
+          tipo:       (String(c.tipo||'').toLowerCase() === 'fixo') ? 'fixo' : 'porcentagem',
+          valor:      parseFloat(c.valor) || 0,
+          minimo:     parseFloat(c.minimo) || 0,
+          uso_unico:  c.uso_unico !== false,
+          aniversario: String(c.regra||'').toLowerCase() === 'aniversario'
+        };
+      });
+      Object.keys(M3L_CUPONS_FALLBACK).forEach(function(k){
+        if(!CUPONS[k]) CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+      });
+      return CUPONS;
+    })
+    .catch(function(e){
+      console.warn('cupom: lista indisponível, usando fallback', e);
+      Object.keys(M3L_CUPONS_FALLBACK).forEach(function(k){
+        if(!CUPONS[k]) CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+      });
+      return CUPONS;
+    });
+
+  return m3lCuponsPromessa;
+}
+
+/* Carrega já na abertura da página */
+m3lCarregarCupons();
 
 /* ============================================================
    RESOLUÇÃO DE DADOS DO CLIENTE
@@ -384,55 +425,172 @@ function ligarSalvamentoPerfil(){
   });
 }
 
-/* ================= CUPOM ================= */
+/* ============================================================
+   CUPOM NA NUVEM — trava de uso único por CONTA
+   Estrutura: cupons_uso/{uid}/codigos/{CODIGO}
+   localStorage vira só cache offline: limpar o navegador
+   não devolve mais o cupom.
+   ============================================================ */
+function m3lUidAtual(){
+  try{
+    var u = m3lClienteLogado();
+    return (u && u.uid) ? u.uid : '';
+  }catch(e){ return ''; }
+}
+
+function m3lFsCupons(){
+  if(typeof firebase === 'undefined' || !firebase.firestore) return null;
+  try{ return firebase.firestore(); }catch(e){ return null; }
+}
+
+/* Referência do cupom desta conta. null = não dá para usar a nuvem */
+function m3lRefCupom(codigo){
+  var uid = m3lUidAtual();
+  var db  = m3lFsCupons();
+  if(!uid || !db || !codigo) return null;
+  return db.collection('cupons_uso').doc(uid)
+           .collection('codigos').doc(String(codigo).toUpperCase());
+}
+
+/* true = já usou · false = nunca usou · erro = não deu para conferir */
+function m3lCupomJaUsadoNaNuvem(codigo){
+  var ref = m3lRefCupom(codigo);
+  if(!ref) return Promise.reject(new Error('sem-nuvem'));
+  return ref.get().then(function(snap){ return !!snap.exists; });
+}
+
+/* Grava o uso. Nunca lança erro: se falhar, só avisa no console */
+function m3lGravarCupomNaNuvem(codigo){
+  var ref = m3lRefCupom(codigo);
+  if(!ref) return Promise.resolve(false);
+  return ref.set({
+    codigo:  String(codigo).toUpperCase(),
+    usadoEm: Date.now(),
+    email:   (window.m3lUser && window.m3lUser.email) || ''
+  }).then(function(){ return true; })
+    .catch(function(e){ console.warn('cupom: não gravou na nuvem', e); return false; });
+}
+
+/* Cache local — resposta instantânea e modo offline */
 function cuponsUsados(){
-  try{var l=JSON.parse(localStorage.getItem('m3l_cupons_usados')||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}
+  try{
+    var l = JSON.parse(localStorage.getItem('m3l_cupons_usados') || '[]');
+    return Array.isArray(l) ? l : [];
+  }catch(e){ return []; }
 }
 function marcarCupomUsado(cod){
-  if(!cod)return;
-  var l=cuponsUsados();
-  if(l.indexOf(cod)===-1){l.push(cod);localStorage.setItem('m3l_cupons_usados',JSON.stringify(l));}
+  if(!cod) return;
+  var l = cuponsUsados();
+  if(l.indexOf(cod) === -1){
+    l.push(cod);
+    try{ localStorage.setItem('m3l_cupons_usados', JSON.stringify(l)); }catch(e){}
+  }
+  /* trava de verdade: Firestore, por conta */
+  m3lGravarCupomNaNuvem(cod);
+}
+
+/* Diagnóstico — rode no console: m3lVerCuponsUsados() */
+function m3lVerCuponsUsados(){
+  var uid = m3lUidAtual();
+  var db  = m3lFsCupons();
+  if(!uid || !db){ console.log('Sem login ou sem Firestore.'); return; }
+  db.collection('cupons_uso').doc(uid).collection('codigos').get()
+    .then(function(snap){
+      var out = [];
+      snap.forEach(function(d){ out.push(d.data()); });
+      console.table(out.length ? out : 'nenhum cupom usado nesta conta');
+    })
+    .catch(function(e){ console.warn(e); });
 }
 function aplicarCupom(){
   var input=document.getElementById('cupomInput');
   var msg=document.getElementById('cupomMsg');
   var codigo=(input.value||'').trim().toUpperCase();
   var chip=document.getElementById('cupomAplicado');
+
   msg.className='cupom-msg';
-  if(!codigo){msg.className='cupom-msg erro';msg.textContent='Digite um cupom para aplicar.';return;}
-  if(chip)chip.remove();
-  if(!CUPONS[codigo]){
-    cupomAtivo=null;
-    msg.className='cupom-msg erro';
-    msg.textContent='Cupom não encontrado. Você ainda pode finalizar normalmente.';
-    atualizarTotalResumo();
-    return;
-  }
-  if(codigo==='MEUPRIMEIRO3D10'&&!m3lClienteLogado()){
-    cupomAtivo=null;
-    msg.className='cupom-msg erro';
-    msg.textContent='🎟️ O cupom de primeira compra é exclusivo para clientes cadastrados — crie sua conta para usar.';
-    atualizarTotalResumo();
-    return;
-  }
-  if(cuponsUsados().indexOf(codigo)>-1){
-    cupomAtivo=null;
-    msg.className='cupom-msg erro';
-    msg.textContent='Este cupom já foi utilizado — ele vale uma única vez.';
-    atualizarTotalResumo();
-    return;
-  }
-  var c=CUPONS[codigo];
-  if(c.aniversario){
-    aplicarCupomAniversario(codigo);
-    return;
-  }
-  var desconto=c.tipo==='porcentagem'?totalCarrinho()*c.valor/100:Math.min(c.valor,totalCarrinho());
-  cupomAtivo={codigo:codigo,desc:desconto};
-  msg.className='cupom-msg ok';
-  msg.textContent='Cupom aplicado com sucesso!';
-  criarChipCupom();
-  atualizarTotalResumo();
+  if(!codigo){ msg.className='cupom-msg erro'; msg.textContent='Digite um cupom para aplicar.'; return; }
+  if(chip) chip.remove();
+
+  msg.className='cupom-msg';
+  msg.textContent='Conferindo o cupom…';
+
+  m3lCarregarCupons().then(function(){
+    var c = CUPONS[codigo];
+
+    if(!c){
+      cupomAtivo=null;
+      msg.className='cupom-msg erro';
+      msg.textContent='Cupom não encontrado ou não está mais ativo. Você ainda pode finalizar normalmente.';
+      atualizarTotalResumo();
+      return;
+    }
+
+    if(codigo==='MEUPRIMEIRO3D10' && !m3lClienteLogado()){
+      cupomAtivo=null;
+      msg.className='cupom-msg erro';
+      msg.textContent='🎟️ O cupom de primeira compra é exclusivo para clientes cadastrados — crie sua conta para usar.';
+      atualizarTotalResumo();
+      return;
+    }
+
+    if(c.aniversario){ aplicarCupomAniversario(codigo); return; }
+
+    /* Multiuso pode ser aplicado quantas vezes quiser */
+    if(c.uso_unico !== false && cuponsUsados().indexOf(codigo)>-1){
+      cupomAtivo=null;
+      msg.className='cupom-msg erro';
+      msg.textContent='Este cupom já foi utilizado — ele vale uma única vez.';
+      atualizarTotalResumo();
+      return;
+    }
+
+    var min = parseFloat(c.minimo) || 0;
+    if(min > 0 && totalCarrinho() < min){
+      var faltaCupom = min - totalCarrinho();
+      var rsCupom = function(v){ return (Number(v) || 0).toFixed(2).replace('.', ','); };
+      cupomAtivo=null;
+      msg.className='cupom-msg erro';
+      msg.textContent='🎟️ Cupom '+codigo+': faltam R$ '+rsCupom(faltaCupom)
+        + ' para você usar. O mínimo é R$ '+rsCupom(min)
+        + ' e seu carrinho está em R$ '+rsCupom(totalCarrinho())+'.';
+      atualizarTotalResumo();
+      return;
+    }
+
+    function aplicarAgora(){
+      var desconto = (c.tipo==='fixo')
+        ? Math.min(c.valor, totalCarrinho())
+        : totalCarrinho()*c.valor/100;
+      cupomAtivo={codigo:codigo,desc:desconto};
+      msg.className='cupom-msg ok';
+      msg.textContent='Cupom aplicado com sucesso!'
+        + (c.tipo==='fixo'
+            ? ' (-R$ '+desconto.toFixed(2).replace('.',',')+')'
+            : ' (-'+(parseFloat(c.valor)||0).toFixed(0)+'%)');
+      criarChipCupom();
+      atualizarTotalResumo();
+    }
+
+    /* Multiuso não consulta a nuvem, aplica direto */
+    if(c.uso_unico === false){
+      aplicarAgora();
+      return;
+    }
+
+    m3lCupomJaUsadoNaNuvem(codigo).then(function(usado){
+      if(usado){
+        cupomAtivo=null;
+        msg.className='cupom-msg erro';
+        msg.textContent='Este cupom já foi utilizado na sua conta — ele vale uma única vez.';
+        atualizarTotalResumo();
+        return;
+      }
+      aplicarAgora();
+    }).catch(function(){
+      aplicarAgora();
+    });
+  });
 }
 
 /* ============================================================
@@ -444,7 +602,6 @@ function aplicarCupomAniversario(codigo){
   var msg=document.getElementById('cupomMsg');
   var u=m3lClienteLogado();
   var c=CUPONS[codigo]||{tipo:'porcentagem',valor:10};
-
   function falha(txt){
     cupomAtivo=null;
     if(msg){ msg.className='cupom-msg erro'; msg.textContent=txt; }
@@ -457,40 +614,39 @@ function aplicarCupomAniversario(codigo){
     criarChipCupom();
     atualizarTotalResumo();
   }
-
   if(!u){ falha('🎂 O cupom de aniversário é exclusivo para clientes com conta. Entre para usar.'); return; }
   if(cuponsUsados().indexOf(codigo)>-1){
-    falha('Este cupom já foi utilizado neste navegador — ele vale uma vez.'); return;
+    falha('Este cupom já foi utilizado — ele vale uma única vez.'); return;
   }
-
   var MESES_NOME=['janeiro','fevereiro','março','abril','maio','junho',
                   'julho','agosto','setembro','outubro','novembro','dezembro'];
   var hoje=new Date();
   var mesHoje=hoje.getMonth()+1;
-
   if(typeof firebase==='undefined'||!firebase.firestore){
     falha('Não foi possível validar o cupom agora. Tente novamente.'); return;
   }
-
   if(msg){ msg.className='cupom-msg'; msg.textContent='Conferindo seu aniversário…'; }
-
-  firebase.firestore().collection('clientes').doc(u.uid).get()
-    .then(function(snap){
-      if(!snap.exists){ falha('Não encontramos sua data de nascimento. Cadastre em Minha conta.'); return; }
-      var p=snap.data()||{};
-      var dia=parseInt(p.nascimentoDia,10)||0;
-      var mes=parseInt(p.nascimentoMes,10)||0;
-      if(!dia||!mes){
-        falha('Cadastre sua data de nascimento em Minha conta para usar este cupom.'); return;
-      }
-      if(mes!==mesHoje){
-        falha('🎂 Este cupom vale só no mês do seu aniversário ('+MESES_NOME[mes-1]+').'); return;
-      }
-      aplicar();
-    })
-    .catch(function(){
-      falha('Não foi possível validar o cupom agora. Tente novamente.');
-    });
+  m3lCupomJaUsadoNaNuvem(codigo).then(function(usado){
+    if(usado){
+      falha('🎂 Você já usou o cupom de aniversário — ele vale uma única vez.');
+      return null;
+    }
+    return firebase.firestore().collection('clientes').doc(u.uid).get()
+      .then(function(snap){
+        if(!snap.exists){ falha('Não encontramos sua data de nascimento. Cadastre em Minha conta.'); return; }
+        var p=snap.data()||{};
+        var dia=parseInt(p.nascimentoDia,10)||0;
+        var mes=parseInt(p.nascimentoMes,10)||0;
+        if(!dia||!mes){ falha('Cadastre sua data de nascimento em Minha conta para usar este cupom.'); return; }
+        if(mes!==mesHoje){
+          falha('🎂 Este cupom vale só no mês do seu aniversário ('+MESES_NOME[mes-1]+').');
+          return;
+        }
+        aplicar();
+      });
+  }).catch(function(){
+    falha('Não foi possível validar o cupom agora. Tente novamente.');
+  });
 }
 
 
