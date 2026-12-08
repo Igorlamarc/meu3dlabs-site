@@ -281,6 +281,60 @@ function m3lNormalizarCartao(d){
   };
 }
 
+/* Bloco de parcelamento explicativo.
+   Só aparece quando o valor permite APENAS 1x — nos demais casos o
+   seletor real do Mercado Pago assume e este bloco fica vazio. */
+function m3lHtmlParcelasBloqueadas(total){
+  var v=parseFloat(total)||0;
+  if(m3lMaxParcelas(v)>1) return '';   /* MP cuida do seletor */
+
+  var linhas='';
+  for(var n=2;n<=4;n++){
+    linhas+= '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #eef1f6;">'
+      +'<span style="font-size:12.5px;color:#a3abb9;">'+n+'x de '+fmt(v/n)+'</span>'
+      +'<span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#a3abb9;background:#f0f3f8;border:1px solid #e2e6ee;padding:3px 8px;border-radius:20px;">'
+        +'🔒 indisponível'
+      +'</span>'
+    +'</div>';
+  }
+
+  var faltam=(2*M3L_PARCELA_MIN)-v;
+  var dica=faltam>0
+    ? 'Para parcelar em 2x, o pedido precisaria ser de '+fmt(2*M3L_PARCELA_MIN)+' ou mais (faltam '+fmt(faltam)+').'
+    : 'Este produto não permite parcelamento pela política da operadora.';
+
+  return ''
+  +'<div style="border:1px solid #e2e6ee;border-radius:12px;background:#fff;margin-bottom:10px;overflow:hidden;">'
+    +'<button type="button" onclick="m3lAlternarParcelas()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;padding:12px 14px;cursor:pointer;font-family:inherit;text-align:left;">'
+      +'<span style="min-width:0;">'
+        +'<span style="display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#8a94a8;">Parcelamento</span>'
+        +'<span style="display:block;font-size:13.5px;font-weight:800;color:#0f1e3d;margin-top:2px;">1x de '+fmt(v)+' à vista</span>'
+      +'</span>'
+      +'<span id="m3lParcSeta" style="font-size:11px;color:#8a94a8;transition:transform .2s;flex-shrink:0;">▼</span>'
+    +'</button>'
+    +'<div id="m3lParcLista" style="display:none;border-top:1px solid #eef1f6;padding:4px 14px 12px;">'
+      +linhas
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;">'
+        +'<span style="font-size:12.5px;font-weight:800;color:#0f1e3d;">1x de '+fmt(v)+'</span>'
+        +'<span style="font-size:10.5px;font-weight:800;color:#186a35;background:#f0faf4;border:1px solid #c8e6d4;padding:3px 8px;border-radius:20px;">✓ disponível</span>'
+      +'</div>'
+      +'<div style="background:#fff8f0;border:1px solid #f7d7b8;border-radius:9px;padding:10px 12px;margin-top:6px;">'
+        +'<div style="font-size:11.5px;font-weight:800;color:#8a4b10;margin-bottom:3px;">Esta compra não permite parcelamento</div>'
+        +'<div style="font-size:11.5px;color:#8a5a2a;line-height:1.5;">Cada parcela precisa ter no mínimo '+fmt(M3L_PARCELA_MIN)+'. Como o total é '+fmt(v)+', o pagamento fica à vista. '+dica+'</div>'
+      +'</div>'
+    +'</div>'
+  +'</div>';
+}
+
+window.m3lAlternarParcelas=function(){
+  var l=document.getElementById('m3lParcLista');
+  var s=document.getElementById('m3lParcSeta');
+  if(!l)return;
+  var aberto=(l.style.display!=='none');
+  l.style.display=aberto?'none':'block';
+  if(s)s.style.transform=aberto?'rotate(0deg)':'rotate(180deg)';
+};
+
 function m3lHtmlPagamentoCartao(p){
   var total=parseFloat(p.total)||0;
   var maxP=m3lMaxParcelas(total);
@@ -321,8 +375,11 @@ function m3lHtmlPagamentoCartao(p){
     +'</div>'
   +'</div>'
 
+  /* --- bloco de parcelamento explicativo (só quando trava em 1x) --- */
+  +m3lHtmlParcelasBloqueadas(total)
+
   /* --- container do Brick --- */
-  +'<div id="m3lBrickCartao" style="border:1px solid #e2e6ee;border-top:none;border-radius:0 0 14px 14px;background:#fff;padding:14px 10px 10px;min-height:200px;">'
++'<div id="m3lBrickCartao" style="border:1px solid #e2e6ee;border-radius:14px;background:#fff;padding:14px 10px 10px;min-height:200px;">'
     +'<div id="m3lBrickAguarde" style="text-align:center;color:#5a6472;font-size:13px;padding:40px 10px;">'
       +'<div style="width:26px;height:26px;border:2.5px solid #dde3ee;border-top-color:#f26522;border-radius:50%;margin:0 auto 12px;animation:m3lSpin .75s linear infinite;"></div>'
       +'Carregando formulário seguro…'
