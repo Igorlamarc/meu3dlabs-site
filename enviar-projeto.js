@@ -24,7 +24,7 @@
   };
 
   var servicoAtual = 'impressao';
-  var tipoCadastro = 'simples';
+  var tipoCadastro = 'completo';
   var clienteLogado = null;
 
   /* ==================== FIREBASE ==================== */
@@ -199,7 +199,7 @@
       if(blocoVisitante) blocoVisitante.style.display = 'block';
       if(blocoLogado) blocoLogado.style.display = 'none';
 
-      if(tipoCadastro === 'logado') tipoCadastro = 'simples';
+      if(tipoCadastro === 'logado') tipoCadastro = 'completo';
     }
 
     atualizarProgresso();
@@ -302,26 +302,18 @@
     });
     card.classList.add('selected');
     servicoAtual = card.getAttribute('data-servico') || 'impressao';
-
     var imp = $('campos-impressao');
     var con = $('campos-consultoria');
-    var ass = $('campos-assistencia');
-
     if(imp) imp.style.display = 'none';
     if(con) con.style.display = 'none';
-    if(ass) ass.style.display = 'none';
-
     if(servicoAtual === 'impressao' && imp) imp.style.display = '';
     else if(servicoAtual === 'consultoria' && con) con.style.display = '';
-    else if(servicoAtual === 'assistencia' && ass) ass.style.display = '';
-
     document.querySelectorAll('.campo-erro').forEach(function(el){
       el.classList.remove('campo-erro');
     });
     document.querySelectorAll('.erro-msg').forEach(function(el){
       el.style.display = 'none';
     });
-
     atualizarProgresso();
   }
 
@@ -420,10 +412,6 @@
     if(box) box.style.display = (sel && sel.value === 'outro') ? 'block' : 'none';
   }
 
-  function atualizarOutroAss(sel){
-    var box = $('ass-outro-box');
-    if(box) box.style.display = (sel && sel.value === 'outro') ? 'block' : 'none';
-  }
 
   /* ==================== LINKS DINÂMICOS ==================== */
   var linkCount = 1;
@@ -481,11 +469,6 @@
       var tema = $('cons-tema');
       if(horas) campos.push(horas.value !== '');
       if(tema) campos.push(tema.value.trim().length >= 10);
-    } else if(servicoAtual === 'assistencia'){
-      var modelo = $('ass-modelo-modelo');
-      var prob = $('ass-problema');
-      if(modelo) campos.push(modelo.value !== '');
-      if(prob) campos.push(prob.value.trim().length >= 10);
     }
 
     var preenchidos = campos.filter(Boolean).length;
@@ -588,18 +571,22 @@
       } else limparErro('campoConsTema', 'err-cons-tema');
     }
 
-    if(servicoAtual === 'assistencia'){
-      var modelo = $('ass-modelo-modelo');
-      if(!modelo || !modelo.value){
-        mostrarErro('campoModelo', 'err-ass-modelo');
+    if(tipoCadastro === 'completo'){
+      var s1 = $('cadSenha') ? $('cadSenha').value : '';
+      var s2 = $('cadSenha2') ? $('cadSenha2').value : '';
+      if(s1.length < 6){
+        ceStatus('A senha da conta precisa de pelo menos 6 caracteres. Se preferir não criar conta, escolha "Cadastro simples".', 'err');
+        var exC = $('cadastroExtra');
+        if(exC) exC.scrollIntoView({ behavior:'smooth', block:'center' });
         ok = false;
-      } else limparErro('campoModelo', 'err-ass-modelo');
-
-      var prob = $('ass-problema');
-      if(!prob || !prob.value.trim() || prob.value.trim().length < 10){
-        mostrarErro('campoProblema', 'err-ass-problema');
+      } else if(s1 !== s2){
+        ceStatus('As senhas não conferem.', 'err');
+        var exC2 = $('cadastroExtra');
+        if(exC2) exC2.scrollIntoView({ behavior:'smooth', block:'center' });
         ok = false;
-      } else limparErro('campoProblema', 'err-ass-problema');
+      } else {
+        ceStatus('');
+      }
     }
 
     if(!ok){
@@ -667,7 +654,6 @@
       linhas.push('Impressora: ' + modVal);
       linhas.push('Problema: ' + $('ass-problema').value.trim());
       linhas.push('Formato: Remoto (videochamada)');
-
       var prio = document.querySelector('input[name="prioridade"]:checked');
       if(prio) linhas.push('Prioridade: ' + (prio.value === 'urgente' ? 'Urgente' : 'Normal'));
     }
@@ -691,8 +677,7 @@
 
     var servicoNome = {
       'impressao':'Impressão 3D',
-      'consultoria':'Consultoria 3D',
-      'assistencia':'Assistência Creality'
+      'consultoria':'Consultoria 3D'
     }[servicoAtual] || servicoAtual;
 
     var txt = '🆕 *Novo projeto — ' + servicoNome + '*\n';
@@ -860,14 +845,6 @@
       payload.nivel = nivelSel ? nivelSel.value : 'iniciante';
     }
 
-    if(servicoAtual === 'assistencia'){
-      payload.modelo = $('ass-modelo-modelo').value;
-      payload.problema = $('ass-problema').value.trim();
-      var prioSel = document.querySelector('input[name="prioridade"]:checked');
-      payload.prioridade = prioSel ? prioSel.value : 'normal';
-      payload.formato = 'remoto';
-    }
-
     criarContaSeCompleto()
       .then(function(usuario){
         if(usuario){
@@ -1020,17 +997,17 @@
       document.querySelectorAll('.cadastro-card').forEach(function(c){
         c.classList.remove('selected');
       });
-      var cadSimples = document.querySelector('.cadastro-card[data-cadastro="simples"]');
-      if(cadSimples){
-        cadSimples.classList.add('selected');
-        tipoCadastro = 'simples';
+      var cadCompleto = document.querySelector('.cadastro-card[data-cadastro="completo"]');
+      if(cadCompleto){
+        cadCompleto.classList.add('selected');
+        tipoCadastro = 'completo';
       }
       var beneficios = $('cadastroBeneficios');
-      if(beneficios) beneficios.style.display = 'none';
+      if(beneficios) beneficios.style.display = 'block';
       var extraCad = $('cadastroExtra');
-      if(extraCad) extraCad.style.display = 'none';
+      if(extraCad) extraCad.style.display = 'block';
       var lblObg = $('lblEmailObg');
-      if(lblObg) lblObg.style.display = 'none';
+      if(lblObg) lblObg.style.display = '';
     }
 
     ['cadSenha','cadSenha2','cadDia','cadCep','cadCpf'].forEach(function(id){
@@ -1072,7 +1049,6 @@
   window.solicitarModelagemAqui = solicitarModelagemAqui;
   window.marcarUrgencia = marcarUrgencia;
   window.atualizarOutro = atualizarOutro;
-  window.atualizarOutroAss = atualizarOutroAss;
   window.adicionarLink = adicionarLink;
   window.removerLink = removerLink;
   window.formatarWhatsApp = formatarWhatsApp;

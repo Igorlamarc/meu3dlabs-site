@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Enviar projeto | Meu 3D Labs</title>
-<meta name="description" content="Envie seu projeto de impressão 3D, consultoria ou assistência técnica Creality. Preencha o formulário e receba seu orçamento gratuito pela Meu 3D Labs.">
+<meta name="description" content="Envie seu projeto de impressão 3D ou consultoria e receba orçamento gratuito. Meu 3D Labs, Nilópolis/RJ.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Enviar projeto | Meu 3D Labs">
@@ -18,7 +18,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="enviar-projeto.css">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-NZTH0ZSLV0"></script>
 </head>
 <body>
 
@@ -48,7 +47,7 @@
       <a href="index.html">Início</a>
       <a href="loja.html">Loja</a>
       <a href="modelagem-3d.html">Modelagem 3D</a>
-      <a href="assistencia.html">Assistência</a>
+      <a href="seja-afiliado.html">Seja um afiliado</a>
       <a href="consultoria.html">Consultoria</a>
       <a href="enviar-projeto.html" class="atual">Enviar projeto</a>
       <a href="acompanhar.html">Rastreio</a>
@@ -61,10 +60,15 @@
   <div class="container hero-inner">
     <span class="hero-eyebrow">📩 Envio de projeto</span>
     <h1>Conte sua ideia. <span>A gente imprime.</span></h1>
-    <p class="hero-sub">Preencha o formulário e receba seu orçamento gratuito em até 24h. Sem compromisso, sem enrolação — só a resposta certa para o seu projeto.</p>
+    <p class="hero-sub">Preencha o formulário e receba seu orçamento gratuito em até 24h úteis. Sem compromisso, sem enrolação — só a resposta certa para o seu projeto.</p>
     <div class="hero-aviso">
       <span class="av-ico">⚡</span>
       <span>Orçamento gratuito · Resposta em até 24h úteis</span>
+    </div>
+    <div class="hero-trust">
+      <span>⭐ 5,0 no Google · 27 avaliações</span>
+      <span>📦 Envio para todo o Brasil</span>
+      <span>💳 Pix 5% OFF · Cartão em 12x</span>
     </div>
   </div>
 </section>
@@ -116,10 +120,6 @@
               <td>Consultoria 3D — 1 hora</td>
               <td>R$ 100</td>
             </tr>
-            <tr>
-              <td>Assistência Creality — sessão de 1 hora</td>
-              <td>R$ 100</td>
-            </tr>
           </tbody>
         </table>
         <div class="guia-nota">
@@ -159,13 +159,13 @@
           </div>
 
           <div class="cadastro-grid" id="cadastroGrid">
-            <div class="cadastro-card selected" data-cadastro="simples" onclick="selecionarCadastro(this)">
+            <div class="cadastro-card" data-cadastro="simples" onclick="selecionarCadastro(this)">
               <span class="cc-ico">📩</span>
               <span class="cc-nome">Cadastro simples</span>
               <span class="cc-desc">Nome, WhatsApp e e-mail</span>
               <span class="cc-badge neutro">Rastreio incluído</span>
             </div>
-            <div class="cadastro-card" data-cadastro="completo" onclick="selecionarCadastro(this)">
+            <div class="cadastro-card selected" data-cadastro="completo" onclick="selecionarCadastro(this)">
               <span class="cc-tag">🎁 Recomendado</span>
               <span class="cc-ico">⭐</span>
               <span class="cc-nome">Cadastro completo</span>
@@ -174,7 +174,7 @@
             </div>
           </div>
 
-          <div class="cadastro-beneficios" id="cadastroBeneficios" style="display:none;">
+          <div class="cadastro-beneficios" id="cadastroBeneficios">
             <div class="cb-tit">🎁 O que você ganha com o cadastro completo</div>
             <ul class="cb-lista">
               <li>
@@ -204,7 +204,7 @@
             </button>
           </div>
 
-          <div class="cadastro-extra" id="cadastroExtra" style="display:none;">
+          <div class="cadastro-extra" id="cadastroExtra">
             <div class="ce-cab">
               <span class="ce-ico">🔐</span>
               <div>
@@ -331,11 +331,6 @@
             <span class="sc-ico">💡</span>
             <span class="sc-nome">Consultoria 3D</span>
             <span class="sc-desc">Preciso de orientação</span>
-          </div>
-          <div class="servico-card" data-servico="assistencia" onclick="selecionarServico(this)">
-            <span class="sc-ico">🔧</span>
-            <span class="sc-nome">Assistência Creality</span>
-            <span class="sc-desc">Minha impressora deu problema</span>
           </div>
         </div>
       </div>
@@ -471,43 +466,6 @@
         </div>
       </div>
 
-      <!-- ===== CAMPOS CONDICIONAIS: ASSISTÊNCIA ===== -->
-      <div class="fgrupo" id="campos-assistencia" style="display:none;">
-        <div class="fgrupo-tit"><span class="ft-num">3</span> Detalhes da assistência</div>
-
-        <div class="campo" id="campoModelo">
-          <label for="ass-modelo-modelo">Modelo da impressora <span class="obg">*</span></label>
-          <select id="ass-modelo-modelo" name="ass-modelo-modelo" onchange="atualizarProgresso();atualizarOutroAss(this)">
-            <option value="">Selecione…</option>
-            <option value="ender-3">Creality Ender 3 / V2 / Pro</option>
-            <option value="ender-5">Creality Ender 5</option>
-            <option value="cr-10">Creality CR-10</option>
-            <option value="k1">Creality K1 / K1 Max</option>
-            <option value="halot">Creality Halot (resina)</option>
-            <option value="outro">Outro modelo</option>
-          </select>
-          <div class="erro-msg" id="err-ass-modelo">Informe o modelo da impressora.</div>
-        </div>
-
-        <div class="campo" id="ass-outro-box" style="display:none;">
-          <label for="ass-outro-texto">Qual modelo?</label>
-          <input type="text" id="ass-outro-texto" placeholder="Ex: Ender 3 S1 Pro…" oninput="atualizarProgresso()">
-        </div>
-
-        <div class="campo" id="campoProblema">
-          <label for="ass-problema">Qual problema está enfrentando? <span class="obg">*</span></label>
-          <textarea id="ass-problema" name="ass-problema" placeholder="Descreva o que está acontecendo com a impressora. Ex: não sai filamento, camada descolou, tela preta, eixo travado…" oninput="atualizarProgresso()"></textarea>
-          <div class="erro-msg" id="err-ass-problema">Descreva o problema.</div>
-        </div>
-
-        <div class="campo">
-          <label>Prioridade <span class="opc">(opcional)</span></label>
-          <div class="opcoes-radio">
-            <label class="radio-pill selected"><input type="radio" name="prioridade" value="normal" checked onchange="marcarPill(this)"> Normal</label>
-            <label class="radio-pill"><input type="radio" name="prioridade" value="urgente" onchange="marcarPill(this)"> 🔥 Urgente</label>
-          </div>
-        </div>
-      </div>
 
       <!-- ===== LGPD ===== -->
       <div class="lgpd-box">
@@ -541,12 +499,12 @@
       <div class="etapa">
         <div class="etapa-num">1</div>
         <h3>Escolha o serviço</h3>
-        <p>Impressão, consultoria ou assistência — selecione o que você precisa.</p>
+        <p>Impressão 3D ou consultoria — selecione o que você precisa.</p>
       </div>
       <div class="etapa">
         <div class="etapa-num">2</div>
         <h3>Preencha o formulário</h3>
-        <p>Conte os detalhes do seu projeto ou do problema da sua impressora.</p>
+        <p>Conte os detalhes do seu projeto e o que espera do resultado.</p>
       </div>
       <div class="etapa">
         <div class="etapa-num">3</div>
@@ -604,14 +562,7 @@
         <summary>Como funciona a consultoria?</summary>
         <div class="faq-resp">É um atendimento online, por WhatsApp ou vídeo, onde você tira dúvidas específicas com um especialista. Pode ser uma sessão pontual de 1 hora ou um pacote de várias horas, dependendo da necessidade.</div>
       </details>
-      <details class="faq-item">
-        <summary>Como funciona a assistência técnica?</summary>
-        <div class="faq-resp">O atendimento é <strong>100% online</strong>, por WhatsApp e videochamada. O diagnóstico inicial é gratuito e a sessão de manutenção guiada custa R$ 100/hora.</div>
-      </details>
-      <details class="faq-item">
-        <summary>E se minha impressora não for Creality?</summary>
-        <div class="faq-resp">Nosso foco é Creality, mas avaliamos outros modelos. Descreva o problema no formulário e informamos se conseguimos ajudar.</div>
-      </details>
+
     </div>
   </div>
 </section>
@@ -633,7 +584,7 @@
   <div class="footer-inner">
     <div>
       <h4>Meu 3D Labs</h4>
-      <p>Impressão 3D personalizada, peças exclusivas e assistência técnica Creality em Nilópolis/RJ.</p>
+      <p>Impressão 3D personalizada, modelagem sob medida e consultoria em Nilópolis/RJ.</p>
     </div>
     <div>
       <h4>Navegação</h4>
@@ -644,7 +595,7 @@
     </div>
     <div>
       <h4>Serviços</h4>
-      <a href="assistencia.html">🔧 Assistência Creality</a>
+      <a href="seja-afiliado.html">🤝 Seja um afiliado</a>
       <a href="consultoria.html">💡 Consultoria 3D</a>
       <a href="modelagem-3d.html">✨ Modelagem 3D</a>
       <a href="enviar-projeto.html">📩 Enviar projeto</a>
@@ -711,6 +662,6 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="enviar-projeto.js"></script>
-<script src="ocultar-assistencia.js"></script>
+<script src="consent.js"></script>
 </body>
 </html>
