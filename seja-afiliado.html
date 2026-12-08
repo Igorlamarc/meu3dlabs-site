@@ -46,8 +46,14 @@ a{text-decoration:none;color:inherit}
 .hero .num small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#9fb0d0;margin-top:3px}
 
 /* ================= AVISO ================= */
-.avisoVenda{background:#fff8f4;border:1.5px solid #f2b28f;border-left:4px solid var(--orange);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.8px;color:#7a3a12;line-height:1.65}
-.avisoVenda b{display:block;color:#5c2a0a;font-size:12.5px;font-weight:900;margin-bottom:4px}
+.avisoVenda{background:#fff8f4;border:1px solid #f0c4ad;border-left:4px solid var(--orange);border-radius:12px;padding:16px 18px;margin-bottom:14px;color:#7a3a12}
+.avisoVenda .tt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.1px;color:#a04a14;margin-bottom:11px}
+.avisoVenda .regras{list-style:none;margin:0;padding:0}
+.avisoVenda .regras li{position:relative;padding-left:19px;font-size:13px;line-height:1.7;margin-bottom:8px;color:#7a3a12}
+.avisoVenda .regras li:last-child{margin-bottom:0}
+.avisoVenda .regras li:before{content:'';position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:var(--orange);opacity:.6}
+.avisoVenda .regras b{color:#5c2a0a;font-weight:800}
+@media(max-width:440px){.avisoVenda{padding:14px 15px}.avisoVenda .regras li{font-size:12.5px}}
 
 /* ================= CARDS ================= */
 .card{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:22px 20px;margin-bottom:14px}
@@ -151,8 +157,12 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
   </section>
 
   <div class="avisoVenda">
-    <b>⚠️ O que conta como venda</b>
-    Entram na comissão somente as compras fechadas <b>na loja do site</b> (meu3dlabs.com.br/loja) usando o seu cupom. Encomendas personalizadas e orçamentos combinados pelo WhatsApp <b>não</b> são comissionados — são negócios tratados direto com a produção.
+    <div class="tt">⚠️ O que conta como comissão</div>
+    <ul class="regras">
+      <li><b>Conta:</b> compras concluídas e pagas na loja do site, em <b>meu3dlabs.com.br/loja</b>, com o seu cupom aplicado no checkout.</li>
+      <li><b>Não conta:</b> encomendas personalizadas e orçamentos fechados pelo WhatsApp. Esses são tratados direto com a produção e não geram comissão.</li>
+      <li><b>Estorno:</b> se o pedido for cancelado ou devolvido, a comissão correspondente é estornada.</li>
+    </ul>
   </div>
 
   <section class="card">

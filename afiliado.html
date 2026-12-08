@@ -325,6 +325,12 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
     </div>
 
     <div class="card">
+      <h2>Seu nível</h2>
+      <div id="blocoNivel"></div>
+    </div>
+
+
+    <div class="card">
       <h2>Dados de pagamento</h2>
       <div class="linha"><span class="k">Chave PIX</span><span class="v" id="dPix">—</span></div>
       <div class="linha"><span class="k">WhatsApp</span><span class="v" id="dZap">—</span></div>
@@ -562,6 +568,44 @@ function carregarPainel(){
   });
 }
 
+function pintarNivel(n){
+  var box = document.getElementById('blocoNivel');
+  if(!box) return;
+  if(!n){
+    box.innerHTML = '<div class="vazio"><b>Nível indisponível</b><p>Não foi possível calcular sua meta agora.</p></div>';
+    return;
+  }
+  var pct = Math.max(0, Math.min(100, parseInt(n.pct,10) || 0));
+  var barra = '<div style="height:9px;border-radius:6px;background:#eef1f6;overflow:hidden;margin:12px 0 9px;">'
+    + '<div style="height:100%;width:' + pct + '%;border-radius:6px;background:linear-gradient(90deg,#f26522,#ff8a3d);transition:width .5s;"></div>'
+    + '</div>';
+
+  var html = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+    + '<span style="background:linear-gradient(135deg,#f26522,#e05512);color:#fff;font-size:11px;font-weight:900;padding:4px 11px;border-radius:20px;letter-spacing:.3px;">Nível ' + n.atual + ' · ' + esc(n.nome) + '</span>'
+    + '<span style="background:#f3e8ff;color:#7c3aed;font-size:11px;font-weight:900;padding:4px 11px;border-radius:20px;">' + (parseFloat(n.comissao)||0) + '% por venda</span>'
+    + '</div>';
+
+  if(n.maximo){
+    html += barra
+      + '<div style="font-size:12.5px;color:#0f7a44;font-weight:800;">✅ Nível máximo alcançado</div>'
+      + '<div style="font-size:12px;color:#8a94a8;line-height:1.6;margin-top:5px;">Você está com a comissão máxima de <b>' + (parseFloat(n.comissao)||0) + '%</b> em todas as vendas.</div>';
+  } else {
+    html += '<div style="font-size:12.5px;color:#5a6472;line-height:1.6;">'
+        + '<b style="color:#0f1e3d;">' + n.vendas + '</b> de <b style="color:#0f1e3d;">' + n.meta + '</b> vendas pagas'
+        + ' · faltam <b style="color:#f26522;">' + n.faltam + '</b>'
+      + '</div>'
+      + barra
+      + '<div style="font-size:12px;color:#8a94a8;line-height:1.6;">Próximo nível: <b style="color:#0f1e3d;">' + esc(n.proximo_nome) + '</b> com <b style="color:#7c3aed;">' + n.proximo_comissao + '%</b> por venda.</div>';
+  }
+
+  html += '<div style="background:#f8f9fc;border:1px solid #e2e6ee;border-radius:10px;padding:11px 13px;font-size:11.5px;color:#5a6472;line-height:1.6;margin-top:12px;">'
+    + '🏆 O nível sobe <b>automaticamente</b> quando você atinge a meta de vendas pagas. A comissão nova vale a partir das próximas vendas.'
+    + '</div>';
+
+  box.innerHTML = html;
+}
+
+
 function pintar(d){
   var a = d.afiliado || {};
   var r = d.resumo || {};
@@ -610,6 +654,9 @@ function pintar(d){
     $('acoesCupom').style.display = 'flex';
     $('ajudaCupom').style.display = 'block';
   }
+
+  pintarNivel(d.nivel);
+
 
   /* vendas */
   var pedidos = d.pedidos || [];

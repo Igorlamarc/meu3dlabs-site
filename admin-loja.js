@@ -5514,6 +5514,103 @@ async function storyRemuxar(blob, duracaoSeg){
     }
   }
 
+  function abrirEditarAfiliado(a){
+    var antigo = document.getElementById('aflEditOv');
+    if(antigo) antigo.remove();
+
+    var dias = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    var opts = '<option value="">Não definido</option>';
+    for(var d = 1; d <= 6; d++){
+      opts += '<option value="' + d + '"' + (parseInt(a.dia_pagamento, 10) === d ? ' selected' : '') + '>' + dias[d] + '</option>';
+    }
+
+    var ov = document.createElement('div');
+    ov.id = 'aflEditOv';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,61,.72);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;font-family:inherit;';
+    ov.innerHTML =
+      '<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:24px 22px;box-shadow:0 20px 60px rgba(15,30,61,.4);">'
+      + '<div style="font-size:18px;font-weight:800;color:#0f1e3d;margin-bottom:4px;">✏️ Editar afiliado</div>'
+      + '<div style="font-size:12.5px;color:#5a6472;line-height:1.55;margin-bottom:16px;">Corrija os dados sem perder o histórico de comissão de <b>' + esc(a.nome) + '</b>.</div>'
+
+      + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Nome</label>'
+      + '<input id="edNome" type="text" maxlength="60" value="' + esc(a.nome || '') + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;margin-bottom:11px;">'
+
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px;">'
+        + '<div style="flex:1;min-width:130px;">'
+          + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">WhatsApp</label>'
+          + '<input id="edZap" type="tel" maxlength="16" value="' + esc(a.whatsapp || '') + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '</div>'
+        + '<div style="flex:1;min-width:130px;">'
+          + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Comissão %</label>'
+          + '<input id="edComissao" type="number" step="0.5" min="0" max="100" value="' + (parseFloat(a.comissao) || 0) + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+        + '</div>'
+      + '</div>'
+
+      + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">E-mail</label>'
+      + '<input id="edEmail" type="email" value="' + esc(a.email || '') + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;margin-bottom:11px;">'
+
+      + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Chave PIX</label>'
+      + '<input id="edPix" type="text" maxlength="120" value="' + esc(a.chave_pix || '') + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;margin-bottom:11px;">'
+
+      + '<label style="display:block;font-size:11px;font-weight:800;color:#5a6472;margin-bottom:5px;">Dia de pagamento</label>'
+      + '<select id="edDia" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;margin-bottom:11px;">' + opts + '</select>'
+
+      + '<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#5a6472;cursor:pointer;margin-bottom:14px;">'
+        + '<input type="checkbox" id="edAtivo"' + (a.ativo ? ' checked' : '') + '> Afiliado ativo'
+      + '</label>'
+
+      + '<div style="background:#fff8f4;border:1px solid #f0c4ad;border-radius:9px;padding:10px 12px;font-size:11.5px;color:#7a3a12;line-height:1.55;margin-bottom:14px;">'
+        + '⚠️ Alterar a comissão aqui <b>não</b> muda o nível automático. Se o nível calculado for maior que o gravado, a promoção automática reajusta para o piso do nível.'
+      + '</div>'
+
+      + '<div id="edMsg" style="font-size:12px;font-weight:700;margin-bottom:10px;display:none;"></div>'
+      + '<button type="button" id="edSalvar" style="width:100%;padding:13px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;margin-bottom:8px;">Salvar alterações</button>'
+      + '<button type="button" id="edFechar" style="width:100%;padding:11px;border:1.5px solid #dde3ee;border-radius:10px;background:#fff;color:#0f1e3d;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Cancelar</button>'
+      + '</div>';
+
+    document.body.appendChild(ov);
+    document.getElementById('edFechar').onclick = function(){ ov.remove(); };
+    ov.addEventListener('click', function(e){ if(e.target === ov) ov.remove(); });
+
+    document.getElementById('edSalvar').onclick = async function(){
+      var bt = document.getElementById('edSalvar');
+      var m = document.getElementById('edMsg');
+      var nome = (document.getElementById('edNome').value || '').trim();
+      var com = parseFloat(document.getElementById('edComissao').value) || 0;
+
+      m.style.display = 'none';
+      if(nome.length < 3){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Informe o nome do afiliado.';
+        return;
+      }
+      if(com <= 0 || com > 100){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Comissão entre 0 e 100.';
+        return;
+      }
+
+      bt.disabled = true; bt.textContent = 'Salvando...';
+
+      try{
+        await api('/loja/afiliados/' + a.id, 'PUT', {
+          nome: nome,
+          whatsapp: (document.getElementById('edZap').value || '').replace(/\D/g, ''),
+          email: (document.getElementById('edEmail').value || '').trim(),
+          chave_pix: (document.getElementById('edPix').value || '').trim(),
+          comissao: com,
+          dia_pagamento: document.getElementById('edDia').value || null,
+          ativo: document.getElementById('edAtivo').checked
+        });
+        ov.remove();
+        aviso('✅ Afiliado ' + nome + ' atualizado.', false);
+        carregarListaAfiliados();
+      }catch(e){
+        m.style.display = 'block'; m.style.color = '#a93226'; m.textContent = 'Erro: ' + e.message;
+        bt.disabled = false; bt.textContent = 'Salvar alterações';
+      }
+    };
+  }
+
+
   function mostrarAcessoAfiliado(nome, codigo, senha, whatsapp, cupom){
     var antigo = document.getElementById('aflAcessoOv');
     if(antigo) antigo.remove();
@@ -5649,12 +5746,13 @@ async function storyRemuxar(blob, duracaoSeg){
           + (c.como_divulga ? '<div style="background:#f8f9fc;border-radius:9px;padding:10px 12px;font-size:12px;color:#4a5161;line-height:1.6;margin-bottom:10px;">' + esc(c.como_divulga) + '</div>' : '')
           + (c.obs_admin ? '<div style="font-size:11.5px;color:#8a94a8;margin-bottom:10px;">Obs.: ' + esc(c.obs_admin) + '</div>' : '');
 
+        h += '<div style="display:flex;gap:7px;flex-wrap:wrap;">';
         if(c.status === 'pendente'){
-          h += '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
-            + '<button type="button" data-cand-aprovar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:none;background:#0f7a44;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✅ Aprovar</button>'
-            + '<button type="button" data-cand-recusar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Recusar</button>'
-            + '</div>';
+          h += '<button type="button" data-cand-aprovar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:none;background:#0f7a44;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✅ Aprovar</button>'
+            + '<button type="button" data-cand-recusar="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Recusar</button>';
         }
+        h += '<button type="button" data-cand-del="' + c.id + '" data-nome="' + esc(c.nome) + '" style="border:1px solid #dde3ee;background:#fff;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">🗑️ Excluir</button>';
+        h += '</div>';
         h += '</div>';
       });
       box.innerHTML = h;
@@ -5662,16 +5760,19 @@ async function storyRemuxar(blob, duracaoSeg){
       box.querySelectorAll('[data-cand-aprovar]').forEach(function(btn){
         btn.onclick = function(){ aprovarCandidatura(btn.getAttribute('data-cand-aprovar'), btn.getAttribute('data-nome')); };
       });
-      box.querySelectorAll('[data-cand-recusar]').forEach(function(btn){
+      box.querySelectorAll('[data-cand-del]').forEach(function(btn){
         btn.onclick = async function(){
           var nome = btn.getAttribute('data-nome');
-          if(!confirm('Recusar a candidatura de ' + nome + '?')) return;
-          btn.disabled = true;
+          if(!confirm('Excluir a candidatura de ' + nome + '?\n\nSai da lista definitivamente. Se essa pessoa já foi aprovada, o afiliado dela NÃO é apagado — só a inscrição.')) return;
+          btn.disabled = true; btn.textContent = '...';
           try{
-            await api('/loja/afiliados/candidaturas/' + btn.getAttribute('data-cand-recusar') + '/recusar', 'POST', {});
-            aviso('Candidatura de ' + nome + ' recusada.', false);
+            await api('/loja/afiliados/candidaturas/' + btn.getAttribute('data-cand-del'), 'DELETE');
+            aviso('🗑️ Candidatura de ' + nome + ' excluída.', false);
             carregarCandidaturas();
-          }catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; }
+          }catch(e){
+            aviso('Erro: ' + e.message, true);
+            btn.disabled = false; btn.textContent = '🗑️ Excluir';
+          }
         };
       });
     }catch(e){
@@ -5994,12 +6095,21 @@ async function storyRemuxar(blob, duracaoSeg){
             + ' · ' + (a.pedidos_pagos || 0) + ' pedido' + (a.pedidos_pagos === 1 ? '' : 's') + ' pago' + (a.pedidos_pagos === 1 ? '' : 's') + '<br>'
             + 'Comissão gerada <b>' + money(a.comissao_bruta) + '</b> · já pago <b>' + money(a.comissao_paga) + '</b>'
             + '<div style="margin-top:6px;font-size:13px;">A pagar: <b style="color:' + (aPagar > 0 ? '#7c3aed' : '#0f7a44') + ';">' + money(aPagar) + '</b></div>'
+                        + '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e6ee;font-size:11.5px;color:#5a6472;line-height:1.6;">'
+              + (a.nivel_maximo
+                  ? '⭐ <b>Nível ' + a.nivel + ' · ' + esc(a.nivel_nome || '') + '</b> — comissão máxima'
+                  : '📈 <b>Nível ' + a.nivel + ' · ' + esc(a.nivel_nome || '') + '</b> — faltam <b style="color:#f26522;">' + a.vendas_para_proximo + '</b> venda' + (a.vendas_para_proximo === 1 ? '' : 's') + ' para o ' + esc(a.proximo_nome || '') + ' (' + a.proximo_comissao + '%)')
+              + '<div style="height:5px;border-radius:4px;background:#eef1f6;margin-top:6px;overflow:hidden;">'
+                + '<div style="height:100%;width:' + (a.nivel_pct || 0) + '%;border-radius:4px;background:linear-gradient(90deg,#f26522,#ff8a3d);"></div>'
+              + '</div>'
+            + '</div>'
             + '<div style="font-size:11px;color:#8a94a8;margin-top:4px;">Último acerto: ' + esc(pagoTxt) + '</div>'
           + '</div>'
           + '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
             + (aPagar > 0
                 ? '<button type="button" data-afl-pagar="' + a.id + '" data-nome="' + esc(a.nome) + '" data-valor="' + aPagar + '" style="border:none;background:#7c3aed;color:#fff;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">💸 Registrar pagamento</button>'
                 : '<span style="border:1px solid #cbe5d2;background:#eaf6ee;color:#186a35;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:800;">✅ Tudo acertado</span>')
+                            + '<button type="button" data-afl-edit="' + a.id + '" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✏️ Editar</button>'
             + '<button type="button" data-afl-senha="' + a.id + '" data-nome="' + esc(a.nome) + '" style="border:1px solid #c9b8f0;background:#f8f4ff;color:#7c3aed;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">🔑 Nova senha</button>'
             + '<button type="button" data-afl-toggle="' + a.id + '" style="border:1px solid #dde3ee;background:#fff;color:#0f1e3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">' + (a.ativo ? 'Desativar' : 'Ativar') + '</button>'
             + '<button type="button" data-afl-del="' + a.id + '" data-nome="' + esc(a.nome) + '" style="border:1px solid #f4c7c3;background:#fdecea;color:#a93226;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">✕ Excluir</button>'
@@ -6017,6 +6127,16 @@ async function storyRemuxar(blob, duracaoSeg){
           );
         };
       });
+
+      box.querySelectorAll('[data-afl-edit]').forEach(function(btn){
+        btn.onclick = function(){
+          var id = btn.getAttribute('data-afl-edit');
+          var alvo = null;
+          lista.forEach(function(x){ if(String(x.id) === String(id)) alvo = x; });
+          if(alvo) abrirEditarAfiliado(alvo);
+        };
+      });
+
 
       box.querySelectorAll('[data-afl-senha]').forEach(function(btn){
         btn.onclick = async function(){
@@ -6052,7 +6172,7 @@ async function storyRemuxar(blob, duracaoSeg){
         btn.onclick = async function(){
           var id = btn.getAttribute('data-afl-del');
           var nome = btn.getAttribute('data-nome');
-          if(!confirm('Excluir o afiliado "' + nome + '"?\n\nOs cupons dele continuam existindo, mas ficam sem dono. O histórico de uso não é apagado.')) return;
+          if(!confirm('Excluir o afiliado "' + nome + '"?\n\nOs cupons dele serão DESATIVADOS automaticamente e param de funcionar na loja. O histórico de uso continua no relatório.')) return;
           btn.disabled = true; btn.textContent = '...';
           try{ await api('/loja/afiliados/' + id, 'DELETE'); aviso('🗑️ Afiliado ' + nome + ' excluído.', false); carregarListaAfiliados(); }
           catch(e){ aviso('Erro: ' + e.message, true); btn.disabled = false; btn.textContent = '✕ Excluir'; }
