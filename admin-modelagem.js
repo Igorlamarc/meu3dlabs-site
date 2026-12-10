@@ -20,6 +20,10 @@
   var LS_TOKEN = 'm3d_admin_token';
   var LOJA_URL = 'https://meu3dlabs.com.br/loja';
 
+  /* Status que saem do filtro "Ativos" e não geram alerta de prazo.
+     "pronto" = arquivo já entregue digitalmente; "transferido" = virou encomenda. */
+  var STATUS_ENCERRADOS = ['pronto', 'cancelado', 'recusado', 'transferido'];
+
   var FAIXAS = {
     simples:  { nome: 'Simples',  cor: 'm3d-faixa-simples' },
     media:    { nome: 'Média',    cor: 'm3d-faixa-media' },
@@ -58,7 +62,7 @@
      02. ESTADO
      ======================================================================== */
   var modItens = [];
-  var modFiltro = 'todos';
+  var modFiltro = 'ativos';
   var modCarregando = false;
   var modAtual = null;
   var modAcaoAtual = null;
@@ -66,7 +70,7 @@
   var modBuscaTxt = '';
   var modDataIni = '';
   var modDataFim = '';
-  var modStatusSel = 'todos';
+  var modStatusSel = 'ativos';
   var modFaixaAtual = null;
 
   /* ========================================================================
@@ -178,10 +182,13 @@
      ======================================================================== */
   function filtrar() {
     var lista = modItens.slice();
-
-    /* ✅ CORRIGIDO: aplica o filtro de status (chip OU select) */
     var statusFiltro = modStatusSel || modFiltro;
-    if (statusFiltro && statusFiltro !== 'todos') {
+    if (statusFiltro === 'ativos') {
+      lista = lista.filter(function (p) {
+        var s = String(p.status || 'novo').toLowerCase();
+        return STATUS_ENCERRADOS.indexOf(s) === -1;
+      });
+    } else if (statusFiltro && statusFiltro !== 'todos') {
       lista = lista.filter(function (p) { return (p.status || 'novo') === statusFiltro; });
     }
 
@@ -216,6 +223,8 @@
 
     if (modFiltroPrazo !== 'todos') {
       lista = lista.filter(function (p) {
+        var stL = String(p.status || 'novo').toLowerCase();
+        if (STATUS_ENCERRADOS.indexOf(stL) !== -1) return false;
         var dias = diasAte(p);
         if (dias === null) return false;
         if (modFiltroPrazo === 'atrasados') return dias < 0;
@@ -236,7 +245,8 @@
     modBuscaTxt = busca ? busca.value.trim() : '';
     modDataIni = ini ? ini.value : '';
     modDataFim = fim ? fim.value : '';
-    modStatusSel = sel ? sel.value : 'todos';
+    modStatusSel = (sel && sel.value) ? sel.value : (modStatusSel || 'ativos');
+    modFiltro = modStatusSel;
     modRenderTabela();
     modRenderStats();
   }
@@ -256,32 +266,30 @@
   function modRenderFiltros() {
     var box = document.getElementById('modFiltros');
     if (!box) return;
-
-    var c = { todos: modItens.length };
+    var c = { ativos: 0, todos: modItens.length };
     for (var i = 0; i < MOD_STATUS.length; i++) c[MOD_STATUS[i].id] = 0;
     modItens.forEach(function (p) {
-      var st = p.status || 'novo';
+      var st = String(p.status || 'novo').toLowerCase();
       if (c[st] === undefined) c[st] = 0;
       c[st]++;
+      if (STATUS_ENCERRADOS.indexOf(st) === -1) c.ativos++;
     });
-
+    var ativo = modStatusSel || modFiltro || 'ativos';
     var html = '<button type="button" class="mod-filtro' +
-      (modFiltro === 'todos' ? ' ativo' : '') +
-      '" data-filtro="todos">Todos <b>' + c.todos + '</b></button>';
-
+      (ativo === 'ativos' ? ' ativo' : '') +
+      '" data-filtro="ativos">Ativos <b>' + c.ativos + '</b></button>';
     for (var j = 0; j < MOD_STATUS.length; j++) {
       var s = MOD_STATUS[j];
       var qtd = c[s.id] || 0;
-      /* ✅ CORRIGIDO: mostra todos os status (mesmo com 0), exceto "novo" vazio */
-      if (qtd === 0 && s.id !== 'novo' && s.id !== modFiltro) continue;
-
+      if (qtd === 0 && s.id !== 'novo' && s.id !== ativo) continue;
       html += '<button type="button" class="mod-filtro' +
-        (modFiltro === s.id ? ' ativo' : '') +
+        (ativo === s.id ? ' ativo' : '') +
         '" data-filtro="' + s.id + '">' + s.label + ' <b>' + qtd + '</b></button>';
     }
-
+    html += '<button type="button" class="mod-filtro mod-filtro-todos' +
+      (ativo === 'todos' ? ' ativo' : '') +
+      '" data-filtro="todos">Todos <b>' + c.todos + '</b></button>';
     box.innerHTML = html;
-
     var bts = box.querySelectorAll('.mod-filtro');
     for (var k = 0; k < bts.length; k++) {
       bts[k].addEventListener('click', function () {
@@ -295,10 +303,16 @@
   }
 
   function modBadgePrazo(p) {
-    var dias = diasAte(p);
-    if (dias === null) return '<span style="color:var(--gray);">—</span>';
     var dataTxt = prazoFormatado(p);
     if (dataTxt === 'a combinar') dataTxt = '';
+    var stL = String((p && p.status) || 'novo').toLowerCase();
+    if (STATUS_ENCERRADOS.indexOf(stL) !== -1) {
+      return dataTxt
+        ? '<span style="font-size:12px;color:var(--gray);">' + esc(dataTxt) + '</span>'
+        : '<span style="color:var(--gray);">—</span>';
+    }
+    var dias = diasAte(p);
+    if (dias === null) return '<span style="color:var(--gray);">—</span>';
     var classe, rotulo;
 
     if (dias < 0) {
@@ -377,6 +391,17 @@
       html += '<td class="mod-acoes">';
       html += '<button type="button" class="mod-btn ver" data-mod-ver="' + esc(pid) + '" aria-label="Ver detalhes">Ver</button>';
       html += '<button type="button" class="mod-btn st" data-mod-status="' + esc(pid) + '" aria-label="Alterar status">Status</button>';
+      if (stRaw === 'em-analise') {
+        var fxAtual = String(p.faixa || '').toLowerCase();
+        html += '<span class="mod-faixa-quick" role="group" aria-label="Definir faixa de complexidade">';
+        html += '<button type="button" class="mod-btn faixa' + (fxAtual === 'simples' ? ' sel' : '') +
+          '" data-mod-id="' + esc(pid) + '" data-mod-faixa-set="simples" aria-label="Definir faixa Simples">Simples</button>';
+        html += '<button type="button" class="mod-btn faixa' + (fxAtual === 'media' ? ' sel' : '') +
+          '" data-mod-id="' + esc(pid) + '" data-mod-faixa-set="media" aria-label="Definir faixa Média">Média</button>';
+        html += '<button type="button" class="mod-btn faixa' + (fxAtual === 'complexa' ? ' sel' : '') +
+          '" data-mod-id="' + esc(pid) + '" data-mod-faixa-set="complexa" aria-label="Definir faixa Complexa">Complexa</button>';
+        html += '</span>';
+      }
 
       if (p.status === 'pronto' && !p.encomenda_id) {
         html += '<button type="button" class="mod-btn transf" data-mod-transf="' + esc(pid) + '" aria-label="Transferir para encomenda">📦 Encomenda</button>';
@@ -411,6 +436,13 @@
       });
     }
 
+    var fxSets = document.querySelectorAll('[data-mod-faixa-set]');
+    for (var fx = 0; fx < fxSets.length; fx++) {
+      fxSets[fx].addEventListener('click', function () {
+        modDefinirFaixa(this.getAttribute('data-mod-id'), this.getAttribute('data-mod-faixa-set'));
+      });
+    }
+
     var transfs = document.querySelectorAll('[data-mod-transf]');
     for (var k = 0; k < transfs.length; k++) {
       transfs[k].addEventListener('click', function () {
@@ -435,6 +467,48 @@
       });
     }
   }
+
+  /* ========================================================================
+     05.0 DEFINIR FAIXA NA LINHA (só status "em-analise")
+     ======================================================================== */
+  function modDefinirFaixa(id, faixa) {
+    var p = modBuscar(id);
+    if (!p) return;
+    if (!FAIXAS[faixa]) return;
+    var atual = String(p.faixa || '').toLowerCase();
+    if (atual === faixa) {
+      toast('Este pedido já está como ' + FAIXAS[faixa].nome);
+      return;
+    }
+    var btn = document.querySelector('[data-mod-faixa-set="' + faixa + '"][data-mod-id="' + id + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    fetch(API_URL + '/orcamentos/' + encodeURIComponent(p.id), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + modToken()
+      },
+      body: JSON.stringify({ faixa: faixa, servico: p.servico || 'modelagem' })
+    })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().catch(function () { return {}; });
+    })
+    .then(function () {
+      p.faixa = faixa;
+      toast('Faixa definida: ' + FAIXAS[faixa].nome + ' ✅');
+      modRenderTabela();
+      modRenderStats();
+    })
+    .catch(function (e) {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = FAIXAS[faixa].nome;
+      }
+      toast('Erro ao definir faixa: ' + e.message, 'erro');
+    });
+  }
+
 
   /* ========================================================================
      05.1 CANCELAR PEDIDO
@@ -509,11 +583,13 @@
       faturado += Number(p.valorOrcamento || p.valor_orcamento || 0);
       recebido += Number(p.valorPago || p.valor_pago || 0);
 
-      var d = diasAte(p);
-      if (d !== null) {
-        if (d < 0) atrasados++;
-        else if (d === 0) venceHoje++;
-        else if (d <= 7) semana++;
+      if (STATUS_ENCERRADOS.indexOf(String(s).toLowerCase()) === -1) {
+        var d = diasAte(p);
+        if (d !== null) {
+          if (d < 0) atrasados++;
+          else if (d === 0) venceHoje++;
+          else if (d <= 7) semana++;
+        }
       }
     });
 
@@ -547,8 +623,9 @@
   function modRenderStatusSelect() {
     var sel = document.getElementById('modStatusFilter');
     if (!sel) return;
-    var atual = sel.value || 'todos';
-    var html = '<option value="todos">Todos os status</option>';
+    var atual = sel.value || 'ativos';
+    var html = '<option value="ativos">Ativos</option>';
+    html += '<option value="todos">Todos os status</option>';
     for (var i = 0; i < MOD_STATUS.length; i++) {
       html += '<option value="' + MOD_STATUS[i].id + '">' + MOD_STATUS[i].label + '</option>';
     }
@@ -852,22 +929,7 @@
     var valorAtual = statusId === 'pago' ? (p.valorPago || '') : (p.valorOrcamento || '');
     var msg = renderMensagem(p, statusId, valorAtual);
     var html = '';
-    var mostraFaixa = (statusId !== 'novo' && statusId !== 'cancelado');
-    if (mostraFaixa) {
-      var fx = modFaixaAtual || '';
-      html += '<div class="m3d-faixa-box">';
-      html += '<label>Faixa de complexidade</label>';
-      html += '<div class="m3d-faixa-grid">';
-      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'simples' ? ' sel' : '') +
-        '" data-mod-faixa="simples"><strong>Simples</strong><span>R$ 50 · 1 rodada</span></button>';
-      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'media' ? ' sel' : '') +
-        '" data-mod-faixa="media"><strong>Média</strong><span>R$ 50–150 · 2 rodadas</span></button>';
-      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'complexa' ? ' sel' : '') +
-        '" data-mod-faixa="complexa"><strong>Complexa</strong><span>A combinar</span></button>';
-      html += '</div>';
-      html += '<p class="m3d-faixa-hint">A faixa define o valor de referência e as rodadas de ajuste incluídas.</p>';
-      html += '</div>';
-    }
+
     if (precisaValor) {
       var label = statusId === 'pago' ? 'Valor pago pelo cliente' : 'Valor do orçamento';
       var hint = statusId === 'pago'
@@ -913,16 +975,6 @@
 
     box.innerHTML = html;
 
-    var fxBtns = box.querySelectorAll('[data-mod-faixa]');
-    for (var fb = 0; fb < fxBtns.length; fb++) {
-      fxBtns[fb].addEventListener('click', function () {
-        modFaixaAtual = this.getAttribute('data-mod-faixa');
-        var all = box.querySelectorAll('[data-mod-faixa]');
-        for (var ab = 0; ab < all.length; ab++) {
-          all[ab].classList.toggle('sel', all[ab] === this);
-        }
-      });
-    }
 
     var btnCopiar = document.getElementById('modCopiar');
     if (btnCopiar) btnCopiar.addEventListener('click', modCopiarMensagem);
@@ -998,17 +1050,14 @@
       return;
     }
 
-    if (sid !== 'novo' && sid !== 'cancelado' && !modFaixaAtual) {
-      toast('Selecione a faixa de complexidade', 'erro');
-      return;
-    }
+
     var msg = renderMensagem(p, sid, valor);
     var dados = {
       status: statusParaBackend(sid),
       servico: p.servico || 'modelagem',
       mensagem_enviada: msg
     };
-    if (modFaixaAtual) dados.faixa = modFaixaAtual;
+
 
     if (sid === 'orcamento' || sid === 'aprovado') {
       dados.valor = valor;

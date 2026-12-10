@@ -743,3 +743,52 @@ body.dark .mod-btn-cancel:hover { background: #1f3050; }
   .m3d-faixa-grid { grid-template-columns: 1fr; }
   .m3d-faixa-opt { flex-direction: row; justify-content: space-between; align-items: center; text-align: left; }
 }
+
+/* ==================== BOTÕES DE FAIXA NA LINHA ==================== */
+.mod-faixa-quick {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  margin-right: 4px;
+  border: 1px dashed rgba(242, 101, 34, .42);
+  border-radius: 9px;
+  background: rgba(242, 101, 34, .05);
+  vertical-align: middle;
+}
+.mod-btn.faixa {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 101, 34, .3);
+  background: #fff;
+  color: #b34a10;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: all .18s ease;
+}
+.mod-btn.faixa:hover {
+  background: rgba(242, 101, 34, .12);
+  border-color: #f26522;
+  transform: translateY(-1px);
+}
+.mod-btn.faixa.sel {
+  background: #f26522;
+  border-color: #f26522;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(242, 101, 34, .34);
+}
+.mod-btn.faixa:disabled { opacity: .55; cursor: wait; }
+
+/* "Todos" sempre no final, mais discreto */
+.mod-filtro-todos {
+  margin-left: 6px;
+  opacity: .82;
+}
+.mod-filtro-todos.ativo { opacity: 1; }
+
+@media (max-width: 640px) {
+  .mod-faixa-quick { display: flex; width: 100%; margin: 4px 0; }
+  .mod-btn.faixa { flex: 1; }
+}
