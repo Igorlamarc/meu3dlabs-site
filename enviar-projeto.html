@@ -327,13 +327,17 @@
             <span class="sc-nome">Impressão 3D</span>
             <span class="sc-desc">Já tenho o arquivo</span>
           </div>
+          <div class="servico-card" data-servico="modelagem" onclick="selecionarServico(this)">
+            <span class="sc-ico">📐</span>
+            <span class="sc-nome">Modelagem 3D</span>
+            <span class="sc-desc">Só tenho a ideia</span>
+          </div>
           <div class="servico-card" data-servico="consultoria" onclick="selecionarServico(this)">
             <span class="sc-ico">💡</span>
             <span class="sc-nome">Consultoria 3D</span>
             <span class="sc-desc">Preciso de orientação</span>
           </div>
         </div>
-      </div>
 
       <!-- ===== CAMPOS CONDICIONAIS: IMPRESSÃO ===== -->
       <div class="fgrupo" id="campos-impressao">
@@ -425,6 +429,69 @@
           </div>
           <button type="button" class="btn-add-link" id="addLinkBtn" onclick="adicionarLink()">+ Adicionar outro link</button>
           <span class="dica">MakerWorld, Cults3D, Printables, Thingiverse, Creality Cloud, MyMiniFactory ou link direto do arquivo.</span>
+        </div>
+      </div>
+
+      <!-- ===== CAMPOS CONDICIONAIS: MODELAGEM ===== -->
+      <div class="fgrupo" id="campos-modelagem" style="display:none;">
+        <div class="fgrupo-tit"><span class="ft-num">3</span> Detalhes da modelagem</div>
+
+        <div class="aviso-modelagem">
+          <span class="am-ico">📐</span>
+          <div>
+            <strong>A modelagem cria o arquivo digital — não inclui a impressão.</strong>
+            A partir de R$ 50. Você informa o que quer criar, nós classificamos a complexidade
+            e enviamos o valor fechado. O trabalho começa após a aprovação e o pagamento.
+          </div>
+        </div>
+
+        <div class="campo" id="campoMdTipo">
+          <label for="md-tipo">O que você quer criar? <span class="obg">*</span></label>
+          <select id="md-tipo" name="md-tipo" onchange="atualizarProgresso()">
+            <option value="">Selecione…</option>
+            <option value="chaveiro">Chaveiro com nome</option>
+            <option value="letra">Letra / nome em relevo</option>
+            <option value="lembranca">Lembrancinha personalizada</option>
+            <option value="personagem">Personagem ou boneco</option>
+            <option value="retrato">Retrato / busto</option>
+            <option value="decorativa">Peça decorativa</option>
+            <option value="brinde">Brinde para empresa</option>
+            <option value="prototipo">Protótipo / peça funcional</option>
+            <option value="ajuste">Ajuste em arquivo que já tenho</option>
+            <option value="outro">Outro (descrevo abaixo)</option>
+          </select>
+          <div class="erro-msg" id="err-md-tipo">Escolha o tipo de projeto.</div>
+        </div>
+
+        <div class="campo" id="campoMdRef">
+          <label for="md-ref">Descreva o que você quer criar <span class="obg">*</span></label>
+          <textarea id="md-ref" name="md-ref" placeholder="Conte com suas palavras: o que é, para que serve, tem personagem ou texto, qual referência você tem em mente…" oninput="atualizarProgresso()"></textarea>
+          <span class="dica">Se tiver fotos, desenhos ou links de referência, pode enviar depois pelo WhatsApp.</span>
+          <div class="erro-msg" id="err-md-ref">Descreva o projeto com pelo menos 10 caracteres.</div>
+        </div>
+
+        <div class="campo">
+          <label>Cor desejada <span class="opc">(opcional)</span></label>
+          <div class="opcoes-radio">
+            <label class="radio-pill selected">
+              <input type="radio" name="mdCorTipo" value="mono" checked onchange="marcarCorTipo(this)"> Monocromático
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="mdCorTipo" value="multi" onchange="marcarCorTipo(this)"> Multicolor / colorido
+            </label>
+          </div>
+          <input type="text" id="md-cor" name="md-cor" placeholder="Ex.: azul marinho" style="margin-top:10px;" oninput="atualizarProgresso()">
+          <span class="dica" id="md-cor-dica">Uma cor só na peça.</span>
+        </div>
+
+        <div class="campo">
+          <label for="md-prazo">Prazo desejado <span class="opc">(opcional)</span></label>
+          <input type="date" id="md-prazo" name="md-prazo">
+        </div>
+
+        <div class="campo">
+          <label for="md-obs">Observação adicional <span class="opc">(opcional)</span></label>
+          <textarea id="md-obs" name="md-obs" placeholder="Qualquer detalhe que ajude a entender o projeto." style="min-height:80px;"></textarea>
         </div>
       </div>
 

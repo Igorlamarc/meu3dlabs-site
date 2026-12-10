@@ -1436,3 +1436,25 @@ header{
 /* ==================== DESTAQUE DO CADASTRO RECOMENDADO ==================== */
 .cadastro-card.selected .cc-tag{background:var(--navy);}
 .cadastro-card.selected .cc-nome{color:var(--orange);}
+
+.servico-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;margin-bottom:24px;
+}
+
+/* ==================== AVISO DA MODELAGEM ==================== */
+.aviso-modelagem{
+  display:flex;align-items:flex-start;gap:11px;
+  background:rgba(242,101,34,.06);
+  border:1px solid rgba(242,101,34,.3);
+  border-left:4px solid var(--orange);
+  border-radius:10px;
+  padding:13px 15px;
+  margin-bottom:20px;
+  font-size:12.5px;color:#3d4856;line-height:1.6;
+}
+.aviso-modelagem .am-ico{font-size:17px;flex-shrink:0;line-height:1.35;}
+.aviso-modelagem strong{color:var(--navy);font-weight:800;display:block;margin-bottom:2px;}
+@media(max-width:640px){
+  .aviso-modelagem{font-size:12px;padding:11px 13px;}
+}

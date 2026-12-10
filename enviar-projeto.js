@@ -303,10 +303,13 @@
     card.classList.add('selected');
     servicoAtual = card.getAttribute('data-servico') || 'impressao';
     var imp = $('campos-impressao');
+    var mod = $('campos-modelagem');
     var con = $('campos-consultoria');
     if(imp) imp.style.display = 'none';
+    if(mod) mod.style.display = 'none';
     if(con) con.style.display = 'none';
     if(servicoAtual === 'impressao' && imp) imp.style.display = '';
+    else if(servicoAtual === 'modelagem' && mod) mod.style.display = '';
     else if(servicoAtual === 'consultoria' && con) con.style.display = '';
     document.querySelectorAll('.campo-erro').forEach(function(el){
       el.classList.remove('campo-erro');
@@ -325,6 +328,25 @@
       var label = r.closest('.radio-pill');
       if(label) label.classList.toggle('selected', r.checked);
     });
+    atualizarProgresso();
+  }
+
+    /* ==================== COR DA MODELAGEM ==================== */
+  function marcarCorTipo(input){
+    if(!input) return;
+    document.querySelectorAll('input[name="mdCorTipo"]').forEach(function(r){
+      var label = r.closest('.radio-pill');
+      if(label) label.classList.toggle('selected', r.checked);
+    });
+    var campo = $('md-cor');
+    var dica  = $('md-cor-dica');
+    if(input.value === 'multi'){
+      if(campo) campo.placeholder = 'Ex.: vermelho, azul e branco';
+      if(dica)  dica.textContent = 'Informe as cores que devem aparecer na peça.';
+    } else {
+      if(campo) campo.placeholder = 'Ex.: azul marinho';
+      if(dica)  dica.textContent = 'Uma cor só na peça.';
+    }
     atualizarProgresso();
   }
 
@@ -464,6 +486,11 @@
       if(prazoEl) campos.push(prazoEl.value !== '');
       if(arqSel) campos.push(true);
       if(urgSel) campos.push(true);
+    } else if(servicoAtual === 'modelagem'){
+      var mdTipo = $('md-tipo');
+      var mdRef  = $('md-ref');
+      if(mdTipo) campos.push(!!mdTipo.value);
+      if(mdRef)  campos.push(mdRef.value.trim().length >= 10);
     } else if(servicoAtual === 'consultoria'){
       var horas = $('horas');
       var tema = $('cons-tema');
@@ -556,7 +583,18 @@
         if(errU2) errU2.style.display = 'none';
       }
     }
-
+    if(servicoAtual === 'modelagem'){
+      var mdTipo = $('md-tipo');
+      if(!mdTipo || !mdTipo.value){
+        mostrarErro('campoMdTipo', 'err-md-tipo');
+        ok = false;
+      } else limparErro('campoMdTipo', 'err-md-tipo');
+      var mdRef = $('md-ref');
+      if(!mdRef || mdRef.value.trim().length < 10){
+        mostrarErro('campoMdRef', 'err-md-ref');
+        ok = false;
+      } else limparErro('campoMdRef', 'err-md-ref');
+    }
     if(servicoAtual === 'consultoria'){
       var horas = $('horas');
       if(!horas || !horas.value){
@@ -627,6 +665,30 @@
       if(links.length) linhas.push('Links: ' + links.join(' | '));
     }
 
+    if(servicoAtual === 'modelagem'){
+      var mapTipo = {
+        'chaveiro':'Chaveiro com nome', 'letra':'Letra / nome em relevo',
+        'lembranca':'Lembrancinha personalizada', 'personagem':'Personagem ou boneco',
+        'retrato':'Retrato / busto', 'decorativa':'Peça decorativa',
+        'brinde':'Brinde para empresa', 'prototipo':'Protótipo / peça funcional',
+        'ajuste':'Ajuste em arquivo existente', 'outro':'Outro'
+      };
+      var tipoVal = $('md-tipo') ? $('md-tipo').value : '';
+      linhas.push('Tipo de projeto: ' + (mapTipo[tipoVal] || tipoVal));
+      linhas.push('Briefing: ' + $('md-ref').value.trim());
+      var corTipoSel = document.querySelector('input[name="mdCorTipo"]:checked');
+      var corTipo = corTipoSel ? corTipoSel.value : 'mono';
+      var corVal = $('md-cor') ? $('md-cor').value.trim() : '';
+      if(corVal){
+        linhas.push('Cor: ' + (corTipo === 'multi' ? 'multicolor — ' : 'monocromático — ') + corVal);
+      }
+      var mdPrazo = $('md-prazo');
+      if(mdPrazo && mdPrazo.value) linhas.push('Prazo desejado: ' + dataBR(mdPrazo.value));
+      var mdObs = $('md-obs');
+      if(mdObs && mdObs.value.trim()) linhas.push('Observação: ' + mdObs.value.trim());
+      linhas.push('Ciente: modelagem é serviço pago, paga antes do início');
+    }
+
     if(servicoAtual === 'consultoria'){
       var horasVal = $('horas').value;
       if(horasVal === 'outro'){
@@ -677,6 +739,7 @@
 
     var servicoNome = {
       'impressao':'Impressão 3D',
+      'modelagem':'Modelagem 3D',
       'consultoria':'Consultoria 3D'
     }[servicoAtual] || servicoAtual;
 
@@ -838,6 +901,17 @@
       payload.links = links;
     }
 
+    if(servicoAtual === 'modelagem'){
+      var corTipoPay = document.querySelector('input[name="mdCorTipo"]:checked');
+      payload.modelagem_tipo = $('md-tipo') ? $('md-tipo').value : '';
+      payload.modelagem_briefing = $('md-ref') ? $('md-ref').value.trim() : '';
+      payload.modelagem_cor_tipo = corTipoPay ? corTipoPay.value : 'mono';
+      payload.cor = $('md-cor') ? ($('md-cor').value.trim() || null) : null;
+      payload.prazo = $('md-prazo') ? ($('md-prazo').value || null) : null;
+      payload.observacao = $('md-obs') ? ($('md-obs').value.trim() || null) : null;
+      payload.precisa_modelagem = true;
+    }
+
     if(servicoAtual === 'consultoria'){
       payload.horas = $('horas').value;
       payload.tema = $('cons-tema').value.trim();
@@ -939,6 +1013,24 @@
     if(imp) imp.style.display = '';
     if(con) con.style.display = 'none';
     if(ass) ass.style.display = 'none';
+        var modR = $('campos-modelagem');
+    if(modR) modR.style.display = 'none';
+    ['md-tipo','md-ref','md-cor','md-prazo','md-obs'].forEach(function(id){
+      var el = $(id);
+      if(el) el.value = '';
+    });
+    var corMono = document.querySelector('input[name="mdCorTipo"][value="mono"]');
+    if(corMono){
+      corMono.checked = true;
+      document.querySelectorAll('input[name="mdCorTipo"]').forEach(function(r){
+        var lb = r.closest('.radio-pill');
+        if(lb) lb.classList.toggle('selected', r.checked);
+      });
+    }
+    var mdCorInput = $('md-cor');
+    if(mdCorInput) mdCorInput.placeholder = 'Ex.: azul marinho';
+    var mdCorDica = $('md-cor-dica');
+    if(mdCorDica) mdCorDica.textContent = 'Uma cor só na peça.';
 
     document.querySelectorAll('.arquivo-card').forEach(function(c){
       c.classList.remove('selected');
@@ -1043,6 +1135,7 @@
   window.mascararCep = mascararCep;
   window.mascararCpf = mascararCpf;
   window.marcarPill = marcarPill;
+  window.marcarCorTipo = marcarCorTipo;
   window.marcarArquivo = marcarArquivo;
   window.abrirModalModelagem = abrirModalModelagem;
   window.fecharModalModelagem = fecharModalModelagem;
@@ -1079,6 +1172,15 @@
 
   /* ==================== INICIALIZAÇÃO ==================== */
   function iniciar(){
+    /* ===== Contexto vindo da página de modelagem (?servico=) ===== */
+    (function(){
+      var q = new URLSearchParams(window.location.search);
+      var s = q.get('servico');
+      if(s && ['impressao','modelagem','consultoria'].indexOf(s) !== -1){
+        var card = document.querySelector('.servico-card[data-servico="' + s + '"]');
+        if(card) selecionarServico(card);
+      }
+    })();
     var p = $('prazo');
     if(p){
       p.setAttribute('min', hojeISO());
