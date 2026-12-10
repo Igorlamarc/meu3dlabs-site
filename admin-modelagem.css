@@ -656,3 +656,90 @@ body.dark .mod-btn-cancel:hover { background: #1f3050; }
     transition-duration: .01ms !important;
   }
 }
+
+/* ==================== FAIXA DE COMPLEXIDADE ==================== */
+.m3d-faixa-box {
+  background: var(--light, #f5f7fa);
+  border: 1px solid var(--border, #e3e8ef);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.m3d-faixa-box > label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gray, #4a5161);
+  margin-bottom: 10px;
+}
+.m3d-faixa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.m3d-faixa-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 10px;
+  border: 2px solid var(--border, #e3e8ef);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: all .2s ease;
+}
+.m3d-faixa-opt strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f1e3d;
+}
+.m3d-faixa-opt span {
+  font-size: 10.5px;
+  color: #8a94a8;
+  line-height: 1.3;
+}
+.m3d-faixa-opt:hover {
+  border-color: #f2b28f;
+  transform: translateY(-1px);
+}
+.m3d-faixa-opt.sel {
+  border-color: #f26522;
+  background: rgba(242, 101, 34, .06);
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, .12);
+}
+.m3d-faixa-opt.sel strong { color: #d2540f; }
+.m3d-faixa-hint {
+  font-size: 11.5px;
+  color: #8a94a8;
+  line-height: 1.5;
+  margin: 9px 0 0;
+}
+.m3d-transf-bloco-txt {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border-soft, #eef1f6);
+}
+.m3d-transf-bloco-txt:last-child { border-bottom: none; }
+.m3d-transf-bloco-txt strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8a94a8;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 5px;
+}
+.m3d-transf-bloco-txt p {
+  font-size: 13.5px;
+  color: #3d4856;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+}
+@media (max-width: 640px) {
+  .m3d-faixa-grid { grid-template-columns: 1fr; }
+  .m3d-faixa-opt { flex-direction: row; justify-content: space-between; align-items: center; text-align: left; }
+}

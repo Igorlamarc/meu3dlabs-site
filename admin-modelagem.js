@@ -67,6 +67,7 @@
   var modDataIni = '';
   var modDataFim = '';
   var modStatusSel = 'todos';
+  var modFaixaAtual = null;
 
   /* ========================================================================
      03. HELPERS
@@ -121,7 +122,7 @@
     return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
   function diasAte(p) {
-    var raw = p && p.prazo;
+    var raw = prazoRaw(p);
     if (!raw) return null;
     var d = new Date(raw);
     if (isNaN(d.getTime())) return null;
@@ -129,9 +130,16 @@
     d.setHours(0, 0, 0, 0);
     return Math.round((d - hoje) / 86400000);
   }
+  function prazoRaw(p) {
+    if (!p) return null;
+    return p.prazo || p.prazo_desejado || p.prazoDesejado ||
+           p.data_prazo || p.dataPrazo || p.prazo_entrega || null;
+  }
   function prazoFormatado(p) {
-    var raw = p && p.prazo;
+    var raw = prazoRaw(p);
     if (!raw) return 'a combinar';
+    var m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[3] + '/' + m[2] + '/' + m[1];
     var d = new Date(raw);
     if (isNaN(d.getTime())) return 'a combinar';
     return d.toLocaleDateString('pt-BR');
@@ -289,9 +297,8 @@
   function modBadgePrazo(p) {
     var dias = diasAte(p);
     if (dias === null) return '<span style="color:var(--gray);">—</span>';
-    var raw = p.prazo;
-    var d = new Date(raw);
-    var dataTxt = isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR');
+    var dataTxt = prazoFormatado(p);
+    if (dataTxt === 'a combinar') dataTxt = '';
     var classe, rotulo;
 
     if (dias < 0) {
@@ -557,6 +564,24 @@
     return '<div class="m3d-transf-linha"><strong>' + esc(rotulo) + '</strong><span>' + esc(valor) + '</span></div>';
   }
 
+  var TIPOS_MODELAGEM = {
+    chaveiro: 'Chaveiro com nome',
+    letra: 'Letra / nome em relevo',
+    lembranca: 'Lembrancinha personalizada',
+    personagem: 'Personagem ou boneco',
+    retrato: 'Retrato / busto',
+    decorativa: 'Peça decorativa',
+    brinde: 'Brinde para empresa',
+    prototipo: 'Protótipo / peça funcional',
+    ajuste: 'Ajuste em arquivo existente',
+    outro: 'Outro'
+  };
+  function modBlocoTexto(rotulo, valor) {
+    if (valor === null || valor === undefined || valor === '') return '';
+    return '<div class="m3d-transf-bloco-txt"><strong>' + esc(rotulo) + '</strong>' +
+      '<p>' + esc(valor) + '</p></div>';
+  }
+
   function modTagNomes(nomes) {
     if (!nomes || !nomes.length) return '';
     var s = '<span class="m3d-nomes-txt">';
@@ -589,7 +614,7 @@
     html += '<div class="m3d-transf-linha"><strong>Status</strong><span><span class="status-pill ' +
       esc(st.classe) + '">' + esc(st.label) + '</span></span></div>';
     html += modLinha('Recebido em', modData(p));
-    html += modLinha('Prazo', p.prazo);
+    html += modLinha('Prazo desejado', prazoFormatado(p));
     html += '</div>';
 
     html += '<div class="m3d-transf-bloco"><h4>Detalhes do pedido</h4>';
@@ -625,7 +650,25 @@
       html += modLinha('Quantidade', p.quantidade);
     }
 
-    html += modLinha('Ideia', p.ideia);
+    var tipoProj = p.modelagem_tipo || p.modelagemTipo || p.tipoProjeto || p.tipo_projeto;
+    if (tipoProj) {
+      html += modLinha('Tipo de projeto', TIPOS_MODELAGEM[tipoProj] || tipoProj);
+    }
+    var briefing = p.modelagem_briefing || p.modelagemBriefing || p.ideia;
+    if (briefing) {
+      html += modBlocoTexto('Briefing', briefing);
+    }
+    var corTipo = p.modelagem_cor_tipo || p.modelagemCorTipo || '';
+    var corVal = p.cor || '';
+    var corTxt = '';
+    if (corVal) {
+      corTxt = (corTipo === 'multi' ? 'Multicolor — ' : (corTipo === 'mono' ? 'Monocromático — ' : '')) + corVal;
+    } else if (corTipo === 'multi') {
+      corTxt = 'Multicolor';
+    } else if (corTipo === 'mono') {
+      corTxt = 'Monocromático';
+    }
+    if (corTxt) html += modLinha('Cor', corTxt);
     html += modLinha('Referências', p.referenciaEnvio || p.referencia_envio);
     html += modLinha('Observação', p.observacao);
     html += '</div>';
@@ -750,6 +793,7 @@
 
     modAtual = p;
     modAcaoAtual = null;
+    modFaixaAtual = p.faixa || null;
 
     var overlay = document.getElementById('modStatusOverlay');
     var corpo = document.getElementById('modStatusCorpo');
@@ -808,7 +852,22 @@
     var valorAtual = statusId === 'pago' ? (p.valorPago || '') : (p.valorOrcamento || '');
     var msg = renderMensagem(p, statusId, valorAtual);
     var html = '';
-
+    var mostraFaixa = (statusId !== 'novo' && statusId !== 'cancelado');
+    if (mostraFaixa) {
+      var fx = modFaixaAtual || '';
+      html += '<div class="m3d-faixa-box">';
+      html += '<label>Faixa de complexidade</label>';
+      html += '<div class="m3d-faixa-grid">';
+      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'simples' ? ' sel' : '') +
+        '" data-mod-faixa="simples"><strong>Simples</strong><span>R$ 50 · 1 rodada</span></button>';
+      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'media' ? ' sel' : '') +
+        '" data-mod-faixa="media"><strong>Média</strong><span>R$ 50–150 · 2 rodadas</span></button>';
+      html += '<button type="button" class="m3d-faixa-opt' + (fx === 'complexa' ? ' sel' : '') +
+        '" data-mod-faixa="complexa"><strong>Complexa</strong><span>A combinar</span></button>';
+      html += '</div>';
+      html += '<p class="m3d-faixa-hint">A faixa define o valor de referência e as rodadas de ajuste incluídas.</p>';
+      html += '</div>';
+    }
     if (precisaValor) {
       var label = statusId === 'pago' ? 'Valor pago pelo cliente' : 'Valor do orçamento';
       var hint = statusId === 'pago'
@@ -853,6 +912,17 @@
     html += '</div>';
 
     box.innerHTML = html;
+
+    var fxBtns = box.querySelectorAll('[data-mod-faixa]');
+    for (var fb = 0; fb < fxBtns.length; fb++) {
+      fxBtns[fb].addEventListener('click', function () {
+        modFaixaAtual = this.getAttribute('data-mod-faixa');
+        var all = box.querySelectorAll('[data-mod-faixa]');
+        for (var ab = 0; ab < all.length; ab++) {
+          all[ab].classList.toggle('sel', all[ab] === this);
+        }
+      });
+    }
 
     var btnCopiar = document.getElementById('modCopiar');
     if (btnCopiar) btnCopiar.addEventListener('click', modCopiarMensagem);
@@ -928,13 +998,17 @@
       return;
     }
 
+    if (sid !== 'novo' && sid !== 'cancelado' && !modFaixaAtual) {
+      toast('Selecione a faixa de complexidade', 'erro');
+      return;
+    }
     var msg = renderMensagem(p, sid, valor);
-
     var dados = {
       status: statusParaBackend(sid),
       servico: p.servico || 'modelagem',
       mensagem_enviada: msg
     };
+    if (modFaixaAtual) dados.faixa = modFaixaAtual;
 
     if (sid === 'orcamento' || sid === 'aprovado') {
       dados.valor = valor;
