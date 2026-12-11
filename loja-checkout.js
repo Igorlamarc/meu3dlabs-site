@@ -853,3 +853,117 @@ function marcarPixPago(codigo){
     if(typeof mostrarToast === 'function') mostrarToast('Erro de conexão. Tente novamente.', 'erro');
   });
 }
+
+/* ============================================================
+   CONFIRMAÇÃO OBRIGATÓRIA — AVISO VISÍVEL
+   O erro de validação cai no #erroBox, que fica no TOPO do modal.
+   Quem clica no botão está no RODAPÉ e não vê a mensagem, então
+   acha que o site travou e clica várias vezes. Aqui a caixa de
+   confirmação é destacada, recebe uma seta e a tela rola até ela.
+   ============================================================ */
+(function(){
+  'use strict';
+  if (window.__m3lConfirmaAviso) return;
+  window.__m3lConfirmaAviso = true;
+
+  function injetarEstilo(){
+    if (document.getElementById('m3lConfirmaCss')) return;
+    var st = document.createElement('style');
+    st.id = 'm3lConfirmaCss';
+    st.textContent =
+        '@keyframes m3lPulsaConfirma{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55);}50%{box-shadow:0 0 0 7px rgba(192,57,43,0);}}'
+      + '@keyframes m3lSetaSobe{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}'
+      + '@keyframes m3lTreme{0%,100%{transform:translateX(0);}20%{transform:translateX(-5px);}40%{transform:translateX(5px);}60%{transform:translateX(-3px);}80%{transform:translateX(3px);}}'
+      + '.m3l-falta-confirma{animation:m3lPulsaConfirma 1.1s ease-in-out 3,m3lTreme .45s ease-in-out 1;border-color:#c0392b !important;background:#fff1ee !important;}'
+      + '.m3l-seta-confirma{display:flex;align-items:center;justify-content:center;gap:8px;background:#c0392b;color:#fff;font-size:13px;font-weight:800;line-height:1.35;padding:10px 12px;border-radius:10px;margin:10px 0 0;text-align:center;animation:m3lSetaSobe 1s ease-in-out infinite;font-family:inherit;}'
+      + '.m3l-seta-confirma .m3l-seta-simbolo{font-size:18px;line-height:1;}';
+    document.head.appendChild(st);
+  }
+
+  function limparAviso(){
+    var caixa = document.querySelector('.m3l-falta-confirma');
+    if (caixa) caixa.classList.remove('m3l-falta-confirma');
+    var seta = document.getElementById('m3lSetaConfirma');
+    if (seta && seta.parentNode) seta.parentNode.removeChild(seta);
+    var box = document.getElementById('erroBox');
+    if (box && box.classList.contains('show') && /confirma/i.test(box.textContent || '')){
+      box.classList.remove('show');
+      box.textContent = '';
+    }
+  }
+
+  function centralizar(el){
+    if (!el) return;
+    try { el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    catch(e){ try { el.scrollIntoView(); } catch(e2){} }
+  }
+
+  function avisarConfirmacao(){
+    injetarEstilo();
+    var cb = document.getElementById('cliConfirma');
+    if (!cb) return;
+    var caixa = cb.closest ? cb.closest('label') : cb.parentNode;
+    limparAviso();
+    if (!caixa) return;
+
+    caixa.classList.add('m3l-falta-confirma');
+
+    if (caixa.parentNode){
+      var seta = document.createElement('div');
+      seta.id = 'm3lSetaConfirma';
+      seta.className = 'm3l-seta-confirma';
+      seta.innerHTML = '<span class="m3l-seta-simbolo">\u2191</span><span>Marque esta caixinha para liberar o pedido</span>';
+      caixa.parentNode.insertBefore(seta, caixa.nextSibling);
+    }
+
+    centralizar(caixa);
+    try { cb.focus({ preventScroll:true }); } catch(e){}
+
+    if (typeof window.mostrarToast === 'function'){
+      window.mostrarToast('Falta marcar a confirmação, logo acima do botão.', 'erro');
+    }
+  }
+
+  function levarErroParaVista(box){
+    if (!box) return;
+    injetarEstilo();
+    centralizar(box);
+    box.style.animation = 'm3lTreme .45s ease-in-out 1';
+    setTimeout(function(){ box.style.animation = ''; }, 700);
+  }
+
+  /* Roda DEPOIS do onclick="gerarPedido()" (fase de bolha) */
+  document.addEventListener('click', function(ev){
+    var alvo = ev.target;
+    if (!alvo || !alvo.closest) return;
+    if (!alvo.closest('.btn-finalizar')) return;
+
+    setTimeout(function(){
+      var box = document.getElementById('erroBox');
+      if (!box) return;                        /* pedido gerado: o modal já trocou */
+      var texto = String(box.textContent || '').trim();
+      if (!box.classList.contains('show') || !texto) return;
+
+      if (/confirma/i.test(texto)){
+        avisarConfirmacao();
+        return;
+      }
+      /* nome, celular ou endereço: ao menos leva a mensagem para a vista */
+      levarErroParaVista(box);
+    }, 30);
+  }, false);
+
+  /* Ao marcar a caixinha, o aviso desaparece */
+  document.addEventListener('change', function(ev){
+    if (ev.target && ev.target.id === 'cliConfirma' && ev.target.checked){
+      limparAviso();
+    }
+  }, true);
+
+  /* Fechar o modal não deixa rastro */
+  document.addEventListener('click', function(ev){
+    var alvo = ev.target;
+    if (!alvo || !alvo.closest) return;
+    if (alvo.closest('#modalOverlay [onclick*="fecharModal"]')) limparAviso();
+  }, true);
+})();

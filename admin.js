@@ -81,7 +81,7 @@ var filtroVisao = 'ativos';
 
 var STATUS_COM_RECIBO = [
   'pago', 'Pago (Cartão)',
-  'gerando nota', 'embalagem', 'saiu', 'entregue',
+  'producao-itens', 'gerando nota', 'embalagem', 'saiu', 'entregue',
   'aprovado', 'producao', 'pronto',
   'consultoria-paga', 'em-atendimento', 'consultoria-finalizada',
   'finalizado'
@@ -1066,9 +1066,10 @@ function renderizarStats() {
     var saidas = lojaPedidos.filter(function(p) { return (p.status || 'feito') === 'saiu'; }).length;
     var entreguesL = lojaPedidos.filter(function(p) { return (p.status || 'feito') === 'entregue'; }).length;
 
+        var emProducao = lojaPedidos.filter(function(p) { return (p.status || 'feito') === 'producao-itens'; }).length;
     var confirmados = lojaPedidos.filter(function(p) {
       var s = p.status || 'feito';
-      return s === 'pago' || s === 'Pago (Cartão)' || s === 'embalagem' || s === 'saiu' || s === 'entregue';
+      return s === 'pago' || s === 'Pago (Cartão)' || s === 'producao-itens' || s === 'embalagem' || s === 'saiu' || s === 'entregue';
     });
     var faturamento = confirmados.reduce(function(a, p) { return a + parseFloat(p.total || p.subtotal || 0); }, 0);
 
@@ -1077,6 +1078,7 @@ function renderizarStats() {
       '<div class="stat-card green"><div class="stat-ico">💰</div><div class="stat-label">Faturamento</div><div class="stat-value" style="font-size:20px;">' + fmtMoeda(faturamento) + '</div><div class="stat-detail">Pagamentos confirmados</div></div>' +
       '<div class="stat-card yellow"><div class="stat-ico">⏳</div><div class="stat-label">Aguardando pagamento</div><div class="stat-value">' + aguardando + '</div><div class="stat-detail">Pix + Cartão pendentes</div></div>' +
       '<div class="stat-card blue"><div class="stat-ico">📝</div><div class="stat-label">Pedido feito</div><div class="stat-value">' + feitos + '</div><div class="stat-detail">Aguardando confirmação</div></div>' +
+      '<div class="stat-card blue"><div class="stat-ico">🖨️</div><div class="stat-label">Em produção</div><div class="stat-value">' + emProducao + '</div><div class="stat-detail">Sob demanda</div></div>' +
       '<div class="stat-card yellow"><div class="stat-ico">💰</div><div class="stat-label">Pagos</div><div class="stat-value">' + pagos + '</div><div class="stat-detail">Pix + Cartão</div></div>' +
       '<div class="stat-card purple"><div class="stat-ico">🧾</div><div class="stat-label">Gerando nota</div><div class="stat-value">' + gerandoNota + '</div></div>' +
       '<div class="stat-card purple"><div class="stat-ico">🚚</div><div class="stat-label">Saiu</div><div class="stat-value">' + saidas + '</div></div>' +
@@ -1443,6 +1445,7 @@ function montarLinkWhatsApp(contato) {
 /* ===== 13. STATUS: PILLS, OPÇÕES, MENSAGENS E BALCÃO ===== */
 function classeStatusPill(s) {
   if (!s) s = statusPadrao();
+    if (s === 'producao-itens') return 'producao';
   if (s === 'Pago (Cartão)') return 'pagocartao';
   if (String(s).indexOf('Aguardando') === 0) return 'aguardando';
   if (s === 'sem-resposta') return 'semresposta';
@@ -1462,6 +1465,7 @@ function opcoesTodas() {
       ['Pix não identificado', '⚠️ Pix não identificado'],
       ['pago', '💰 Pago no Pix'],
       ['Pago (Cartão)', '✅ Pago no cartão'],
+            ['producao-itens', '🖨️ Produção sob demanda'],
       ['gerando nota', '🧾 Gerando nota fiscal'],
       ['embalagem', '📦 Em processo de embalagem'],
       ['saiu', '🚚 Saiu para entrega'],
@@ -1526,6 +1530,7 @@ function traduzirStatus(s) {
       'Pagamento em verificação (Pix)': '🔍 Pix em verificação',
       'feito': '📝 Pedido feito',
       'pago': '💰 Pago no Pix',
+      'producao-itens': '🖨️ Produção sob demanda',
       'Pago (Cartão)': '✅ Pago no cartão',
       'gerando nota': '🧾 Gerando nota',
       'embalagem': '📦 Em embalagem',
@@ -1701,6 +1706,7 @@ function montarMensagemStatus(nome, id, status) {
       'Aguardando pagamento (Cartão)': 'Olá, *' + primeiroNome + '*! Recebemos seu pedido *' + id + '* ✅\nFalta concluir o pagamento no cartão pelo link do Mercado Pago. Você pode retomar em Minha conta > Meus pedidos, ou pedir o link aqui.',
       pago: 'Olá, *' + primeiroNome + '*! Recebemos a confirmação do pagamento do pedido *' + id + '* via PIX 🎉\nAgora é só aguardar, vamos preparar tudo com capricho. Qualquer dúvida, é só chamar!',
       'Pago (Cartão)': 'Olá, *' + primeiroNome + '*! Confirmamos o pagamento do pedido *' + id + '* no cartão 🎉\nAgora é só aguardar, vamos preparar tudo com capricho. Qualquer dúvida, é só chamar!',
+      'producao-itens': 'Olá, *' + primeiroNome + '*! Sobre o pedido *' + id + '*: alguns itens da sua compra são produzidos sob demanda, então já começamos a produção deles por aqui 🖨️\nAssim que tudo estiver pronto, emitimos a sua nota e combinamos a entrega. Te aviso a cada etapa. Qualquer dúvida, é só chamar!',
       embalagem: 'Olá, *' + primeiroNome + '*! Boa notícia: seu pedido *' + id + '* já está em processo de embalagem 📦\nEm breve ele sai para entrega. Qualquer dúvida, é só chamar!',
       saiu: 'Olá, *' + primeiroNome + '*! Seu pedido *' + id + '* saiu para entrega! 🚚\nFique de olho: em breve ele chega até você.',
       entregue: msgEntregue,
@@ -2068,6 +2074,7 @@ function statusDoContexto() {
       { id: 'Pix não identificado',            label: 'Pix não identificado',    classe: 'status-recusado' },
       { id: 'pago',                            label: 'Pago no Pix',             classe: 'status-pago' },
       { id: 'Pago (Cartão)',                   label: 'Pago no cartão',          classe: 'status-pagocartao' },
+            { id: 'producao-itens',                  label: 'Produção sob demanda',    classe: 'status-producao' },
       { id: 'gerando nota',                    label: 'Gerando nota',            classe: 'status-embalagem' },
       { id: 'embalagem',                       label: 'Em embalagem',            classe: 'status-embalagem' },
       { id: 'saiu',                            label: 'Saiu para entrega',       classe: 'status-saiu' },
