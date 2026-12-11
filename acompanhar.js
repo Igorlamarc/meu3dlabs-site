@@ -292,6 +292,34 @@ function informarPixPago(btn){
   });
 }
 
+/* ==================== PRODUÇÃO SOB DEMANDA ==================== */
+/* Conta as peças a partir dos itens do pedido.
+   Fonte: campos sob_encomenda / pronta gravados no checkout.
+   Se o pedido trouxer qtd_producao (valor ajustado no admin), esse manda. */
+function pecasSobDemanda(dados){
+  var total = 0, pronta = 0, sob = 0, temDado = false;
+  var itens = (dados && Array.isArray(dados.itens)) ? dados.itens : [];
+  itens.forEach(function(i){
+    var q = parseInt(i.qtd || i.quantidade || i.quant || 1, 10) || 1;
+    total += q;
+    if (i.sob_encomenda !== undefined && i.sob_encomenda !== null){
+      temDado = true;
+      sob += parseInt(i.sob_encomenda, 10) || 0;
+    }
+    if (i.pronta !== undefined && i.pronta !== null){
+      pronta += parseInt(i.pronta, 10) || 0;
+    }
+  });
+  var manual = parseInt(dados && dados.qtd_producao, 10) || 0;
+  if (manual > 0)       sob = manual;
+  else if (temDado)     sob = sob;
+  else if (pronta > 0)  sob = Math.max(0, total - pronta);
+  else                  sob = 0;
+  if (total > 0 && sob > total) sob = total;
+  return { total: total, sobDemanda: sob, separadas: Math.max(0, total - sob) };
+}
+function pecaTxt(n){ return n === 1 ? 'peça' : 'peças'; }
+
 /* ==================== TIMELINE POR SERVIÇO ==================== */
 function passosDoServico(servico){
   if (servico === 'loja'){
@@ -347,10 +375,21 @@ function montarTimeline(servico, status, dados){
   passos.forEach(function(p, idx){
     var cls = idx < status ? 'feito' : (idx === status ? 'ativo' : 'pendente');
     var desc = p.d;
-
+    var chipProd = '';
     /* Mostra a data/hora no passo de agendamento */
     if ((p.t === 'Agendamento') && agendamento){
       desc = '📅 ' + agendamento;
+    }
+    /* Produção sob demanda: mostra quantas peças estão sendo produzidas */
+    if (servico === 'loja' && p.t === 'Produção sob demanda'){
+      var pp = pecasSobDemanda(dados);
+      if (pp.sobDemanda > 0){
+        desc = pp.separadas > 0
+          ? pp.separadas + ' ' + pecaTxt(pp.separadas) + ' já ' + (pp.separadas === 1 ? 'separada' : 'separadas')
+            + ' (pronta entrega) · ' + pp.sobDemanda + ' em produção agora'
+          : pp.sobDemanda + ' ' + pecaTxt(pp.sobDemanda) + ' em produção agora';
+        chipProd = '<span class="tl-chip">🖨️ ' + pp.sobDemanda + ' ' + pecaTxt(pp.sobDemanda) + ' em produção</span>';
+      }
     }
 
     html += '<div class="tl-step ' + cls + '" data-step="' + idx + '">'
@@ -358,6 +397,7 @@ function montarTimeline(servico, status, dados){
           +   '<div class="tl-info">'
           +     '<strong>' + p.t + '</strong>'
           +     '<span>' + desc + '</span>'
+          +     chipProd
           +     '<span class="data-status">' + (status >= idx ? '✓ ' + p.t : '') + '</span>'
           +   '</div>'
           + '</div>';
@@ -626,6 +666,13 @@ if (precisaQr) montarQr(numero, dados);
     html += '<div class="det-info">';
     html +=   '<div class="det-linha"><span>Pagamento</span><span>' + escaparHtml(formaTxt) + '</span></div>';
     html +=   '<div class="det-linha"><span>Desconto Pix</span><span>' + escaparHtml(descPixTxt) + '</span></div>';
+        if (sRaw.indexOf('produc') > -1){
+      var _ppDet = pecasSobDemanda(dados);
+      if (_ppDet.sobDemanda > 0){
+        html += '<div class="det-linha"><span>Em produção sob demanda</span><span style="color:#c2410c;font-weight:800;">'
+          + _ppDet.sobDemanda + ' de ' + _ppDet.total + ' ' + pecaTxt(_ppDet.total) + '</span></div>';
+      }
+    }
     html +=   '<div class="det-linha"><span>Entrega</span><span>' + escaparHtml(etiquetaEntrega(dados.entrega)) + '</span></div>';
     if (dados.endereco) html += '<div class="det-linha"><span>Endereço</span><span>' + escaparHtml(dados.endereco) + '</span></div>';
     if (dados.horario)  html += '<div class="det-linha"><span>Horário</span><span>' + escaparHtml(dados.horario) + '</span></div>';

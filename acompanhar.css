@@ -691,3 +691,28 @@ header{
   .tl-progresso{padding:12px 14px;}
   .tl-progresso-atual{font-size:11.5px;padding:3px 10px;}
 }
+
+/* ==================== SELO DE PRODUÇÃO SOB DEMANDA ==================== */
+.tl-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  background:#fff2eb;
+  border:1px solid #f2b28f;
+  color:#a8481a;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.3px;
+  padding:5px 12px;
+  border-radius:999px;
+  line-height:1.3;
+}
+.tl-step.pendente .tl-chip{
+  background:#f5f7fa;
+  border-color:#e3e8ef;
+  color:#8a94a8;
+}
+@media(max-width:640px){
+  .tl-chip{font-size:11px;padding:4px 10px;}
+}

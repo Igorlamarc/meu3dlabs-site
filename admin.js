@@ -1345,15 +1345,52 @@ function montarTextoCompletoLoja(p) {
   if (!linhas.length) linhas.push('Itens: Pendente');
 
   var resumo = '<div class="vm-lista">';
-  if (p.cupom && parseFloat(p.desconto) > 0) {
-    linhas.push('Cupom ' + p.cupom + ': -' + fmtMoeda(p.desconto));
-    resumo += '<div class="vm-campo"><span class="vm-rot">Cupom ' + escapar(p.cupom) +
-      '</span><span class="vm-valor">-' + fmtMoeda(p.desconto) + '</span></div>';
+  var subtotalV = parseFloat(p.subtotal) || 0;
+  var descCupom = parseFloat(p.desconto) || 0;
+  var descPix   = parseFloat(p.desconto_pix) || 0;
+  var totalDesc = descCupom + descPix;
+  var totalV    = (p.total !== null && p.total !== undefined && String(p.total) !== '')
+    ? parseFloat(p.total) : (subtotalV - totalDesc);
+
+  linhas.push('Subtotal: ' + fmtMoeda(subtotalV));
+  resumo += '<div class="vm-campo"><span class="vm-rot">Subtotal</span>' +
+    '<span class="vm-valor">' + fmtMoeda(subtotalV) + '</span></div>';
+
+  if (descCupom > 0) {
+    var rotCupom = 'Cupom' + (p.cupom ? ' ' + p.cupom : '');
+    linhas.push(rotCupom + ': -' + fmtMoeda(descCupom));
+    resumo += '<div class="vm-campo"><span class="vm-rot">' + escapar(rotCupom) + '</span>' +
+      '<span class="vm-valor" style="color:#0f7a44;">-' + fmtMoeda(descCupom) + '</span></div>';
   }
-  var total = p.total || (parseFloat(p.subtotal) - parseFloat(p.desconto));
-  linhas.push('Total: ' + fmtMoeda(total));
-  resumo += '<div class="vm-campo"><span class="vm-rot">Total</span>' +
-    '<span class="vm-valor"><strong style="color:#f26522;">' + fmtMoeda(total) + '</strong></span></div>';
+
+  if (descPix > 0) {
+    linhas.push('Desconto Pix (5%): -' + fmtMoeda(descPix));
+    resumo += '<div class="vm-campo"><span class="vm-rot">Desconto Pix (5%)</span>' +
+      '<span class="vm-valor" style="color:#0f7a44;">-' + fmtMoeda(descPix) + '</span></div>';
+  }
+
+  if (totalDesc > 0) {
+    linhas.push('Total de descontos: -' + fmtMoeda(totalDesc));
+    resumo += '<div class="vm-campo" style="border-top:1px dashed rgba(15,30,61,.14);margin-top:4px;padding-top:6px;">' +
+      '<span class="vm-rot"><strong>Total de descontos</strong></span>' +
+      '<span class="vm-valor" style="color:#0f7a44;font-weight:800;">-' + fmtMoeda(totalDesc) + '</span></div>';
+  }
+
+  linhas.push('Pagamento: ' + formaPagamentoPedido(p));
+  resumo += '<div class="vm-campo"><span class="vm-rot">Pagamento</span>' +
+    '<span class="vm-valor">' + escapar(formaPagamentoPedido(p)) + '</span></div>';
+
+  var prodInfo = pecasSobDemanda(p);
+  if (prodInfo.sobDemanda > 0) {
+    linhas.push('Produção sob demanda: ' + prodInfo.sobDemanda + ' de ' + prodInfo.total + ' peça(s)');
+    resumo += '<div class="vm-campo"><span class="vm-rot">Produção sob demanda</span>' +
+      '<span class="vm-valor" style="color:#c2410c;font-weight:800;">' + prodInfo.sobDemanda + ' de ' + prodInfo.total + ' peça(s)</span></div>';
+  }
+
+  linhas.push('Total: ' + fmtMoeda(totalV));
+  resumo += '<div class="vm-campo" style="border-top:2px solid rgba(15,30,61,.14);margin-top:6px;padding-top:8px;">' +
+    '<span class="vm-rot"><strong>Total</strong></span>' +
+    '<span class="vm-valor"><strong style="color:#f26522;font-size:17px;">' + fmtMoeda(totalV) + '</strong></span></div>';
 
   linhas.push('Entrega: ' + (etiquetaEntrega(p.entrega) || 'Pendente'));
   resumo += '<div class="vm-campo"><span class="vm-rot">Entrega</span><span class="vm-valor">' +
@@ -1413,10 +1450,26 @@ function montarItensLoja(p) {
     html += '<span class="item-linha">' + thumb +
       '<span class="item-nome">' + escapar(String(qtd) + 'x ' + nome) + chipCorItem(item) + '</span> · ' + fmtMoeda(preco * qtd) + '</span>';
   });
-  if (p.cupom && parseFloat(p.desconto) > 0) {
-    html += '<span class="item-linha" style="color:var(--gray);">Cupom ' + escapar(p.cupom) + ': -' + fmtMoeda(p.desconto) + '</span>';
+  var _sub = parseFloat(p.subtotal) || 0;
+  var _cup = parseFloat(p.desconto) || 0;
+  var _pix = parseFloat(p.desconto_pix) || 0;
+  var _tds = _cup + _pix;
+  if (_cup > 0) {
+    html += '<span class="item-linha" style="color:var(--gray);">Cupom ' + escapar(p.cupom || '') + ': -' + fmtMoeda(_cup) + '</span>';
   }
-  html += '<span class="total-loja">Total: ' + fmtMoeda(p.total || (parseFloat(p.subtotal) - parseFloat(p.desconto))) + '</span>';
+  if (_pix > 0) {
+    html += '<span class="item-linha" style="color:#0f7a44;font-weight:700;">Desconto Pix (5%): -' + fmtMoeda(_pix) + '</span>';
+  }
+  if (_tds > 0) {
+    html += '<span class="item-linha" style="color:#0f7a44;font-weight:800;">Total de descontos: -' + fmtMoeda(_tds) + '</span>';
+  }
+  html += '<span class="total-loja">Total: ' + fmtMoeda((p.total !== null && p.total !== undefined && String(p.total) !== '') ? parseFloat(p.total) : (_sub - _tds)) + '</span>';
+  if (String(p.status || '') === 'producao-itens') {
+    var _prodL = pecasSobDemanda(p);
+    if (_prodL.sobDemanda > 0) {
+      html += '<span class="item-linha" style="color:#c2410c;font-weight:800;">🖨️ ' + _prodL.sobDemanda + ' peça(s) em produção sob demanda</span>';
+    }
+  }
   html += '<span class="entrega-loja">' + etiquetaEntrega(p.entrega) + '</span>';
   if (p.nota) {
     html += '<small style="display:block;margin-top:4px;color:var(--gray);font-size:11px;">Obs: ' + escapar(p.nota) + '</small>';
@@ -1430,6 +1483,35 @@ function etiquetaEntrega(e) {
   if (s.indexOf('correio') > -1) return 'Envio pelos Correios';
   if (s.indexOf('retirada') > -1) return 'Retirada na loja';
   return s || 'Retirada na loja';
+}
+
+/* Conta peças do pedido: total, separadas (pronta entrega) e sob demanda */
+function pecasSobDemanda(p) {
+  var total = 0, pronta = 0, sob = 0, temDado = false;
+  (p && p.itens ? p.itens : []).forEach(function (i) {
+    var q = parseInt(i.qtd || i.quantidade || i.quant || 1, 10) || 1;
+    total += q;
+    if (i.sob_encomenda !== undefined && i.sob_encomenda !== null) {
+      temDado = true;
+      sob += parseInt(i.sob_encomenda, 10) || 0;
+    }
+    if (i.pronta !== undefined && i.pronta !== null) {
+      pronta += parseInt(i.pronta, 10) || 0;
+    }
+  });
+  if (temDado) return { total: total, sobDemanda: sob, separadas: Math.max(0, total - sob), temDado: true };
+  if (pronta > 0) return { total: total, sobDemanda: Math.max(0, total - pronta), separadas: pronta, temDado: true };
+  return { total: total, sobDemanda: 0, separadas: total, temDado: false };
+}
+/* Forma de pagamento deduzida do status e do desconto Pix */
+function formaPagamentoPedido(p) {
+  if (!p) return 'não informado';
+  var s = String(p.status || '').toLowerCase();
+  var pix = parseFloat(p.desconto_pix) || 0;
+  if (s.indexOf('cartão') !== -1 || s.indexOf('cartao') !== -1) return 'Cartão (Mercado Pago)';
+  if (pix > 0) return 'Pix (5% de desconto)';
+  if (s.indexOf('pix') !== -1) return 'Pix';
+  return 'não informado';
 }
 
 function montarLinkWhatsApp(contato) {
@@ -1632,6 +1714,7 @@ function mudarStatus(id, novoStatus, extras) {
   if (extras) {
     if (extras.data_agendamento) corpo.data_agendamento = extras.data_agendamento;
     if (extras.hora_agendamento) corpo.hora_agendamento = extras.hora_agendamento;
+        if (extras.qtd_producao) corpo.qtd_producao = extras.qtd_producao;
   }
 
   fetch(API_URL + endpoint + id, {
@@ -1654,8 +1737,8 @@ function mudarStatus(id, novoStatus, extras) {
       if (extras && extras.hora_agendamento) p.hora_agendamento = extras.hora_agendamento;
     }
     renderizar();
-    if (novoStatus !== statusAnterior) {
-      mostrarBalcao(nome, pedidoRef, contato, novoStatus);
+    if (novoStatus !== statusAnterior || (extras && extras.qtd_producao)) {
+      mostrarBalcao(nome, pedidoRef, contato, novoStatus, extras);
     }
   })
   .catch(function(err) {
@@ -1691,8 +1774,23 @@ function blocoInputsAgendamento(p) {
     + '</div></div>';
 }
 
-function montarMensagemStatus(nome, id, status) {
+function montarMensagemStatus(nome, id, status, extras) {
   var primeiroNome = (nome || '').trim().split(' ')[0] || 'Cliente';
+  var qtdProd = (extras && parseInt(extras.qtdProducao, 10) > 0) ? parseInt(extras.qtdProducao, 10) : 0;
+  var qtdSep  = (extras && extras.separadas !== undefined) ? (parseInt(extras.separadas, 10) || 0) : 0;
+  var msgProducao = (function () {
+    if (!qtdProd) {
+      return 'Olá, *' + primeiroNome + '*! Sobre o pedido *' + id + '*: alguns itens da sua compra são produzidos sob demanda, então já começamos a produção deles por aqui 🖨️\nAssim que tudo estiver pronto, emitimos a sua nota e combinamos a entrega. Te aviso a cada etapa. Qualquer dúvida, é só chamar!';
+    }
+    var peca = function (n) { return n === 1 ? 'peça' : 'peças'; };
+    var t = 'Olá, *' + primeiroNome + '*! Sobre o pedido *' + id + '*: ';
+    if (qtdSep > 0) {
+      t += qtdSep + ' ' + peca(qtdSep) + (qtdSep === 1 ? ' já está separada' : ' já estão separadas') + ' (pronta entrega) e ';
+    }
+    t += 'já começamos a produção de ' + qtdProd + ' ' + peca(qtdProd) + ' sob demanda 🖨️\n';
+    t += 'Assim que tudo estiver pronto, emitimos a sua nota e combinamos a entrega. Te aviso a cada etapa. Qualquer dúvida, é só chamar!';
+    return t;
+  })();
   var msgEntregue = montarMensagemEntregue(primeiroNome, id);
 
   var msgSemResposta = 'Olá, *' + primeiroNome + '*! Passando por aqui para saber se ainda tem interesse no pedido *' + id + '* 😊\n'
@@ -1706,7 +1804,7 @@ function montarMensagemStatus(nome, id, status) {
       'Aguardando pagamento (Cartão)': 'Olá, *' + primeiroNome + '*! Recebemos seu pedido *' + id + '* ✅\nFalta concluir o pagamento no cartão pelo link do Mercado Pago. Você pode retomar em Minha conta > Meus pedidos, ou pedir o link aqui.',
       pago: 'Olá, *' + primeiroNome + '*! Recebemos a confirmação do pagamento do pedido *' + id + '* via PIX 🎉\nAgora é só aguardar, vamos preparar tudo com capricho. Qualquer dúvida, é só chamar!',
       'Pago (Cartão)': 'Olá, *' + primeiroNome + '*! Confirmamos o pagamento do pedido *' + id + '* no cartão 🎉\nAgora é só aguardar, vamos preparar tudo com capricho. Qualquer dúvida, é só chamar!',
-      'producao-itens': 'Olá, *' + primeiroNome + '*! Sobre o pedido *' + id + '*: alguns itens da sua compra são produzidos sob demanda, então já começamos a produção deles por aqui 🖨️\nAssim que tudo estiver pronto, emitimos a sua nota e combinamos a entrega. Te aviso a cada etapa. Qualquer dúvida, é só chamar!',
+      'producao-itens': msgProducao,
       embalagem: 'Olá, *' + primeiroNome + '*! Boa notícia: seu pedido *' + id + '* já está em processo de embalagem 📦\nEm breve ele sai para entrega. Qualquer dúvida, é só chamar!',
       saiu: 'Olá, *' + primeiroNome + '*! Seu pedido *' + id + '* saiu para entrega! 🚚\nFique de olho: em breve ele chega até você.',
       entregue: msgEntregue,
@@ -1734,8 +1832,8 @@ function montarMensagemStatus(nome, id, status) {
   return map[status] || '';
 }
 
-function mostrarBalcao(nome, id, contato, status) {
-  mensagemAtual = montarMensagemStatus(nome, id, status);
+function mostrarBalcao(nome, id, contato, status, extras) {
+  mensagemAtual = montarMensagemStatus(nome, id, status, extras);
   if (!mensagemAtual) return;
 
   document.getElementById('sbTitulo').textContent = 'Status: ' + traduzirStatus(status);
@@ -2134,6 +2232,33 @@ function info(id) {
   return { id: id, label: id, classe: 'status-novo' };
 }
 
+function atualizarProducaoEnc() {
+  var inp = document.getElementById('encQtdProducao');
+  var prev = document.getElementById('encProdPreview');
+  var ta = document.getElementById('encMensagem');
+  if (!inp) return;
+  var total = (window.__encProd && window.__encProd.total) || 0;
+  var n = parseInt(inp.value, 10);
+  if (isNaN(n) || n < 1) {
+    if (prev) prev.innerHTML = '<span style="color:#c0392b;font-weight:700;">Digite a quantidade de peças que vão para a produção.</span>';
+    if (ta) ta.value = '';
+    return;
+  }
+  if (total > 0 && n > total) { n = total; inp.value = total; }
+  var sep = Math.max(0, total - n);
+  if (prev) {
+    prev.innerHTML = (sep > 0 ? '✅ <strong>' + sep + ' peça(s) já separada(s)</strong>, prontas para envio.<br>' : '')
+      + '🖨️ <strong>' + n + ' peça(s)</strong> entrando em produção sob demanda.';
+  }
+  if (ta && window.montarMensagemStatus && window.__encProd) {
+    ta.value = window.montarMensagemStatus(
+      window.__encProd.nome, window.__encProd.ref, 'producao-itens',
+      { qtdProducao: n, separadas: sep }
+    );
+  }
+}
+window.atualizarProducaoEnc = atualizarProducaoEnc;
+
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -2271,6 +2396,27 @@ function selecionarStatusEncomenda(statusId) {
     html += '</div></div>';
   }
 
+  /* ---- PRODUÇÃO SOB DEMANDA: contador de peças ---- */
+  if (statusId === 'producao-itens') {
+    var _calc = pecasSobDemanda(p);
+    var _totPecas = _calc.total || 0;
+    var _sug = _calc.sobDemanda > 0 ? _calc.sobDemanda : '';
+    window.__encProd = {
+      nome: p.nome_cliente,
+      ref: p.pedido_id || ('#' + p.id),
+      total: _totPecas
+    };
+    html += '<div style="margin:14px 0;padding:16px;background:#fff8f4;border:2px solid #f26522;border-radius:12px;">';
+    html +=   '<div style="font-size:12px;font-weight:800;color:#0f1e3d;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">🖨️ Quantas peças vão para produção?</div>';
+    html +=   '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">';
+    html +=     '<input type="number" id="encQtdProducao" min="1" max="' + _totPecas + '" step="1" value="' + _sug + '" oninput="atualizarProducaoEnc()" '
+      + 'style="width:100px;padding:10px;border:2px solid #f26522;border-radius:8px;font-size:17px;font-weight:800;color:#0f1e3d;text-align:center;box-sizing:border-box;font-family:inherit;">';
+    html +=     '<span style="font-size:13px;color:#5a6472;">de <strong>' + _totPecas + '</strong> peça(s) no pedido</span>';
+    html +=   '</div>';
+    html +=   '<div id="encProdPreview" style="font-size:13px;color:#5a6472;line-height:1.7;"></div>';
+    html += '</div>';
+  }
+
   if (msg) {
     html += '<div class="mod-msg-box">';
     html += '<div class="mod-msg-head">';
@@ -2288,6 +2434,8 @@ function selecionarStatusEncomenda(statusId) {
   html += '</div>';
 
   box.innerHTML = html;
+
+    if (statusId === 'producao-itens') atualizarProducaoEnc();
 
   var copiar = document.getElementById('encCopiar');
   if (copiar) copiar.addEventListener('click', function () {
@@ -2314,6 +2462,18 @@ function selecionarStatusEncomenda(statusId) {
     if (!encAtual || !encAcao) return;
     var idAtual = encAtual.id;
     var acao = encAcao;
+
+    if (acao === 'producao-itens') {
+      var elQ = document.getElementById('encQtdProducao');
+      var nQ = elQ ? parseInt(elQ.value, 10) : 0;
+      if (!nQ || nQ < 1) {
+        alert('Informe quantas peças vão para produção sob demanda.');
+        if (elQ) elQ.focus();
+        return;
+      }
+      dadosAg = { qtd_producao: nQ };
+    }
+
     var dadosAg = null;
 
     if (acao === 'agendado') {
