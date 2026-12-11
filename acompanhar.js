@@ -61,10 +61,11 @@ function mapearLoja(v){
   if (['cancelado','cancelada','sem-resposta','sem resposta','sem_resposta'].indexOf(s) > -1) return -1;
   if (s === 'pago' || s.indexOf('pago (') === 0) return 2;
   if (['pagamento_confirmado','confirmado','aprovado'].indexOf(s) > -1) return 2;
-  if (s.indexOf('nota') > -1) return 3;              /* gerando nota */
-  if (s.indexOf('embal') > -1) return 3;
-  if (s.indexOf('saiu') > -1 || s === 'enviado' || s.indexOf('em_transporte') > -1) return 4;
-  if (['entregue','finalizado','concluido','concluída','concluído'].indexOf(s) > -1) return 5;
+  if (s.indexOf('produc') > -1) return 3;            /* produção sob demanda */
+  if (s.indexOf('nota') > -1) return 4;              /* gerando nota */
+  if (s.indexOf('embal') > -1) return 4;
+  if (s.indexOf('saiu') > -1 || s === 'enviado' || s.indexOf('em_transporte') > -1) return 5;
+  if (['entregue','finalizado','concluido','concluída','concluído'].indexOf(s) > -1) return 6;
   if (s.indexOf('não identificado') > -1 || s.indexOf('nao identificado') > -1) return 1;
   if (s.indexOf('compensa') > -1) return 1;
   if (s.indexOf('verifica') > -1 || s === 'em_verificacao') return 1;
@@ -127,6 +128,7 @@ function tradPill(servico, s){
     if (k.indexOf('aguardando') > -1) return '⏳ Aguardando pagamento';
     if (k === 'pago') return '💰 Pago';
     if (k === 'pago (cartão)' || k === 'pago (cartao)') return '✅ Pago no cartão';
+        if (k.indexOf('produc') > -1) return '🖨️ Produção sob demanda';
     if (k.indexOf('nota') > -1) return '🧾 Gerando nota fiscal';
     if (k.indexOf('embal') > -1) return '📦 Em embalagem';
     if (k.indexOf('saiu') > -1 || k === 'enviado' || k.indexOf('em_transporte') > -1) return '🚚 Saiu para entrega';
@@ -297,6 +299,7 @@ function passosDoServico(servico){
       { t:'Pedido feito',         d:'Recebemos seu pedido e estamos processando.' },
       { t:'Aguardando pagamento', d:'Conclua o pagamento para liberarmos o pedido.' },
       { t:'Pago',                 d:'Pagamento confirmado (Pix ou cartão).' },
+            { t:'Produção sob demanda', d:'Os itens do seu pedido estão sendo produzidos. Depois seguimos para a preparação.' },
       { t:'Em preparação',        d:'Nota fiscal e embalagem do seu pedido.' },
       { t:'Saiu para entrega',    d:'Seu pedido está a caminho de você.' },
       { t:'Entregue',             d:'Pedido entregue. Obrigado pela compra!' }
@@ -359,7 +362,18 @@ function montarTimeline(servico, status, dados){
           +   '</div>'
           + '</div>';
   });
-  document.getElementById('timeline').innerHTML = html;
+  var total = passos.length;
+  var concluidos = status < 0 ? 0 : Math.min(status + 1, total);
+  var pct = total ? Math.round((concluidos / total) * 100) : 0;
+  var rotuloAtual = (status >= 0 && status < total) ? passos[status].t : '';
+  var topo = '<div class="tl-progresso">'
+    + '<div class="tl-progresso-topo">'
+    +   '<span class="tl-progresso-rot">Etapa <b>' + (status < 0 ? '—' : (status + 1)) + '</b> de ' + total + '</span>'
+    +   '<span class="tl-progresso-atual">' + escaparHtml(rotuloAtual) + '</span>'
+    + '</div>'
+    + '<div class="tl-progresso-barra"><span style="width:' + pct + '%"></span></div>'
+    + '</div>';
+  document.getElementById('timeline').innerHTML = topo + html;
 }
 
 /* ==================== QR CODE — PIX ==================== */

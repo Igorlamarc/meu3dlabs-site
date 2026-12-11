@@ -644,3 +644,50 @@ header{
 .qr-texto .qr-sub{font-size:12.5px;color:#8a94a8;line-height:1.5;}
 .qr-copiar{margin-top:8px;align-self:flex-start;background:#0f1e3d;color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .18s;}
 .qr-copiar:hover{background:#1a2f57;}
+
+/* ============================================================
+   BARRA DE PROGRESSO DA TIMELINE
+   ============================================================ */
+.tl-progresso{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 16px;
+  margin:0 0 22px;
+  box-shadow:var(--shadow-sm);
+}
+.tl-progresso-topo{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-bottom:10px;
+}
+.tl-progresso-rot{
+  font-size:11.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--gray-muted);
+}
+.tl-progresso-rot b{color:var(--navy);font-size:13px;}
+.tl-progresso-atual{
+  font-size:12.5px;font-weight:800;color:var(--orange);
+  background:var(--orange-soft);
+  padding:4px 12px;border-radius:var(--r-pill);
+}
+.tl-progresso-barra{
+  height:8px;border-radius:var(--r-pill);
+  background:var(--light-2);overflow:hidden;
+}
+.tl-progresso-barra span{
+  display:block;height:100%;border-radius:var(--r-pill);
+  background:linear-gradient(90deg,var(--orange),var(--orange-2));
+  transition:width .5s ease;
+}
+/* Passo ativo ganha leve destaque de fundo */
+.tl-step.ativo .tl-info{
+  background:var(--orange-soft);
+  border-radius:10px;
+  padding:10px 14px 12px;
+  margin-left:-6px;
+}
+.tl-step.ativo .tl-info strong{color:var(--orange);}
+@media(max-width:640px){
+  .tl-progresso{padding:12px 14px;}
+  .tl-progresso-atual{font-size:11.5px;padding:3px 10px;}
+}
