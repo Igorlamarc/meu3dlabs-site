@@ -120,41 +120,37 @@ function mapearStatus(servico, statusBruto){
 /* ==================== RÓTULO DA PILL ==================== */
 function tradPill(servico, s){
   var k = String(s || '').toLowerCase().trim().replace(/-/g, ' ');
-
   if (servico === 'loja'){
-    if (k.indexOf('não identificado') > -1 || k.indexOf('nao identificado') > -1) return '⚠️ Pix não identificado';
-    if (k.indexOf('compensa') > -1) return '⏳ Pix aguardando compensação';
-    if (k.indexOf('verifica') > -1 || k === 'em_verificacao') return '🔍 Pix em verificação';
-    if (k.indexOf('aguardando') > -1) return '⏳ Aguardando pagamento';
-    if (k === 'pago') return '💰 Pago';
-    if (k === 'pago (cartão)' || k === 'pago (cartao)') return '✅ Pago no cartão';
-        if (k.indexOf('produc') > -1) return '🖨️ Produção sob demanda';
-    if (k.indexOf('nota') > -1) return '🧾 Gerando nota fiscal';
-    if (k.indexOf('embal') > -1) return '📦 Em embalagem';
-    if (k.indexOf('saiu') > -1 || k === 'enviado' || k.indexOf('em_transporte') > -1) return '🚚 Saiu para entrega';
-    if (k === 'entregue') return '✅ Entregue';
-    return '📝 Pedido feito';
+    if (k.indexOf('não identificado') > -1 || k.indexOf('nao identificado') > -1) return 'Pix não identificado';
+    if (k.indexOf('compensa') > -1) return 'Pix aguardando compensação';
+    if (k.indexOf('verifica') > -1 || k === 'em_verificacao') return 'Pix em verificação';
+    if (k.indexOf('aguardando') > -1) return 'Aguardando pagamento';
+    if (k === 'pago') return 'Pago';
+    if (k === 'pago (cartão)' || k === 'pago (cartao)') return 'Pago no cartão';
+    if (k.indexOf('produc') > -1) return 'Produção sob demanda';
+    if (k.indexOf('nota') > -1) return 'Gerando nota fiscal';
+    if (k.indexOf('embal') > -1) return 'Em embalagem';
+    if (k.indexOf('saiu') > -1 || k === 'enviado' || k.indexOf('em_transporte') > -1) return 'Saiu para entrega';
+    if (k === 'entregue') return 'Entregue';
+    return 'Pedido feito';
   }
-
   if (servico === 'consultoria'){
-    if (k.indexOf('finaliz') > -1) return '✅ Consultoria finalizada';
-    if (k.indexOf('atendimento') > -1) return '💻 Em atendimento';
-    if (k.indexOf('agend') > -1) return '📅 Agendamento realizado';
-    if (k.indexOf('consultoria paga') > -1 || k === 'paga' || k === 'pago') return '💰 Consultoria paga';
-    if (k.indexOf('aguardando pag') > -1 || k.indexOf('aguardandopag') > -1) return '⏳ Aguardando pagamento';
-    if (k.indexOf('analis') > -1) return '🔍 Em análise';
-    return '📝 Recebido';
+    if (k.indexOf('finaliz') > -1) return 'Consultoria finalizada';
+    if (k.indexOf('atendimento') > -1) return 'Em atendimento';
+    if (k.indexOf('agend') > -1) return 'Agendamento realizado';
+    if (k.indexOf('consultoria paga') > -1 || k === 'paga' || k === 'pago') return 'Consultoria paga';
+    if (k.indexOf('aguardando pag') > -1 || k.indexOf('aguardandopag') > -1) return 'Aguardando pagamento';
+    if (k.indexOf('analis') > -1) return 'Em análise';
+    return 'Recebido';
   }
-
   if (servico === 'assistencia'){
-    if (k.indexOf('finaliz') > -1) return '✅ Finalizado';
-    if (k.indexOf('aguardando pe') > -1 || k.indexOf('aguardandopeca') > -1) return '🔧 Aguardando peça';
-    if (k.indexOf('a caminho') > -1 || k.indexOf('acaminho') > -1) return '🚗 A caminho do atendimento';
-    if (k.indexOf('agend') > -1) return '📅 Agendamento realizado';
-    if (k.indexOf('analis') > -1) return '🔍 Em análise';
-    return '📝 Recebido';
+    if (k.indexOf('finaliz') > -1) return 'Finalizado';
+    if (k.indexOf('aguardando pe') > -1 || k.indexOf('aguardandopeca') > -1) return 'Aguardando peça';
+    if (k.indexOf('a caminho') > -1 || k.indexOf('acaminho') > -1) return 'A caminho do atendimento';
+    if (k.indexOf('agend') > -1) return 'Agendamento realizado';
+    if (k.indexOf('analis') > -1) return 'Em análise';
+    return 'Recebido';
   }
-
   /* encomenda */
   if (k.indexOf('aguardando_entrega') > -1 || k === 'para_entrega') return 'Pronto';
   if (k.indexOf('analise') > -1) return 'Em análise';
@@ -188,7 +184,7 @@ function htmlMensagemPix(status){
     var numero = (document.getElementById('sNumero') || {}).textContent || '';
     var textoZap = encodeURIComponent('Olá! Segue o comprovante do PIX do pedido ' + String(numero).trim());
     return '<div class="pix-msg pix-msg-vermelho">'
-         +   '<h3>⚠️ Pix não localizado</h3>'
+         +   '<h3>Pix não localizado</h3>'
          +   '<p>Você informou que pagou via Pix, mas <b>ainda não identificamos o pagamento</b> no nosso extrato.<br><br>'
          +   '<b>Se você pagou, é só nos enviar o comprovante</b> e confirmamos na hora. Isso pode acontecer se:</p>'
          +   '<ul>'
@@ -196,12 +192,12 @@ function htmlMensagemPix(status){
          +     '<li>O comprovante ainda não foi processado</li>'
          +     '<li>Você pagou com a conta de outra pessoa</li>'
          +   '</ul>'
-         +   '<a class="pix-msg-btn" href="https://wa.me/' + WA_NUM + '?text=' + textoZap + '" target="_blank" rel="noopener">💬 Enviar comprovante no WhatsApp</a>'
+         +   '<a class="pix-msg-btn" href="https://wa.me/' + WA_NUM + '?text=' + textoZap + '" target="_blank" rel="noopener"><svg class="ico"><use href="#i-conversa"/></svg> Enviar comprovante no WhatsApp</a>'
          + '</div>';
   }
   if (s.indexOf('compensa') > -1){
     return '<div class="pix-msg pix-msg-amarelo">'
-         +   '<h3>⏳ Aguardando compensação do Pix</h3>'
+         +   '<h3>Aguardando compensação do Pix</h3>'
          +   '<p>Recebemos seu aviso de pagamento, mas o Pix ainda não caiu na nossa conta. '
          +   'Isso pode acontecer quando o pagamento é <b>agendado pelo banco</b> ou processado no '
          +   '<b>próximo dia útil</b> — é normal, não se preocupe.<br><br>'
@@ -211,7 +207,7 @@ function htmlMensagemPix(status){
   }
   if (s.indexOf('verifica') > -1 || s === 'em_verificacao'){
     return '<div class="pix-msg pix-msg-amarelo">'
-         +   '<h3>🔍 Pix em verificação</h3>'
+         +   '<h3>Pix em verificação</h3>'
          +   '<p>Recebemos seu aviso de pagamento! Estamos conferindo o Pix no nosso extrato. '
          +   'Assim que confirmarmos, o status muda para <b>Pago</b> automaticamente e você '
          +   'recebe um e-mail de confirmação.</p>'
@@ -229,7 +225,7 @@ function htmlAcaoPix(statusBruto){
   if (s.indexOf('não identificado') > -1 || s.indexOf('nao identificado') > -1) return '';
   return '<div class="pix-acao">'
        +   '<p class="pix-acao-txt">Já fez o pagamento? Avise a gente que confirmamos rapidinho.</p>'
-       +   '<button type="button" class="pix-acao-btn" onclick="informarPixPago(this)">✅ Já fiz o pagamento</button>'
+       +   '<button type="button" class="pix-acao-btn" onclick="informarPixPago(this)">Já fiz o pagamento</button>'
        + '</div>';
 }
 
@@ -378,7 +374,7 @@ function montarTimeline(servico, status, dados){
     var chipProd = '';
     /* Mostra a data/hora no passo de agendamento */
     if ((p.t === 'Agendamento') && agendamento){
-      desc = '📅 ' + agendamento;
+      desc = agendamento;
     }
     /* Produção sob demanda: mostra quantas peças estão sendo produzidas */
     if (servico === 'loja' && p.t === 'Produção sob demanda'){
@@ -473,7 +469,7 @@ function montarQr(numero, dados){
     +   '<strong>Pague com Pix</strong>'
     +   '<span>Valor: <b>R$ ' + Number(valor).toFixed(2).replace('.', ',') + '</b></span>'
     +   '<span class="qr-sub">Aponte a câmera do seu banco para pagar.</span>'
-    +   '<button type="button" class="qr-copiar" onclick="copiarPix()">📋 Copiar código Pix</button>'
+    +   '<button type="button" class="qr-copiar" onclick="copiarPix()"><svg class="ico"><use href="#i-copiar"/></svg> Copiar código Pix</button>'
     + '</div>'
     + '</div>';
 
@@ -689,7 +685,7 @@ if (precisaQr) montarQr(numero, dados);
 
     /* Agendamento (consultoria e assistência) */
     if (orc.data_agendamento){
-      html += '<div class="det-linha det-agendamento"><span>📅 Agendado para</span><span>'
+      html += '<div class="det-linha det-agendamento"><span>Agendado para</span><span>'
             + escaparHtml(fmtAgendamento(orc.data_agendamento, orc.hora_agendamento))
             + '</span></div>';
     }

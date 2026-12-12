@@ -196,157 +196,6 @@ header{
 .cupom-faixa b{color:#f2b28f;}
 .cupom-faixa-acao{color:var(--orange);font-weight:800;white-space:nowrap;}
 
-/* ==================== 5. HERO EDITORIAL ==================== */
-.hero-loja{
-  background:linear-gradient(140deg,var(--navy) 0%,var(--navy-2) 55%,#1d3a6b 100%);
-  color:var(--white);
-  padding:64px 0 58px;
-  position:relative;
-  overflow:hidden;
-}
-.hero-loja::before{
-  content:'';
-  position:absolute;
-  top:-120px;right:-100px;
-  width:380px;height:380px;
-  border-radius:50%;
-  background:radial-gradient(circle,rgba(242,101,34,.22),transparent 70%);
-  pointer-events:none;
-}
-.hero-loja-inner{
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  gap:52px;
-  align-items:center;
-  position:relative;
-  z-index:1;
-}
-.hero-eyebrow{
-  display:inline-block;
-  background:rgba(242,101,34,.16);
-  border:1px solid rgba(242,101,34,.38);
-  color:var(--orange-2);
-  font-size:.72rem;
-  font-weight:800;
-  letter-spacing:1.4px;
-  text-transform:uppercase;
-  padding:6px 15px;
-  border-radius:var(--r-pill);
-  margin-bottom:20px;
-}
-.hero-loja h1{
-  font-size:clamp(30px,3.9vw,45px);
-  line-height:1.12;
-  font-weight:800;
-  letter-spacing:-.8px;
-  margin-bottom:18px;
-}
-.hero-loja h1 span{color:var(--orange-2);}
-.hero-loja-texto p{
-  font-size:16.5px;
-  color:rgba(255,255,255,.86);
-  max-width:520px;
-  margin-bottom:28px;
-  line-height:1.65;
-}
-.hero-loja-actions{display:flex;gap:12px;flex-wrap:wrap;}
-.hero-cta-primary{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  background:var(--orange);
-  color:var(--white);
-  font-weight:800;
-  font-size:15px;
-  padding:14px 28px;
-  border-radius:var(--r-sm);
-  transition:all .22s;
-  box-shadow:0 6px 20px rgba(242,101,34,.32);
-}
-.hero-cta-primary:hover{background:var(--orange-2);transform:translateY(-2px);box-shadow:0 8px 26px rgba(242,101,34,.42);}
-.hero-cta-secondary{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  background:rgba(255,255,255,.08);
-  border:1.5px solid rgba(255,255,255,.28);
-  color:var(--white);
-  font-weight:700;
-  font-size:15px;
-  padding:14px 26px;
-  border-radius:var(--r-sm);
-  transition:all .22s;
-}
-.hero-cta-secondary:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);transform:translateY(-2px);}
-
-/* Card de busca do hero */
-.hero-loja-busca{
-  background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:var(--r-lg);
-  padding:26px;
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-}
-.hero-loja-busca label{
-  display:block;
-  font-size:.78rem;
-  font-weight:700;
-  letter-spacing:.6px;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.65);
-  margin-bottom:10px;
-}
-.hero-busca-campo{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  background:var(--white);
-  border-radius:var(--r-pill);
-  padding:6px 6px 6px 18px;
-  box-shadow:0 6px 20px rgba(0,0,0,.18);
-}
-.hero-busca-campo input{
-  flex:1;
-  min-width:0;
-  border:none;
-  outline:none;
-  background:transparent;
-  font-family:inherit;
-  font-size:.95rem;
-  color:var(--navy);
-  padding:8px 0;
-}
-.hero-busca-campo input::placeholder{color:#9aa3b2;}
-.hero-busca-campo button{
-  width:44px;height:44px;
-  flex-shrink:0;
-  border:none;
-  border-radius:50%;
-  background:var(--orange);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  cursor:pointer;
-  transition:background .2s,transform .2s;
-}
-.hero-busca-campo button:hover{background:var(--orange-2);transform:scale(1.06);}
-.hero-beneficios{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:18px;
-}
-.hero-beneficios span{
-  font-size:.74rem;
-  font-weight:700;
-  color:rgba(255,255,255,.82);
-  background:rgba(255,255,255,.09);
-  border:1px solid rgba(255,255,255,.15);
-  padding:5px 12px;
-  border-radius:var(--r-pill);
-  white-space:nowrap;
-}
 
 /* ==================== 6. BANNERS ==================== */
 .bnr-carousel{
@@ -504,80 +353,6 @@ header{
 .fn-preco .promo{color:var(--danger);}
 .fn-card .selo-dimensoes{top:38px;left:8px;font-size:10px;padding:3px 8px;}
 
-/* ==================== 8. CATEGORIAS VISUAIS ==================== */
-.cat-visual-wrap{padding:44px 0 30px;}
-.cat-visual-head{text-align:center;margin-bottom:26px;}
-.cat-visual-head h2{
-  font-size:clamp(22px,2.6vw,30px);
-  font-weight:800;
-  color:var(--navy);
-  letter-spacing:-.4px;
-  margin-bottom:8px;
-}
-.cat-visual-head p{font-size:14.5px;color:var(--gray);}
-.cat-visual-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
-  gap:12px;
-}
-.cat-card{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  background:var(--white);
-  border:1.5px solid var(--border);
-  border-radius:var(--r-md);
-  padding:18px 12px 16px;
-  cursor:pointer;
-  transition:all .22s;
-  text-align:center;
-  position:relative;
-  overflow:hidden;
-}
-.cat-card::after{
-  content:'';
-  position:absolute;
-  inset:0;
-  background:linear-gradient(135deg,rgba(242,101,34,.06),transparent 65%);
-  opacity:0;
-  transition:opacity .22s;
-  pointer-events:none;
-}
-.cat-card:hover{
-  border-color:#f2b28f;
-  transform:translateY(-3px);
-  box-shadow:0 8px 22px rgba(242,101,34,.14);
-}
-.cat-card:hover::after{opacity:1;}
-.cat-card-ico{font-size:26px;line-height:1;position:relative;z-index:1;}
-.cat-card-nome{
-  font-size:13px;
-  font-weight:700;
-  color:var(--navy);
-  line-height:1.25;
-  position:relative;
-  z-index:1;
-}
-.cat-card-qtd{
-  font-size:11.5px;
-  font-weight:600;
-  color:var(--gray-muted);
-  position:relative;
-  z-index:1;
-}
-.cat-card.active{
-  background:var(--navy);
-  border-color:var(--navy);
-  box-shadow:0 8px 22px rgba(15,30,61,.24);
-}
-.cat-card.active .cat-card-nome{color:var(--white);}
-.cat-card.active .cat-card-qtd{color:rgba(255,255,255,.7);}
-.cat-card.active::after{
-  background:linear-gradient(135deg,rgba(242,101,34,.22),transparent 70%);
-  opacity:1;
-}
 
 /* ==================== 9. LAYOUT DA LOJA ==================== */
 .secao-produtos{padding:24px 0 56px;}
@@ -2536,3 +2311,17 @@ header{
 @media(max-width:768px){
   .m3l-sug{max-height:60vh;}
 }
+
+/* ==================== ÍCONES SVG ==================== */
+.ico{
+  display:inline-block;
+  width:1em;
+  height:1em;
+  vertical-align:-0.125em;
+  flex-shrink:0;
+}
+.cupom-faixa .ico{margin-right:7px;}
+.cat-btn .ico{margin-right:6px;vertical-align:-0.15em;}
+.cart-header h3 .ico{margin-right:8px;vertical-align:-0.15em;}
+.loja-footer a .ico{margin-right:7px;vertical-align:-0.15em;color:var(--orange);}
+

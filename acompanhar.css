@@ -716,3 +716,18 @@ header{
 @media(max-width:640px){
   .tl-chip{font-size:11px;padding:4px 10px;}
 }
+
+/* ==================== ÍCONES SVG ==================== */
+.ico{
+  display:inline-block;
+  width:1em;
+  height:1em;
+  vertical-align:-0.125em;
+  flex-shrink:0;
+}
+.btn-copiar .ico{margin-right:4px;}
+.btn-wa .ico{margin-right:7px;}
+.site-footer a .ico{color:var(--orange);margin-right:7px;vertical-align:-0.15em;}
+.qr-copiar .ico{margin-right:5px;}
+.pix-msg-btn .ico{margin-right:6px;}
+.pix-acao-btn .ico{margin-right:6px;}

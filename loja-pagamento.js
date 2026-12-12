@@ -448,6 +448,14 @@ function abrirBrickCartao(p){
   var cont=document.getElementById('m3lBrickCartao');
   if(!cont)return;
   if(typeof window.MercadoPago!=='function'){
+    if(window.m3lGarantirMercadoPago){
+      window.m3lGarantirMercadoPago()
+        .then(function(){ abrirBrickCartao(p); })
+        .catch(function(){
+          mostrarFallbackCheckoutPro(p,'O formulário do Mercado Pago não carregou (conexão ou bloqueio do navegador).');
+        });
+      return;
+    }
     mostrarFallbackCheckoutPro(p,'O formulário do Mercado Pago não carregou (conexão ou bloqueio do navegador).');
     return;
   }

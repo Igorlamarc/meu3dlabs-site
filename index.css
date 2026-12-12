@@ -2310,3 +2310,36 @@ ul{list-style:none;}
   }
   .sec-collapse{border-bottom:1px solid #ccc;}
 }
+
+/* ==================== ÍCONES SVG ==================== */
+.ico{
+  display:inline-block;
+  width:1em;
+  height:1em;
+  vertical-align:-0.125em;
+  flex-shrink:0;
+}
+.trust-item .ico{color:var(--orange);}
+.drawer-link .ico{color:var(--orange);margin-right:9px;vertical-align:-0.15em;}
+.service-icon .ico{color:var(--orange);}
+.ct-icon .ico{color:var(--orange);}
+.about-value-icon .ico{color:var(--orange);}
+.acesso-equipe .ico{color:var(--orange);margin-right:5px;}
+.hero-badge .ico{color:var(--orange-2);margin-right:5px;}
+
+/* ==================== ÍCONES SVG ==================== */
+.ico{
+  display:inline-block;
+  width:1em;
+  height:1em;
+  vertical-align:-0.125em;
+  flex-shrink:0;
+}
+.trust-item .ico{color:var(--orange);}
+.hero-badge .ico{color:var(--orange-2);margin-right:6px;}
+.drawer-link .ico{color:var(--orange);margin-right:9px;vertical-align:-0.15em;}
+.btn-primary .ico,.btn-outline-dark .ico,.btn-google .ico,.btn-instagram .ico{margin-right:8px;}
+.acesso-equipe .ico{color:var(--orange);margin-right:5px;}
+.service-icon .ico,.ct-icon .ico,.about-value-icon .ico,.why-icon .ico,
+.post-sale-icon .ico,.m3d-duo-ico .ico,.m3d-aviso-ico .ico{color:var(--orange);}
+.m3d-faixa-rodada .ico{color:var(--orange);margin-right:5px;vertical-align:-0.15em;}

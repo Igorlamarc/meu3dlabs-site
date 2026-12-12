@@ -707,8 +707,14 @@ function montarDestaquePromo(){
   bloco.setAttribute('aria-label','Oferta em destaque: '+melhor.nome);
   bloco.innerHTML=html;
   bloco.onclick=function(){location.href=urlProduto(melhor.slug);};
-  var alvo=document.querySelector('.hero .container')||document.querySelector('.hero-loja .container');
-  if(alvo){alvo.appendChild(bloco);}
+var alvo=document.getElementById('produtos');
+if(alvo&&alvo.parentNode){
+  var wrapDp=document.createElement('div');
+  wrapDp.className='container';
+  wrapDp.style.paddingTop='28px';
+  wrapDp.appendChild(bloco);
+  alvo.parentNode.insertBefore(wrapDp,alvo);
+}
   if(window.__m3lRegistrarVideos)window.__m3lRegistrarVideos(bloco);
 }
 /* ===== Continue de onde parou ===== */
@@ -728,7 +734,7 @@ function montarVistos(){
   bloco.className='fn-strip';
   bloco.id='faixaVistos';
   bloco.style.display='block';
-  bloco.innerHTML='<div class="fn-head"><span class="fn-tag">HISTÓRICO</span><h2 class="fn-title">👀 Continue de onde parou</h2>'
+  bloco.innerHTML='<div class="fn-head"><span class="fn-tag">HISTÓRICO</span><h2 class="fn-title">Continue de onde parou</h2>'
     +'<div class="fn-arrows"><button class="fn-arrow" onclick="vistosScroll(-1)" aria-label="Anterior">‹</button><button class="fn-arrow" onclick="vistosScroll(1)" aria-label="Próximo">›</button></div></div>'
     +'<div class="fn-track" id="vistosTrack"></div>';
   var tr=bloco.querySelector('#vistosTrack');
@@ -744,8 +750,14 @@ function montarVistos(){
       +'<span class="m3l-vpreco">'+(promo?'R$ '+precoLabel(x.precoPromo):'R$ '+precoLabel(rp))+'</span>';
     tr.appendChild(a);
   });
-  var alvo=document.querySelector('.cat-visual-wrap .container')||document.querySelector('.hero .container')||document.querySelector('.hero-loja .container');
-  if(alvo)alvo.appendChild(bloco);
+var alvoV=document.getElementById('produtos');
+if(alvoV&&alvoV.parentNode){
+  var wrapV=document.createElement('div');
+  wrapV.className='container';
+  wrapV.style.paddingTop='28px';
+  wrapV.appendChild(bloco);
+  alvoV.parentNode.insertBefore(wrapV,alvoV);
+}
   if(window.__m3lRegistrarVideos)window.__m3lRegistrarVideos(bloco);
 }
 function vistosScroll(dir){

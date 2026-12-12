@@ -8,7 +8,8 @@
 <meta property="og:title" content="Meu 3D Labs | Loja — Peças 3D Prontas para Entrega">
 <meta property="og:description" content="Peças 3D prontas para entrega, com preço fixo, Pix com 5% OFF e cartão em até 12x. Frete para todo o Brasil.">
 <meta property="og:image" content="https://meu3dlabs.com.br/img/logo/logo.png">
-<meta property="og:url" content="https://meu3dlabs.com.br/loja">
+<meta property="og:url" content="https://meu3dlabs.com.br/loja.html">
+<link rel="canonical" href="https://meu3dlabs.com.br/loja.html">
 <meta property="og:site_name" content="Meu 3D Labs">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://meu3dlabs.com.br/img/logo/logo.png">
@@ -21,7 +22,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 <link rel="stylesheet" href="loja.css">
 <style>
   /* ===== Título da loja (H1) ===== */
@@ -50,6 +50,43 @@
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/>
+    <path d="M13 6v12"/>
+  </symbol>
+  <symbol id="i-coracao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20s-7-4.6-7-9.3A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.7C19 15.4 12 20 12 20z"/>
+  </symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    <path d="M9 22V12h6v10"/>
+  </symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/>
+  </symbol>
+  <symbol id="i-caminhao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 4h11v11H1z"/><path d="M12 8h4l4 4v3h-8z"/>
+    <circle cx="5.5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+  </symbol>
+  <symbol id="i-carrinho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+    <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>
+  </symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+    <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+  </symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+  </symbol>
+  <symbol id="i-conversa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/>
+    <path d="M9 11h.01M13 11h.01M17 11h.01"/>
+  </symbol>
+</svg>
+
 <!-- ==================== HEADER ==================== -->
 <header>
   <div class="container header-inner">
@@ -72,7 +109,7 @@
 </header>
 <!-- ==================== FAIXA CUPOM ==================== -->
 <div class="cupom-faixa" onclick="abrirCadastroBanner()" role="button" aria-label="Cadastre-se e ganhe 10% OFF na primeira compra">
-  🎁 Cadastre-se grátis e ganhe <b>10% OFF</b> na primeira compra <span class="cupom-faixa-acao">Criar conta →</span>
+  <svg class="ico"><use href="#i-ticket"/></svg> Cadastre-se grátis e ganhe <b>10% OFF</b> na primeira compra <span class="cupom-faixa-acao">Criar conta →</span>
 </div>
 <!-- ==================== BANNER CAMPANHAS ==================== -->
 <div class="bnr-carousel" id="bnrCarousel">
@@ -124,7 +161,7 @@
         <h4>Categorias</h4>
         <div class="cat-lista" id="catLista">
       <button class="cat-btn active" data-cat="todos" onclick="selecionarCategoria(this)">Todos os produtos <span class="qtd" id="qtdTodos"></span></button>
-<button class="cat-btn" data-cat="favoritos" onclick="selecionarCategoria(this)">❤️ Favoritos <span class="qtd" id="qtdFavoritos"></span></button>
+<button class="cat-btn" data-cat="favoritos" onclick="selecionarCategoria(this)"><svg class="ico"><use href="#i-coracao"/></svg> Favoritos <span class="qtd" id="qtdFavoritos"></span></button>
 <button class="cat-btn" data-cat="chaveiros" onclick="selecionarCategoria(this)">Chaveiros <span class="qtd" id="qtdChaveiros"></span></button>
 <button class="cat-btn" data-cat="religiosos" onclick="selecionarCategoria(this)">Religiosos <span class="qtd" id="qtdReligiosos"></span></button>
 <button class="cat-btn" data-cat="decoracao" onclick="selecionarCategoria(this)">Decoração <span class="qtd" id="qtdDecoracao"></span></button>
@@ -173,7 +210,7 @@
       <div class="toolbar-produtos" id="toolbarProdutos">
         <div class="toolbar-linha1">
           <span class="contagem"><strong id="contagem">0</strong> produtos encontrados</span>
-          <input type="text" class="busca-loja" id="buscaLoja" placeholder="🔍 Buscar por nome..." oninput="buscarProdutos()">
+          <input type="text" class="busca-loja" id="buscaLoja" placeholder="Buscar por nome..." oninput="buscarProdutos()">
           <div class="barra-direita">
             <button class="btn-filtros" onclick="abrirFiltros()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v2H3zM7 11h10v2H7zM11 17h2v2h-2z"/></svg>
@@ -258,19 +295,19 @@
     </div>
     <div class="entrega-cards">
       <div class="entrega-card">
-        <div class="entrega-card-ico">🏠</div>
+        <div class="entrega-card-ico"><svg class="ico"><use href="#i-casa"/></svg></div>
         <h3>Retirada em Nilópolis/RJ</h3>
         <p>Sem custo de envio. Combinamos horário e local por WhatsApp.</p>
         <span class="entrega-tag">Grátis</span>
       </div>
       <div class="entrega-card">
-        <div class="entrega-card-ico">⚡</div>
+        <div class="entrega-card-ico"><svg class="ico"><use href="#i-zap"/></svg></div>
         <h3>Uber Flash (somente RJ)</h3>
         <p>Envio rápido no mesmo dia ou em poucas horas, com entrega por conta do cliente.</p>
         <span class="entrega-tag entrega-tag-fast">Mais rápido</span>
       </div>
       <div class="entrega-card">
-        <div class="entrega-card-ico">🚚</div>
+        <div class="entrega-card-ico"><svg class="ico"><use href="#i-caminhao"/></svg></div>
         <h3>Correios — todo o Brasil</h3>
         <p>Consultamos frete e prazo antes de confirmar. Enviamos com rastreio.</p>
         <span class="entrega-tag entrega-tag-brasil">Todo o país</span>
@@ -290,12 +327,12 @@
 <div class="cart-overlay" id="cartOverlay" onclick="fecharCarrinho()"></div>
 <div class="cart-drawer" id="cartDrawer">
   <div class="cart-header">
-    <h3>🛒 Seu carrinho</h3>
+    <h3><svg class="ico"><use href="#i-carrinho"/></svg> Seu carrinho</h3>
     <button class="cart-close" onclick="fecharCarrinho()" aria-label="Fechar carrinho">✕</button>
   </div>
   <div class="cart-body" id="cartBody">
     <div class="cart-vazio">
-      <div class="cv-icon">🛒</div>
+      <div class="cv-icon"><svg class="ico"><use href="#i-carrinho"/></svg></div>
       <p>Seu carrinho está vazio.</p>
       <p style="font-size:13px;margin-top:6px;">Adicione peças da loja para começar.</p>
     </div>
@@ -325,13 +362,13 @@
     </div>
     <div>
       <h4>Navegação</h4>
-      <a href="index.html">🏠 Início</a>
-      <a href="acompanhar.html">📦 Acompanhar pedido</a>
-      <a href="avaliacoes.html">⭐ Avaliações</a>
+      <a href="index.html"><svg class="ico"><use href="#i-casa"/></svg> Início</a>
+      <a href="acompanhar.html"><svg class="ico"><use href="#i-caixa"/></svg> Acompanhar pedido</a>
+      <a href="avaliacoes.html"><svg class="ico"><use href="#i-estrela"/></svg> Avaliações</a>
     </div>
     <div>
       <h4>Atendimento</h4>
-      <a href="https://wa.me/5521966594803" target="_blank">💬 WhatsApp (21) 96659-4803</a>
+      <a href="https://wa.me/5521966594803" target="_blank"><svg class="ico"><use href="#i-conversa"/></svg> WhatsApp (21) 96659-4803</a>
       <p>Nilópolis · Rio de Janeiro · RJ</p>
     </div>
   </div>
@@ -347,18 +384,17 @@
     <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5 14.2c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg>
   </a>
 </div>
+
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+
 <!-- ==================== SCRIPTS ==================== -->
+ <script src="loja-lazy.js"></script>
 <script src="loja-base.js"></script>
 <script src="loja-carrinho.js"></script>
 <script src="loja-vitrine.js"></script>
 <script src="loja-checkout.js"></script>
 <script src="loja-pedido.js"></script>
-<script src="https://sdk.mercadopago.com/js/v2"></script>
 <script src="loja-pagamento.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="loja-login.js"></script>
 <div class="produto-overlay" id="produtoOverlay">
   <div class="produto-modal">
     <button class="pm-close" onclick="fecharModalProduto()" aria-label="Fechar">✕</button>

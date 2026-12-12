@@ -1776,7 +1776,8 @@ function blocoInputsAgendamento(p) {
 
 function montarMensagemStatus(nome, id, status, extras) {
   var primeiroNome = (nome || '').trim().split(' ')[0] || 'Cliente';
-  var qtdProd = (extras && parseInt(extras.qtdProducao, 10) > 0) ? parseInt(extras.qtdProducao, 10) : 0;
+  var _qp = (extras && (extras.qtdProducao !== undefined ? extras.qtdProducao : extras.qtd_producao)) || 0;
+  var qtdProd = parseInt(_qp, 10) > 0 ? parseInt(_qp, 10) : 0;
   var qtdSep  = (extras && extras.separadas !== undefined) ? (parseInt(extras.separadas, 10) || 0) : 0;
   var msgProducao = (function () {
     if (!qtdProd) {
@@ -2462,7 +2463,7 @@ function selecionarStatusEncomenda(statusId) {
     if (!encAtual || !encAcao) return;
     var idAtual = encAtual.id;
     var acao = encAcao;
-
+    var dadosAg = null;
     if (acao === 'producao-itens') {
       var elQ = document.getElementById('encQtdProducao');
       var nQ = elQ ? parseInt(elQ.value, 10) : 0;
@@ -2471,10 +2472,11 @@ function selecionarStatusEncomenda(statusId) {
         if (elQ) elQ.focus();
         return;
       }
-      dadosAg = { qtd_producao: nQ };
+      dadosAg = {
+        qtd_producao: nQ,
+        separadas: Math.max(0, ((window.__encProd && window.__encProd.total) || 0) - nQ)
+      };
     }
-
-    var dadosAg = null;
 
     if (acao === 'agendado') {
       var elData = document.getElementById('encDataAg');

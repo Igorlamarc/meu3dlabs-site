@@ -125,6 +125,31 @@
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="12" height="12" rx="2"/>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </symbol>
+  <symbol id="i-conversa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/>
+    <path d="M9 11h.01M13 11h.01M17 11h.01"/>
+  </symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>
+  </symbol>
+  <symbol id="i-sacola" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+    <path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+  </symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+    <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+  </symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+  </symbol>
+</svg>
+
 <!-- ==================== HEADER ==================== -->
 <header>
   <div class="container header-inner">
@@ -170,7 +195,7 @@
         <div class="status-num">
           <span class="hash">#</span>
           <span id="sNumero">M3D-000000</span>
-          <button class="btn-copiar" onclick="copiarNumero()" title="Copiar número do pedido">📋 Copiar</button>
+          <button class="btn-copiar" onclick="copiarNumero()" title="Copiar número do pedido"><svg class="ico"><use href="#i-copiar"/></svg> Copiar</button>
         </div>
         <div class="status-pill" id="statusPill">Consultando…</div>
       </div>
@@ -192,7 +217,7 @@
 
       <div class="acoes">
         <a class="btn btn-wa" id="btnZap" href="https://wa.me/5521966594803" target="_blank" rel="noopener">
-          💬 Falar no WhatsApp
+          <svg class="ico"><use href="#i-conversa"/></svg> Falar no WhatsApp
         </a>
       </div>
 
@@ -212,7 +237,7 @@
       <h2>Precisa de ajuda?</h2>
       <p>Chame a gente no WhatsApp com o número do pedido e confirmamos o status na hora. Atendimento rápido, sem enrolação.</p>
       <a class="btn btn-wa" href="https://wa.me/5521966594803?text=Ol%C3%A1!%20Quero%20acompanhar%20meu%20pedido." target="_blank" rel="noopener">
-        💬 Falar com a Meu 3D Labs
+        <svg class="ico"><use href="#i-conversa"/></svg> Falar com a Meu 3D Labs
       </a>
     </div>
   </div>
@@ -227,14 +252,14 @@
     </div>
     <div>
       <h4>Navegação</h4>
-      <a href="index.html">🏠 Início</a>
-      <a href="loja.html">🛍️ Loja</a>
-      <a href="acompanhar.html">📦 Acompanhar pedido</a>
-      <a href="avaliacoes.html">⭐ Avaliações</a>
+      <a href="index.html"><svg class="ico"><use href="#i-casa"/></svg> Início</a>
+      <a href="loja.html"><svg class="ico"><use href="#i-sacola"/></svg> Loja</a>
+      <a href="acompanhar.html"><svg class="ico"><use href="#i-caixa"/></svg> Acompanhar pedido</a>
+      <a href="avaliacoes.html"><svg class="ico"><use href="#i-estrela"/></svg> Avaliações</a>
     </div>
     <div>
       <h4>Atendimento</h4>
-      <a href="https://wa.me/5521966594803" target="_blank" rel="noopener">💬 WhatsApp (21) 96659-4803</a>
+      <a href="https://wa.me/5521966594803" target="_blank" rel="noopener"><svg class="ico"><use href="#i-conversa"/></svg> WhatsApp (21) 96659-4803</a>
       <p>Nilópolis · Rio de Janeiro · RJ</p>
     </div>
   </div>

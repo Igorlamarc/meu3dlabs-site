@@ -435,10 +435,110 @@ html,body{overflow-x:hidden;max-width:100%;}
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
   .btn:hover,.rel-card:hover,.vistos-card:hover,.step:hover,.sv-card:hover{transform:none;}
 }
+
+/* ==================== ÍCONES SVG ==================== */
+.ico{display:inline-block;width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0;}
+.topbar .ico{margin-right:6px;vertical-align:-0.15em;}
+.p-g-zoom .ico,.p-g-noimg .ico{margin-right:5px;}
+.p-badge .ico{vertical-align:-0.15em;margin-right:2px;}
+.btn .ico{margin-right:3px;}
+.trust-item .ti .ico{color:var(--orange);}
+.trust-item .ti{color:var(--orange);}
+.p-aval .ico{color:#f5b301;}
+.nota-artesanal .ico{color:var(--orange);flex-shrink:0;margin-top:2px;}
+.step .s-ico .ico{color:var(--orange);}
+.erro-box .e-ico .ico{color:#b9c2d2;}
+.sv-card .sv-ico .ico{color:var(--orange);}
+.site-footer a .ico{color:var(--orange);margin-right:7px;vertical-align:-0.15em;}
 </style>
 </head>
 <body>
-<div class="topbar">🚚 Envio para todo o Brasil<span class="tp-sep">·</span><img src="img/logo/cartao.png" alt="Cartão" style="height:13px;vertical-align:-2px;margin-right:5px;">Cartão online em até <b>12x</b><span class="tp-sep">·</span><img src="img/logo/pix.png" alt="Pix" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px;">Pix com <b>5% de desconto</b></div>
+  
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-caminhao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 4h11v11H1z"/><path d="M12 8h4l4 4v3h-8z"/>
+    <circle cx="5.5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+  </symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+    <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+  </symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+  </symbol>
+  <symbol id="i-carrinho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+    <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>
+  </symbol>
+  <symbol id="i-conversa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/>
+    <path d="M9 11h.01M13 11h.01M17 11h.01"/>
+  </symbol>
+  <symbol id="i-compartilhar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/>
+    <path d="M8.1 16.4 15.9 7.6"/>
+  </symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="i-camadas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+  </symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+  </symbol>
+  <symbol id="i-cartao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+  </symbol>
+  <symbol id="i-coracao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20s-7-4.6-7-9.3A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.7C19 15.4 12 20 12 20z"/>
+  </symbol>
+  <symbol id="i-pessoas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="8" r="3.5"/>
+    <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/>
+    <path d="M16.5 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.5a5.5 5.5 0 0 1 4 5.3v1.2"/>
+  </symbol>
+  <symbol id="i-lampada" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18h6M10 21h4"/><path d="M12 2a6 6 0 0 0-3.5 10.9V15h7v-2.1A6 6 0 0 0 12 2z"/>
+  </symbol>
+  <symbol id="i-brilho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+    <path d="m6.3 6.3 2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/>
+  </symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>
+  </symbol>
+  <symbol id="i-jornal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h13v16H4z"/><path d="M17 8h3v10a2 2 0 0 1-2 2h-1"/>
+    <path d="M8 8h5M8 12h5M8 16h5"/>
+  </symbol>
+  <symbol id="i-paleta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7z"/>
+    <circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/>
+  </symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>
+  </symbol>
+</svg>
+  
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-relogio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m4 12.5 5 5L20 6.5"/>
+  </symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8h3l1.5-2h9L18 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+    <circle cx="12" cy="13.5" r="3.5"/>
+  </symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/>
+    <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>
+  </symbol>
+</svg>
+
+  <div class="topbar"><svg class="ico"><use href="#i-caminhao"/></svg> Envio para todo o Brasil<span class="tp-sep">·</span><img src="img/logo/cartao.png" alt="Cartão" style="height:13px;vertical-align:-2px;margin-right:5px;">Cartão online em até <b>12x</b><span class="tp-sep">·</span><img src="img/logo/pix.png" alt="Pix" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px;">Pix com <b>5% de desconto</b></div>
 <header>
   <div class="container header-inner">
     <a href="index.html" class="logo">
@@ -472,10 +572,10 @@ html,body{overflow-x:hidden;max-width:100%;}
         <div class="p-galeria">
           <div class="p-g-main" id="gMain" title="Clique para ampliar">
             <div class="p-g-media" id="gMainMedia"></div>
-            <div class="p-g-noimg" id="gNoImg" hidden>📦</div>
+            <div class="p-g-noimg" id="gNoImg" hidden><svg class="ico" style="width:1em;height:1em"><use href="#i-caixa"/></svg></div>
             <div class="p-selos" id="pSelos"></div>
             <span class="p-g-count" id="gCount" hidden></span>
-            <span class="p-g-zoom">🔍 Ampliar</span>
+            <span class="p-g-zoom"><svg class="ico"><use href="#i-lupa"/></svg> Ampliar</span>
             <button class="p-ver-video" id="btnVerVideo" type="button" onclick="verVideoProduto()" aria-label="Ver vídeo do produto"><span class="pvv-ico">▶</span> Ver vídeo do produto</button>
             <button class="p-nav prev" id="btnPrevFoto" type="button" title="Mídia anterior" aria-label="Mídia anterior" hidden>‹</button>
             <button class="p-nav next" id="btnNextFoto" type="button" title="Próxima mídia" aria-label="Próxima mídia" hidden>›</button>
@@ -496,7 +596,7 @@ html,body{overflow-x:hidden;max-width:100%;}
           <div class="p-cores" id="pCores" hidden>
             <div class="rotulo" id="pCoresRotulo">Cor disponível</div>
             <div id="coresChips"></div>
-            <div class="cores-hint" id="coresHint" hidden>👆 Toque numa cor para ver a peça naquela cor.</div>
+            <div class="cores-hint" id="coresHint" hidden>Toque numa cor para ver a peça naquela cor.</div>
           </div>
           <div class="p-qtd" id="pQtdWrap" hidden>
             <div class="rotulo">Quantidade</div>
@@ -509,15 +609,15 @@ html,body{overflow-x:hidden;max-width:100%;}
           </div>
           <div class="qtd-aviso" id="qtdAviso" hidden></div>
           <div class="p-ctas">
-            <a class="btn btn-comprar" id="btnComprar" href="#">🛒 Comprar</a>
-            <a class="btn btn-wa" id="btnWa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
-            <button class="btn btn-shr" type="button" onclick="compartilharPagina()">🔗 Compartilhar</button>
+            <a class="btn btn-comprar" id="btnComprar" href="#"><svg class="ico"><use href="#i-carrinho"/></svg> Comprar</a>
+            <a class="btn btn-wa" id="btnWa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-conversa"/></svg> WhatsApp</a>
+            <button class="btn btn-shr" type="button" onclick="compartilharPagina()"><svg class="ico"><use href="#i-compartilhar"/></svg> Compartilhar</button>
           </div>
           <div class="p-trust">
-            <div class="trust-item"><span class="ti">🔒</span>Compra segura no site</div>
-            <div class="trust-item"><span class="ti">🖨️</span>Produção artesanal 3D</div>
-            <div class="trust-item"><span class="ti">📦</span>Envio com rastreio</div>
-            <div class="trust-item"><span class="ti">💬</span>Suporte no WhatsApp</div>
+            <div class="trust-item"><span class="ti"><svg class="ico"><use href="#i-cadeado"/></svg></span>Compra segura no site</div>
+            <div class="trust-item"><span class="ti"><svg class="ico"><use href="#i-camadas"/></svg></span>Produção artesanal 3D</div>
+            <div class="trust-item"><span class="ti"><svg class="ico"><use href="#i-caixa"/></svg></span>Envio com rastreio</div>
+            <div class="trust-item"><span class="ti"><svg class="ico"><use href="#i-conversa"/></svg></span>Suporte no WhatsApp</div>
           </div>
           <div class="p-accordion">
             <details class="p-acc" open>
@@ -561,12 +661,12 @@ html,body{overflow-x:hidden;max-width:100%;}
             </details>
           </div>
           <div class="p-aval">
-            <span>⭐ ⭐ ⭐ ⭐ ⭐</span>
+            <span><svg class="ico"><use href="#i-estrela"/></svg> <svg class="ico"><use href="#i-estrela"/></svg> <svg class="ico"><use href="#i-estrela"/></svg> <svg class="ico"><use href="#i-estrela"/></svg> <svg class="ico"><use href="#i-estrela"/></svg></span>
             <span>Satisfação dos nossos clientes: <a href="avaliacoes.html" target="_blank" rel="noopener">ver avaliações →</a></span>
           </div>
           <div class="nota-artesanal">
-            <span>🖨️</span>
-            <span>Peça impressa em 3D artesanalmente, uma a uma. Pequenas variações de acabamento fazem parte do processo e garantem a exclusividade da sua peça.</span>
+            <span><svg class="ico"><use href="#i-camadas"/></svg></span>
+            <span>Peça impressa em 3D, uma a uma. Pequenas variações de acabamento fazem parte do processo e garantem a exclusividade da sua peça.</span>
           </div>
         </div>
       </div>
@@ -587,22 +687,22 @@ html,body{overflow-x:hidden;max-width:100%;}
         <p class="cp-sub">Do clique à entrega, o processo é rápido e transparente:</p>
         <div class="steps">
           <div class="step">
-            <span class="s-num">1</span><span class="s-ico">🛒</span>
+            <span class="s-num">1</span><span class="s-ico"><svg class="ico"><use href="#i-carrinho"/></svg></span>
             <span class="s-tit">Adicione ao carrinho</span>
             <span class="s-txt">Escolha a cor e a quantidade, e finalize seu pedido</span>
           </div>
           <div class="step">
-            <span class="s-num">2</span><span class="s-ico">💳</span>
+            <span class="s-num">2</span><span class="s-ico"><svg class="ico"><use href="#i-cartao"/></svg></span>
             <span class="s-tit">Pague com segurança</span>
             <span class="s-txt">Pix com 5% OFF ou cartão em até 12x</span>
           </div>
           <div class="step">
-            <span class="s-num">3</span><span class="s-ico">🚚</span>
+            <span class="s-num">3</span><span class="s-ico"><svg class="ico"><use href="#i-caminhao"/></svg></span>
             <span class="s-tit">Receba ou retire</span>
             <span class="s-txt">Correios, Uber Flash ou retirada em Nilópolis</span>
           </div>
           <div class="step">
-            <span class="s-num">4</span><span class="s-ico">😊</span>
+            <span class="s-num">4</span><span class="s-ico"><svg class="ico"><use href="#i-coracao"/></svg></span>
             <span class="s-tit">Curta sua peça</span>
             <span class="s-txt">Acompanhe pelo site com seu código de pedido</span>
           </div>
@@ -611,10 +711,10 @@ html,body{overflow-x:hidden;max-width:100%;}
     </div>
     <!-- Erro / não encontrado -->
     <div class="erro-box" id="erroBox" hidden>
-      <div class="e-ico">🔍</div>
+      <div class="e-ico"><svg class="ico" style="width:1em;height:1em"><use href="#i-lupa"/></svg></div>
       <h2>Peça não encontrada</h2>
       <p>Este produto pode ter sido vendido, renomeado ou está temporariamente indisponível.<br>Confira a loja completa — tem novidade toda semana!</p>
-      <a class="btn btn-comprar" href="loja.html">🛒 Ver todas as peças da loja</a>
+      <a class="btn btn-comprar" href="loja.html"><svg class="ico"><use href="#i-carrinho"/></svg> Ver todas as peças da loja</a>
     </div>
   </div>
   <!-- Relacionados -->
@@ -629,7 +729,7 @@ html,body{overflow-x:hidden;max-width:100%;}
   <!-- Vistos recentemente -->
   <section class="vistos-sec" id="vistosSec" hidden>
     <div class="container">
-      <h2>👀 Você viu recentemente</h2>
+      <h2><svg class="ico"><use href="#i-olho"/></svg> Você viu recentemente</h2>
       <p class="rel-sub">As peças que você navegou antes — volte a qualquer uma com um toque.</p>
       <div class="vistos-strip" id="vistosStrip"></div>
     </div>
@@ -641,19 +741,19 @@ html,body{overflow-x:hidden;max-width:100%;}
       <p class="sv-sub">Além da loja pronta entrega, a gente cuida do seu projeto do começo ao fim:</p>
       <div class="sv-grid">
         <a class="sv-card" href="seja-afiliado.html">
-          <span class="sv-ico">🤝</span>
+          <span class="sv-ico"><svg class="ico"><use href="#i-pessoas"/></svg></span>
           <span class="sv-tit">Seja um afiliado</span>
           <span class="sv-txt">Indique nossos produtos e ganhe comissão em cada venda. Divulgue seu código e acompanhe seus resultados.</span>
           <span class="sv-link">Quero ser afiliado →</span>
         </a>
         <a class="sv-card" href="consultoria.html">
-          <span class="sv-ico">💡</span>
+          <span class="sv-ico"><svg class="ico"><use href="#i-lampada"/></svg></span>
           <span class="sv-tit">Consultoria 3D</span>
           <span class="sv-txt">Orientação passo a passo, do design à impressão, para tirar sua ideia do papel.</span>
           <span class="sv-link">Agendar uma conversa →</span>
         </a>
         <a class="sv-card" href="enviar-projeto.html">
-          <span class="sv-ico">✨</span>
+          <span class="sv-ico"><svg class="ico"><use href="#i-brilho"/></svg></span>
           <span class="sv-tit">Peça personalizada</span>
           <span class="sv-txt">Não achou a peça ideal? Mande sua ideia e receba um orçamento sob medida.</span>
           <span class="sv-link">Enviar meu projeto →</span>
@@ -670,20 +770,20 @@ html,body{overflow-x:hidden;max-width:100%;}
     </div>
     <div>
       <h4>Navegação</h4>
-      <a href="index.html">🏠 Início</a>
-      <a href="loja.html">🛒 Loja pronta entrega</a>
-      <a href="acompanhar.html">📦 Acompanhar pedido</a>
-      <a href="avaliacoes.html">⭐ Avaliações</a>
+      <a href="index.html"><svg class="ico"><use href="#i-casa"/></svg> Início</a>
+      <a href="loja.html"><svg class="ico"><use href="#i-carrinho"/></svg> Loja pronta entrega</a>
+      <a href="acompanhar.html"><svg class="ico"><use href="#i-caixa"/></svg> Acompanhar pedido</a>
+      <a href="avaliacoes.html"><svg class="ico"><use href="#i-estrela"/></svg> Avaliações</a>
     </div>
     <div>
       <h4>Serviços</h4>
-      <a href="consultoria.html">💡 Consultoria 3D</a>
-      <a href="enviar-projeto.html">✨ Peça personalizada</a>
-      <a href="blog.html">📰 Blog</a>
+      <a href="consultoria.html"><svg class="ico"><use href="#i-lampada"/></svg> Consultoria 3D</a>
+      <a href="enviar-projeto.html"><svg class="ico"><use href="#i-brilho"/></svg> Peça personalizada</a>
+      <a href="blog.html"><svg class="ico"><use href="#i-jornal"/></svg> Blog</a>
     </div>
     <div>
       <h4>Atendimento</h4>
-      <a href="https://wa.me/5521966594803" target="_blank">💬 WhatsApp (21) 96659-4803</a>
+      <a href="https://wa.me/5521966594803" target="_blank"><svg class="ico"><use href="#i-conversa"/></svg> WhatsApp (21) 96659-4803</a>
       <p>Nilópolis · Rio de Janeiro · RJ</p>
     </div>
   </div>
@@ -699,7 +799,7 @@ html,body{overflow-x:hidden;max-width:100%;}
 <div class="toast" id="toastPagina"></div>
 <div class="p-sticky-buy" id="pStickyBuy">
   <div class="sb-preco"><small id="sbCor">Selecione a cor</small><b id="sbValor">R$ 0,00</b></div>
-  <button class="sb-btn" id="sbBtn" type="button">🛒 Comprar</button>
+  <button class="sb-btn" id="sbBtn" type="button"><svg class="ico"><use href="#i-carrinho"/></svg> Comprar</button>
 </div>
 <a class="wa-float" id="waFloat" href="https://wa.me/5521966594803" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
 <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5 14.2c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg>
@@ -926,23 +1026,146 @@ function verVideoProduto(){
 /* Compartilhar a página atual */
 function compartilharPagina(){
   var url=location.href;
-  function ok(){var t=document.getElementById('toastPagina');t.textContent='🔗 Link copiado! Envie no WhatsApp ou Instagram.';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+  function ok(){var t=document.getElementById('toastPagina');t.innerHTML='<svg class="ico"><use href="#i-link"/></svg> Link copiado! Envie no WhatsApp ou Instagram.';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){var ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);ok();});}
   else{var ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);ok();}
 }
+/* =====================================================================
+   CARREGAMENTO EM DUAS FASES
+   1) Pede SÓ o produto do slug (GET /loja/produtos/:slug).
+   2) Monta a página na hora.
+   3) Em segundo plano, pede o catálogo e preenche só os blocos de
+      "Você também pode gostar" e "Você viu recentemente".
+   Se a rota nova falhar por qualquer motivo — 404, backend fora do ar,
+   rota ainda não publicada — cai no caminho antigo, que baixa a lista
+   inteira e se comporta exatamente como antes.
+   ===================================================================== */
+var API_PROD_ITEM = API_PROD + '/';
+
 function carregar(){
+  var alvo = slugDaURL();
+  if(!alvo){ mostrarErro(); return; }
+
+  fetch(API_PROD_ITEM + encodeURIComponent(alvo), {cache:'no-store'})
+  .then(function(r){
+    if(!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  })
+  .then(function(d){
+    var p = (d && d.produto) ? d.produto : (d && d.slug ? d : null);
+    if(!p || p.ativo === false) throw new Error('sem-produto');
+    produtoAtual = p;
+    render(p, [p]);        /* primeira dobra no ar, sem esperar o catálogo */
+    hidratarSugestoes();   /* relacionados + vistos, em segundo plano */
+  })
+  .catch(function(){
+    carregarComCatalogo(alvo).catch(function(){ mostrarErro(); });
+  });
+}
+
+/* Caminho antigo, intacto: baixa o catálogo e procura o slug */
+function carregarComCatalogo(alvo){
+  return fetch(API_PROD,{cache:'no-store'})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var lista=Array.isArray(d)?d:(d.produtos||[]);
+    var p=null;
+    for(var i=0;i<lista.length;i++){if(String(lista[i].slug)===String(alvo)&&lista[i].ativo!==false){p=lista[i];break;}}
+    if(!p){ mostrarErro(); return; }
+    produtoAtual=p;
+    render(p,lista);
+  });
+}
+
+function hidratarSugestoes(){
   fetch(API_PROD,{cache:'no-store'})
   .then(function(r){return r.json();})
   .then(function(d){
     var lista=Array.isArray(d)?d:(d.produtos||[]);
-    var alvo=slugDaURL();
-    var p=null;
-    for(var i=0;i<lista.length;i++){if(String(lista[i].slug)===String(alvo)&&lista[i].ativo!==false){p=lista[i];break;}}
-    if(!p){mostrarErro();return;}
-    produtoAtual=p;
-    render(p,lista);
+    if(!Array.isArray(lista) || !lista.length) return;
+    montarRelacionados(lista);
+    montarVistosSugeridos(lista);
   })
-  .catch(function(){mostrarErro();});
+  .catch(function(){});
+}
+
+function montarRelacionados(lista){
+  var p = produtoAtual;
+  if(!p) return;
+  var slug = slugAtual || p.slug;
+  var rel = lista.filter(function(x){
+    return x.ativo!==false && x.slug!==slug && String(x.categoria)===String(p.categoria);
+  });
+  if(rel.length<4){
+    lista.forEach(function(x){
+      if(rel.length>=4) return;
+      if(x.ativo!==false && x.slug!==slug && String(x.categoria)!==String(p.categoria)) rel.push(x);
+    });
+  }
+  rel = rel.slice(0,4);
+  if(!rel.length) return;
+  var rg = document.getElementById('relGrid');
+  if(!rg) return;
+  rg.innerHTML='';
+  rel.forEach(function(x){
+    var rp=parseFloat(x.preco)||0;
+    var rPromo=x.promo&&parseFloat(x.precoPromo)>0&&parseFloat(x.precoPromo)<rp;
+    var img=(x.imagens&&x.imagens[0])?urlLimpa(x.imagens[0]):'';
+    var a=document.createElement('a');
+    a.className='rel-card'; a.href=urlProduto(x.slug);
+    var imgHtml = img
+      ? (ehVideoUrl(img)
+          ? '<video src="'+esc(img)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
+          : '<img src="'+esc(img)+'" alt="'+esc(x.nome)+'" loading="lazy">')
+      : '<span class="rel-noimg"><svg class="ico"><use href="#i-caixa"/></svg></span>';
+    a.innerHTML='<div class="rel-img">'+imgHtml+'</div>'+
+      '<div class="rel-body"><h3>'+esc(x.nome)+'</h3><div class="rel-preco">'+
+      (rPromo?fmt(x.precoPromo):fmt(rp))+
+      (rPromo?' <s style="font-size:11.5px;color:var(--gray);font-weight:500;">'+fmt(rp)+'</s>':'')+
+      '</div></div>';
+    rg.appendChild(a);
+  });
+  document.getElementById('relSec').hidden=false;
+}
+
+function montarVistosSugeridos(lista){
+  var slug = slugAtual || (produtoAtual && produtoAtual.slug) || '';
+  var hist=[];
+  try{hist=JSON.parse(localStorage.getItem('m3d_vistos_recentes')||'[]');}catch(e){hist=[];}
+  if(!Array.isArray(hist)) hist=[];
+  var avus = hist.filter(function(s){ return String(s)!==String(slug); })
+    .map(function(s){
+      for(var i=0;i<lista.length;i++){
+        if(lista[i].ativo!==false && String(lista[i].slug)===String(s)) return lista[i];
+      }
+      return null;
+    })
+    .filter(Boolean)
+    .slice(0,4);
+  if(!avus.length) return;
+  var vs = document.getElementById('vistosStrip');
+  if(!vs) return;
+  vs.innerHTML='';
+  var CLAMP='display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis;word-break:break-word;max-height:31.2px;';
+  avus.forEach(function(x){
+    var vp=parseFloat(x.preco)||0;
+    var vPromo=x.promo&&parseFloat(x.precoPromo)>0&&parseFloat(x.precoPromo)<vp;
+    var vimg=(x.imagens&&x.imagens[0])?urlLimpa(x.imagens[0]):'';
+    var a=document.createElement('a');
+    a.className='vistos-card'; a.href=urlProduto(x.slug);
+    var vHtml = vimg
+      ? (ehVideoUrl(vimg)
+          ? '<video src="'+esc(vimg)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
+          : '<img src="'+esc(vimg)+'" alt="'+esc(x.nome)+'" loading="lazy">')
+      : '<span class="rel-noimg" style="font-size:30px;"><svg class="ico"><use href="#i-caixa"/></svg></span>';
+    a.innerHTML='<div class="vistos-img">'+vHtml+'</div>'+
+      '<div class="vistos-body">'+
+      '<h4 style="'+CLAMP+'">'+esc(x.nome)+'</h4>'+
+      '<div class="vistos-preco">'+(vPromo?fmt(x.precoPromo):fmt(vp))+'</div>'+
+      '</div>';
+    vs.appendChild(a);
+  });
+  document.getElementById('vistosSec').hidden=false;
 }
 function mostrarErro(){
   document.getElementById('carregandoBox').hidden=true;
@@ -1017,12 +1240,12 @@ function atualizarComprar(){
       b.removeAttribute('href');
       b.classList.add('bloqueado');
       b.setAttribute('aria-disabled','true');
-      b.innerHTML='🎨 Escolha uma cor';
+      b.innerHTML='<svg class="ico"><use href="#i-paleta"/></svg> Escolha uma cor';
     }
     if(sb){
       sb.removeAttribute('data-href');
       sb.classList.add('bloqueado');
-      sb.textContent='🎨 Escolha uma cor';
+      sb.innerHTML='<svg class="ico"><use href="#i-paleta"/></svg> Escolha uma cor';
     }
     return;
   }
@@ -1030,19 +1253,19 @@ function atualizarComprar(){
     b.href=href;
     b.classList.remove('bloqueado');
     b.removeAttribute('aria-disabled');
-    b.innerHTML='🛒 Comprar';
+    b.innerHTML='<svg class="ico"><use href="#i-carrinho"/></svg> Comprar';
   }
   if(sb){
     sb.setAttribute('data-href',href);
     sb.classList.remove('bloqueado');
-    sb.textContent='🛒 Comprar';
+    sb.innerHTML='<svg class="ico"><use href="#i-carrinho"/></svg> Comprar';
   }
 }
 /* Balão de aviso + destaque no bloco de cores */
 function avisarEscolhaCor(){
   var t=document.getElementById('toastPagina');
   if(t){
-    t.textContent='🎨 Escolha uma cor para continuar';
+    t.innerHTML='<svg class="ico"><use href="#i-paleta"/></svg> Escolha uma cor para continuar';
     t.classList.add('show');
     clearTimeout(t._tCor);
     t._tCor=setTimeout(function(){t.classList.remove('show');},3200);
@@ -1104,11 +1327,11 @@ function render(p,lista){
   var badges=document.getElementById('pBadges');
   var bh='';
   if(esgotado){
-    bh+='<span class="p-badge ama">⏳ Sob consulta — encomende pelo WhatsApp</span>';
+    bh+='<span class="p-badge ama"><svg class="ico"><use href="#i-relogio"/></svg> Sob consulta — encomende pelo WhatsApp</span>';
   }else{
-    bh+='<span class="p-badge ok">✅ Em estoque</span>';
+    bh+='<span class="p-badge ok"><svg class="ico"><use href="#i-check"/></svg> Em estoque</span>';
   }
-  if(p.destaque)bh+='<span class="p-badge ama">⭐ Destaque da loja</span>';
+  if(p.destaque)bh+='<span class="p-badge ama"><svg class="ico"><use href="#i-estrela"/></svg> Destaque da loja</span>';
   badges.innerHTML=bh;
   /* Preço */
   var preco=parseFloat(p.preco)||0;
@@ -1178,7 +1401,7 @@ function render(p,lista){
     if(!elAviso) return;
     if(pronta<=0){
       elAviso.className='qtd-aviso enc';
-      elAviso.textContent='🖨️ Produção sob encomenda — combinamos o prazo com você pelo WhatsApp.';
+      elAviso.innerHTML='<svg class="ico"><use href="#i-camadas"/></svg> Produção sob encomenda — combinamos o prazo com você pelo WhatsApp.';
       elAviso.hidden=false;
       return;
     }
@@ -1186,10 +1409,10 @@ function render(p,lista){
     elAviso.hidden=false;
     if(producao===0){
       elAviso.className='qtd-aviso';
-      elAviso.textContent='✅ Temos '+pronta+' pronta'+(pronta>1?'s':'')+' entrega — a sua já sai reservada.';
+      elAviso.innerHTML='<svg class="ico"><use href="#i-check"/></svg> Temos '+pronta+' pronta'+(pronta>1?'s':'')+' entrega — a sua já sai reservada.';
     }else{
       elAviso.className='qtd-aviso enc';
-      elAviso.textContent='📦 '+pronta+' pronta'+(pronta>1?'s':'')+' entrega agora + '+producao+' sob encomenda (produção). Combinamos o prazo pelo WhatsApp.';
+      elAviso.innerHTML='<svg class="ico"><use href="#i-caixa"/></svg> '+pronta+' pronta'+(pronta>1?'s':'')+' entrega agora + '+producao+' sob encomenda (produção). Combinamos o prazo pelo WhatsApp.';
     }
   }
   function setQtd(n){
@@ -1247,7 +1470,7 @@ function render(p,lista){
   /* CTAs */
   if(esgotado){
     btnC.style.display='none';
-    btnW.textContent='💬 Quero encomendar esta peça';
+    btnW.innerHTML='<svg class="ico"><use href="#i-conversa"/></svg> Quero encomendar esta peça';
     var msgEnc='Olá! Vi a peça *'+p.nome+'* no site ('+url+') e ela está sem estoque. Quero encomendar uma! 😊';
     btnW.href='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msgEnc);
   }else{
@@ -1277,7 +1500,7 @@ function render(p,lista){
         ? (ehVideoUrl(img)
             ? '<video src="'+esc(img)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
             : '<img src="'+esc(img)+'" alt="'+esc(x.nome)+'" loading="lazy">')
-        : '<span class="rel-noimg">📦</span>';
+        : '<span class="rel-noimg"><svg class="ico"><use href="#i-caixa"/></svg></span>';
       a.innerHTML='<div class="rel-img">'+imgHtml+'</div>'+
         '<div class="rel-body"><h3>'+esc(x.nome)+'</h3><div class="rel-preco">'+(rPromo?fmt(x.precoPromo):fmt(rp))+(rPromo?' <s style="font-size:11.5px;color:var(--gray);font-weight:500;">'+fmt(rp)+'</s>':'')+'</div></div>';
       rg.appendChild(a);
@@ -1303,7 +1526,7 @@ function render(p,lista){
         ? (ehVideoUrl(vimg)
             ? '<video src="'+esc(vimg)+'" muted loop playsinline preload="metadata" disablepictureinpicture></video>'
             : '<img src="'+esc(vimg)+'" alt="'+esc(x.nome)+'" loading="lazy">')
-        : '<span class="rel-noimg" style="font-size:30px;">📦</span>';
+        : '<span class="rel-noimg" style="font-size:30px;"><svg class="ico"><use href="#i-caixa"/></svg></span>';
       a.innerHTML='<div class="vistos-img">'+vHtml+'</div>'+
         '<div class="vistos-body">'+
         '<h4 style="'+CLAMP+'">'+esc(x.nome)+'</h4>'+
@@ -1816,7 +2039,7 @@ document.addEventListener('keydown',function(e){
 
     if(!arr.length){
       h='<div class="aval-vazio">'
-        + '<div class="aval-vazio-ico">⭐</div>'
+        + '<div class="aval-vazio-ico"><svg class="ico" style="width:1em;height:1em"><use href="#i-estrela"/></svg></div>'
         + '<strong>Esta peça ainda não tem avaliação</strong>'
         + '<p>Compre e seja o primeiro a contar como foi. Sua opinião ajuda outros clientes a escolherem com segurança.</p>'
         + '</div>';
@@ -1986,7 +2209,7 @@ document.addEventListener('keydown',function(e){
         + '<button type="button" data-i="'+i+'" aria-label="Remover">×</button></div>';
     });
     if(fotosTemp.length<3){
-      h+='<button type="button" class="aval-foto-btn" id="avalAddFoto">📷<span>Adicionar</span></button>';
+      h+='<button type="button" class="aval-foto-btn" id="avalAddFoto"><svg class="ico" style="width:18px;height:18px"><use href="#i-camera"/></svg><span>Adicionar</span></button>';
     }
     box.innerHTML=h;
     box.querySelectorAll('.aval-foto-mini button').forEach(function(b){
