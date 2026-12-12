@@ -129,21 +129,27 @@
 
 # ============================================================
 # CATEGORIAS — SSR no Render
-# /loja/<slug>  → página de categoria com HTML no servidor
-# /loja         → continua servindo loja.html (a regra exige a barra)
+# Placeholder :slug (e não *): exige um segmento,
+# então /loja NÃO é capturado e cai no loja.html.
 # ============================================================
 [[redirects]]
-  from = "/loja/*"
-  to = "https://meu3dlabs-backend.onrender.com/categoria/:splat"
+  from = "/loja/:slug"
+  to = "https://meu3dlabs-backend.onrender.com/categoria/:slug"
   status = 200
   force = true
 
 # ============================================================
-# BLOG — posts individuais no backend
-# /blog.html continua estático; /blog/<id>/<slug> vai para o SSR
+# BLOG — posts no backend
+# Duas regras explícitas: /blog sozinho continua estático.
 # ============================================================
 [[redirects]]
-  from = "/blog/*"
-  to = "https://meu3dlabs-backend.onrender.com/api/blog/:splat"
+  from = "/blog/:id"
+  to = "https://meu3dlabs-backend.onrender.com/api/blog/:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/blog/:id/:slug"
+  to = "https://meu3dlabs-backend.onrender.com/api/blog/:id/:slug"
   status = 200
   force = true
