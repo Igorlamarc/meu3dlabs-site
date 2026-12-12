@@ -102,7 +102,7 @@
   status = 200
   force = true
 
-# Sitemap gerado pelo backend
+# Sitemap de produtos gerado pelo backend
 [[redirects]]
   from = "/sitemap-produtos.xml"
   to = "https://meu3dlabs-backend.onrender.com/api/sitemap-produtos.xml"
@@ -110,23 +110,10 @@
   force = true
 
 # ============================================================
-# PRODUTOS — SSR no Render (card profissional no WhatsApp)
-# ------------------------------------------------------------
-# Dois formatos de link precisam chegar no SSR:
-#
-#   1. /produto.html?produto=<slug>   ← links atuais do site
-#   2. /produto/<slug>                ← formato novo (URL limpa)
-#
-# O card grande do WhatsApp (banner 1200x630 com preço) só
-# aparece quando a resposta vem do SSR do backend, porque o
-# Facebook não executa JavaScript e lê apenas o HTML cru.
-#
-# Se o backend estiver fora do ar, SOMENTE estas rotas falham.
-# Home, loja.html, admin-* e demais páginas seguem intactas.
+# PRODUTOS — SSR no Render (card do WhatsApp)
 # ============================================================
 
 # 1) Link com query: /produto.html?produto=slug
-#    O parâmetro é capturado e reaproveitado no caminho do SSR.
 [[redirects]]
   from = "/produto.html?produto=:slug"
   to = "https://meu3dlabs-backend.onrender.com/produto/:slug"
@@ -137,5 +124,26 @@
 [[redirects]]
   from = "/produto/*"
   to = "https://meu3dlabs-backend.onrender.com/produto/:splat"
+  status = 200
+  force = true
+
+# ============================================================
+# CATEGORIAS — SSR no Render
+# /loja/<slug>  → página de categoria com HTML no servidor
+# /loja         → continua servindo loja.html (a regra exige a barra)
+# ============================================================
+[[redirects]]
+  from = "/loja/*"
+  to = "https://meu3dlabs-backend.onrender.com/categoria/:splat"
+  status = 200
+  force = true
+
+# ============================================================
+# BLOG — posts individuais no backend
+# /blog.html continua estático; /blog/<id>/<slug> vai para o SSR
+# ============================================================
+[[redirects]]
+  from = "/blog/*"
+  to = "https://meu3dlabs-backend.onrender.com/api/blog/:splat"
   status = 200
   force = true
