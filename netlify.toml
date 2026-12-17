@@ -109,6 +109,13 @@
   status = 200
   force = true
 
+# Feed de produtos para o Google Merchant Center
+[[redirects]]
+  from = "/feed-google.xml"
+  to = "https://meu3dlabs-backend.onrender.com/api/feed-google.xml"
+  status = 200
+  force = true
+
 # ============================================================
 # PRODUTOS — SSR no Render (card do WhatsApp)
 # ============================================================
