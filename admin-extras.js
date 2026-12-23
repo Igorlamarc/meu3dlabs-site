@@ -1066,31 +1066,32 @@ window.salvarEdicao=function(){
 
 /* ---------- 5. HOOK DE STATUS ---------- */
 var _mudarStatusOriginal=null;
-
+var _mudarStatusWrapper=null;
 function instalarHookStatus(){
-  if(_mudarStatusOriginal)return;
   if(typeof window.mudarStatus!=='function')return;
-  _mudarStatusOriginal=window.mudarStatus;
-
-  window.mudarStatus=function(id,novoStatus,extras){
+  if(!_mudarStatusOriginal)_mudarStatusOriginal=window.mudarStatus;
+  if(window.mudarStatus===_mudarStatusWrapper)return;
+  /* Outro arquivo assumiu depois de nós: não reembrulha (evita recursão). */
+  if(window.mudarStatus!==_mudarStatusOriginal)return;
+  var base=_mudarStatusOriginal;
+  _mudarStatusWrapper=function(id,novoStatus,extras){
     var alvo=String(novoStatus||'').toLowerCase();
     var aba=(window.tipoAtivo||'orcamentos');
-
     var pedeValorCompleto =
         (aba==='orcamentos'  && alvo==='aprovado') ||
         (aba==='consultoria' && alvo==='aguardando-pagamento');
-
     var pedeSoValor =
         (aba==='consultoria' && alvo==='consultoria-paga');
-
     if((pedeValorCompleto || pedeSoValor) && typeof window.abrirValorModal==='function'){
       window.abrirValorModal(id,function(){
-        return _mudarStatusOriginal.call(window,id,novoStatus,extras);
+        return base.call(window,id,novoStatus,extras);
       }, pedeSoValor);
       return Promise.resolve();
     }
-    return _mudarStatusOriginal.call(window,id,novoStatus,extras);
+    return base.call(window,id,novoStatus,extras);
   };
+  window.mudarStatus=_mudarStatusWrapper;
+  window.__m3dValorHook=true;
 }
 
 /* ---------- VALOR COM SINAL (valor pago editável) ---------- */
@@ -1687,6 +1688,9 @@ function init(){
   observarTabela();
   aplicarBotoesEditar();
   aplicarColunaValor();
+  /* Tenta de novo depois que os outros scripts terminarem de carregar */
+  setTimeout(instalarHookStatus,600);
+  setTimeout(instalarHookStatus,2000);
 }
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);

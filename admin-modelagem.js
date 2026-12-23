@@ -136,8 +136,25 @@
   }
   function prazoRaw(p) {
     if (!p) return null;
-    return p.prazo || p.prazo_desejado || p.prazoDesejado ||
-           p.data_prazo || p.dataPrazo || p.prazo_entrega || null;
+    /* prazo_desejado é a coluna real; p.prazo vem depois para não mascarar */
+    return p.prazo_desejado || p.prazoDesejado ||
+           p.data_prazo || p.dataPrazo || p.prazo_entrega ||
+           p.prazo || null;
+  }
+  /* O banco devolve snake_case; varios pontos ainda leem camelCase. */
+  function encId(p){ return (p && (p.encomenda_id || p.encomendaId)) || null; }
+  function encNum(p){ return (p && (p.encomenda_numero || p.encomendaNumero)) || null; }
+  function valorOrc(p){
+    if (!p) return 0;
+    var v = (p.valor_orcamento != null) ? p.valor_orcamento
+          : (p.valorOrcamento != null) ? p.valorOrcamento
+          : p.valor;
+    return Number(v) || 0;
+  }
+  function valorPagoMod(p){
+    if (!p) return 0;
+    var v = (p.valor_pago != null) ? p.valor_pago : p.valorPago;
+    return Number(v) || 0;
   }
   function prazoFormatado(p) {
     var raw = prazoRaw(p);
@@ -361,7 +378,7 @@
       var p = lista[i];
       var st = modStatusInfo(p.status);
       var faixa = FAIXAS[p.faixa] || { nome: p.faixa || '—', cor: '' };
-      var valor = p.valorOrcamento || p.valor_orcamento || 0;
+            var valor = valorOrc(p);
       var wa = waLink(p, '');
       var num = modNumero(p);
       var pid = String(p.id);
@@ -403,7 +420,7 @@
         html += '</span>';
       }
 
-      if (p.status === 'pronto' && !p.encomenda_id) {
+            if (p.status === 'pronto' && !encId(p)) {
         html += '<button type="button" class="mod-btn transf" data-mod-transf="' + esc(pid) + '" aria-label="Transferir para encomenda">📦 Encomenda</button>';
       }
 
@@ -750,16 +767,15 @@
     html += modLinha('Observação', p.observacao);
     html += '</div>';
 
-    if (p.valorOrcamento || p.valorPago) {
+    if (valorOrc(p) > 0 || valorPagoMod(p) > 0) {
       html += '<div class="m3d-transf-bloco"><h4>Financeiro</h4>';
-      if (p.valorOrcamento) html += modLinha('Valor do orçamento', brl(p.valorOrcamento));
-      if (p.valorPago) html += modLinha('Valor pago', brl(p.valorPago));
+      if (valorOrc(p) > 0)   html += modLinha('Valor do orçamento', brl(valorOrc(p)));
+      if (valorPagoMod(p) > 0) html += modLinha('Valor pago', brl(valorPagoMod(p)));
       html += '</div>';
     }
-
-    if (p.encomendaId) {
+    if (encId(p)) {
       html += '<div class="m3d-transf-bloco"><h4>Encomenda gerada</h4>' +
-        modLinha('Pedido', p.encomendaNumero || p.encomendaId) + '</div>';
+        modLinha('Pedido', encNum(p) || encId(p)) + '</div>';
     }
 
     corpo.innerHTML = html;
@@ -955,16 +971,24 @@
       html += '</div>';
     }
 
-    if (statusId === 'transferido' && !p.encomendaId) {
+    if (statusId === 'pronto') {
+      html += '<div style="margin:14px 0;padding:14px;background:#f0f6ff;border:2px solid #1f6feb;border-radius:12px;">';
+      html += '<div style="font-size:12px;font-weight:800;color:#0f1e3d;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">📎 Anexar arquivo (STL / 3MF)</div>';
+      html += '<input type="file" id="modArquivosPronto" multiple accept=".stl,.3mf,.obj,.step,.stp,.zip" style="width:100%;font-size:13px;">';
+      html += '<p style="margin:8px 0 0;font-size:12px;color:#8a94a8;line-height:1.5;">';
+      html += 'Até 5 arquivos, 10 MB cada (25 MB no total). Eles vão <b>anexados</b> no e-mail do cliente.';
+      html += '</p></div>';
+    }
+
+    if (statusId === 'transferido' && !encId(p)) {
       html += '<div class="m3d-transf-aviso">' +
         '⚠️ Ao confirmar, será criada uma <b>encomenda</b> com status "Novo", ' +
         'já com os dados do cliente. O registro de modelagem fica marcado como transferido.</div>';
     }
-
-    if (statusId === 'transferido' && p.encomendaId) {
+    if (statusId === 'transferido' && encId(p)) {
       html += '<div class="m3d-transf-aviso">' +
         '✅ Este pedido já foi transferido. Encomenda gerada: <b>' +
-        esc(p.encomendaNumero || p.encomendaId) + '</b></div>';
+        esc(encNum(p) || encId(p)) + '</b></div>';
     }
 
     html += '<div class="mod-status-acoes">';
@@ -1068,7 +1092,54 @@
       dados.valor_pago = valor;
     }
 
+        if (sid === 'pronto') {
+      var inpArq = document.getElementById('modArquivosPronto');
+      var arquivos = (inpArq && inpArq.files) ? Array.prototype.slice.call(inpArq.files) : [];
+      if (arquivos.length) {
+        modEnviarAnexosEStatus(p, arquivos, dados);
+        return;
+      }
+    }
     modSalvar(p.id, dados, 'Status alterado para "' + modStatusInfo(sid).label + '" ✅', sid);
+  }
+
+  /* Envia os anexos e só então grava o status "pronto" */
+  function modEnviarAnexosEStatus(p, arquivos, dados) {
+    var btn = document.getElementById('modAplicar');
+    var textoOriginal = btn ? btn.textContent : 'Confirmar';
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando arquivos…'; }
+    var fd = new FormData();
+    arquivos.forEach(function (a) { fd.append('arquivos', a, a.name); });
+    fetch(API_URL + '/orcamentos/' + encodeURIComponent(p.id) + '/entrega/anexos', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + modToken() },
+      body: fd
+    })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (x) {
+      if (!x.ok) throw new Error((x.d && x.d.error) || 'falha no envio');
+      toast('Arquivo(s) enviados para ' + (x.d.enviadoPara || 'o cliente') + ' ✅');
+      return fetch(API_URL + '/orcamentos/' + encodeURIComponent(p.id), {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + modToken()
+        },
+        body: JSON.stringify(dados)
+      });
+    })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().catch(function () { return {}; });
+    })
+    .then(function () {
+      modFechar('modStatusOverlay');
+      modCarregar(true);
+    })
+    .catch(function (e) {
+      toast('Erro: ' + e.message, 'erro');
+      if (btn) { btn.disabled = false; btn.textContent = textoOriginal; }
+    });
   }
 
   /* ✅ CORRIGIDO: restaura o texto correto do botão em caso de erro */
@@ -1107,12 +1178,13 @@
      09. TRANSFERÊNCIA
      ======================================================================== */
   function modTransferir(p) {
-    if (p.encomendaId) {
+    if (encId(p)) {
       toast('Este pedido já foi transferido', 'erro');
       return;
     }
 
-    var msg = renderMensagem(p, 'transferido', p.valorOrcamento);
+        var valorT = valorOrc(p);
+    var msg = renderMensagem(p, 'transferido', valorT);
 
     var payload = {
       servico: 'encomenda',
@@ -1121,7 +1193,7 @@
       whatsapp: modWhats(p),
       descricao_peca: 'Modelagem 3D aprovada — ' + modNumero(p) + (p.ideia ? ' · ' + p.ideia : ''),
       observacao: 'Transferido da modelagem ' + modNumero(p) +
-        (p.valorOrcamento ? ' · Valor: ' + brl(p.valorOrcamento) : ''),
+                (valorT ? ' · Valor: ' + brl(valorT) : ''),
       mensagem_enviada: msg
     };
 
