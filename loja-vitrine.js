@@ -571,7 +571,8 @@ function renderProdutos(lista){
     html+='<span class="produto-cat">'+escL(labelCategoria(cat))+'</span>';
     html+='<h3><a href="'+urlProduto(p.slug)+'" style="color:inherit;text-decoration:none;">'+escL(p.nome)+'</a></h3>';
     var descVisivel=String(p.descricao||'').split('|')[0].trim();
-    if(descVisivel)html+='<p class="produto-desc">'+escL(descVisivel)+'</p>';
+    /* sempre renderiza: sem este <p>, o flex:1 some e o botão sobe */
+    html+='<p class="produto-desc">'+escL(descVisivel)+'</p>';
     /* CORES: bolinhas clicáveis quando há mais de uma */
     if(cores.length>1){
       html+='<div class="produto-cores-dots">';
@@ -620,7 +621,12 @@ function pedirPeca(slug){
 }
 var produtoSel=null;
 function mostrarToast(msg){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2800);}
-function fecharModalProduto(){document.getElementById('produtoOverlay').classList.remove('show');produtoSel=null;}
+function fecharModalProduto(){
+  var ov=document.getElementById('produtoOverlay');
+  if(ov)ov.classList.remove('show');
+  document.body.classList.remove('modal-produto');
+  produtoSel=null;
+}
 function trocarImgModal(idx){
   var pmImg=document.querySelector('#produtoModalBody .pm-img');
   if(!pmImg||!produtoSel)return;
@@ -645,7 +651,8 @@ function abrirModalProduto(slug){
   html+='<h3 style="font-size:20px;color:var(--navy);margin-bottom:8px;">'+escL(p.nome)+'</h3>';
   var selosMod=montarSelos(p);
   if(selosMod)html+='<div class="selos-card" style="position:static;display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:8px;">'+selosMod+'</div>';
-  if(p.descricao)html+='<p class="pm-desc">'+escL(p.descricao)+'</p>';
+  var descModal=String(p.descricao||'').split('|')[0].trim();
+  if(descModal)html+='<p class="pm-desc">'+escL(descModal)+'</p>';
   if(cores.length){
     html+='<div class="pm-cores"><span>Cores:</span>';
     if(cores.length>1&&imgs.length>1){
@@ -668,6 +675,7 @@ function abrirModalProduto(slug){
   document.getElementById('produtoModalBody').innerHTML=html;
   var ovP=document.getElementById('produtoOverlay');
   ovP.classList.add('show');
+    document.body.classList.add('modal-produto');
   ovP.onclick=function(ev){if(ev.target===ovP)fecharModalProduto();};
   if(window.__m3lRegistrarVideos)window.__m3lRegistrarVideos(document.getElementById('produtoModalBody'));
 }
@@ -1029,6 +1037,7 @@ function carregarProdutos(tentarNovamente){
     aplicarFiltrosDaURL();
     aplicarFiltros();
     atualizarCarrinhoUI();
+        if(window.__m3lRestaurarScroll)window.__m3lRestaurarScroll();
     var _slug=slugDaURL();
     var _qp=new URLSearchParams(window.location.search);
     var _irCarrinho=_qp.get('carrinho')==='1';
@@ -1059,6 +1068,63 @@ function carregarProdutos(tentarNovamente){
       +'<button class="btn-comprar" style="margin-top:14px;" onclick="carregarProdutos()">🔄 Tentar novamente</button></div>';
   });
 }
+
+/* =====================================================================
+   VOLTAR DA PÁGINA DO PRODUTO SEM PERDER O LUGAR
+   Salva a posição e os filtros ao clicar num link de produto e devolve
+   tudo quando o cliente volta para a loja. Janela de 2h evita que uma
+   visita nova abra no meio da grade.
+   ===================================================================== */
+(function(){
+  var CHAVE='m3l_scroll_loja';
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest?ev.target.closest('a[href]'):null;
+    if(!a)return;
+    var href=String(a.getAttribute('href')||'');
+    if(href.indexOf('produto.html?produto=')===-1 && href.indexOf('/produto/')===-1)return;
+    try{
+      sessionStorage.setItem(CHAVE, JSON.stringify({
+        y: window.scrollY||window.pageYOffset||0,
+        cats: (typeof categoriasAtivas!=='undefined')?categoriasAtivas:[],
+        busca: (typeof buscaAtiva!=='undefined')?buscaAtiva:'',
+        cores: (typeof coresAtivas!=='undefined')?coresAtivas:[],
+        ts: Date.now()
+      }));
+    }catch(e){}
+  },true);
+  window.__m3lRestaurarScroll=function(){
+    var raw='';
+    try{ raw=sessionStorage.getItem(CHAVE)||''; }catch(e){ raw=''; }
+    if(!raw)return;
+    var d=null;
+    try{ d=JSON.parse(raw); }catch(e){ d=null; }
+    try{ sessionStorage.removeItem(CHAVE); }catch(e){}
+    if(!d||!d.ts)return;
+    if(Date.now()-d.ts > 2*60*60*1000) return;
+    /* URL com produto, carrinho ou categoria tem precedência sobre o histórico */
+    var qp=null;
+    try{ qp=new URLSearchParams(location.search); }catch(e){ qp=null; }
+    if(qp){
+      if(qp.get('produto')||qp.get('slug')||qp.get('carrinho')==='1') return;
+      if(qp.get('cat')||qp.get('categoria')) return;
+    }
+    if(Array.isArray(d.cats)&&d.cats.length) categoriasAtivas=d.cats;
+    if(typeof d.busca==='string'&&d.busca){
+      buscaAtiva=d.busca;
+      var bi=document.getElementById('buscaLoja'); if(bi)bi.value=d.busca;
+      var th=document.getElementById('topBuscaInput'); if(th)th.value=d.busca;
+    }
+    if(Array.isArray(d.cores)) coresAtivas=d.cores;
+    try{ if(typeof sincronizarAtivosUI==='function') sincronizarAtivosUI(); }catch(e){}
+    try{ if(typeof renderFiltroCores==='function') renderFiltroCores(); }catch(e){}
+    try{ if(typeof aplicarFiltros==='function') aplicarFiltros(); }catch(e){}
+    var y=parseFloat(d.y)||0;
+    if(y>2){
+      setTimeout(function(){ try{ window.scrollTo(0,y); }catch(e){} },80);
+    }
+  };
+})();
+
 /* ================= FILTROS ================= */
 var categoriasAtivas = ['todos'];
 var buscaAtiva = '';

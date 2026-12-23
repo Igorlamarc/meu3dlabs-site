@@ -564,6 +564,8 @@ function sair() {
 function iniciar() {
   carregarPedidos();
   setInterval(carregarPedidosSilencioso, 30000);
+  /* Atualiza só o texto dos contadores, sem redesenhar a tabela */
+  setInterval(atualizarContadoresPrazo, 30000);
 }
 
 /* ===== 7. CARREGAMENTO DE DADOS ===== */
@@ -700,6 +702,50 @@ function badgeUrgencia(p) {
   if (u.indexOf('muito') !== -1) return '<div><span class="urg-badge urg-vermelho">● Muito urgente</span></div>';
   if (u.indexOf('moder') !== -1 || u.indexOf('média') !== -1 || u.indexOf('media') !== -1) return '<div><span class="urg-badge urg-amarelo">● Urgência moderada</span></div>';
   return '<div><span class="urg-badge urg-verde">● Sem urgência</span></div>';
+}
+
+/* ===== CONTADOR REGRESSIVO DE PRAZO =====
+   O prazo é um dia inteiro: conta até 23:59:59 da data combinada. */
+function prazoLimite(p) {
+  if (!p || !p.prazo_desejado) return null;
+  var m = String(p.prazo_desejado).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  var d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T23:59:59');
+  if (isNaN(d.getTime())) return null;
+  return d.getTime();
+}
+function textoContador(limite) {
+  if (!limite) return '';
+  var t = limite - Date.now();
+  var neg = t < 0;
+  t = Math.abs(t);
+  var dias = Math.floor(t / 86400000);
+  var horas = Math.floor((t % 86400000) / 3600000);
+  var mins = Math.floor((t % 3600000) / 60000);
+  var txt;
+  if (dias >= 1) txt = dias + 'd ' + horas + 'h';
+  else if (horas >= 1) txt = horas + 'h ' + mins + 'min';
+  else txt = mins + 'min';
+  return neg ? ('atrasado · ' + txt) : ('faltam ' + txt);
+}
+function contadorHtml(p) {
+  var lim = prazoLimite(p);
+  if (!lim) return '';
+  var c = classePrazo(p);
+  if (c === 'azul' || c === 'x') return '';
+  var cls = c === 'atrasado' ? 'c-atrasado'
+          : c === 'hoje'     ? 'c-hoje'
+          : c === 'amarelo'  ? 'c-amarelo'
+          : 'c-verde';
+  return '<span class="prazo-contador ' + cls + '" data-limite="' + lim + '">'
+    + textoContador(lim) + '</span>';
+}
+function atualizarContadoresPrazo() {
+  var els = document.querySelectorAll('.prazo-contador[data-limite]');
+  for (var i = 0; i < els.length; i++) {
+    var lim = parseInt(els[i].getAttribute('data-limite'), 10);
+    if (lim) els[i].textContent = textoContador(lim);
+  }
 }
 
 function badgePrazo(p) {
@@ -901,12 +947,20 @@ function ordenarListas() {
   }
 
   orcamentos.sort(function(a, b) {
-    var aNovo = novosSet[String(a.id)] ? 0 : 1;
-    var bNovo = novosSet[String(b.id)] ? 0 : 1;
-    if (aNovo !== bNovo) return aNovo - bNovo;
+    /* 1) prazo crítico manda em tudo — atrasado, depois vence hoje */
     var pa = prioridadePrazo(a);
     var pb = prioridadePrazo(b);
     if (pa !== pb) return pa - pb;
+    /* 2) dentro da mesma faixa, o recém-chegado aparece primeiro */
+    var aNovo = novosSet[String(a.id)] ? 0 : 1;
+    var bNovo = novosSet[String(b.id)] ? 0 : 1;
+    if (aNovo !== bNovo) return aNovo - bNovo;
+    /* 3) depois, o prazo mais próximo. Sem prazo vai para o fim. */
+    var la = prazoLimite(a);
+    var lb = prazoLimite(b);
+    if (la !== null && lb === null) return -1;
+    if (la === null && lb !== null) return 1;
+    if (la !== null && lb !== null && la !== lb) return la - lb;
     var ta = a.created_at ? new Date(a.created_at).getTime() : 0;
     var tb = b.created_at ? new Date(b.created_at).getTime() : 0;
     return ta - tb;
@@ -1069,7 +1123,9 @@ function aplicarFiltros() {
     var classeTr = classePrazoLinha === 'atrasado' ? ' class="tr-atrasado' + (ehNovo ? ' row-novo' : '') + '"' : (classePrazoLinha === 'hoje' ? ' class="tr-hoje' + (ehNovo ? ' row-novo' : '') + '"' : (ehNovo ? ' class="row-novo"' : ''));
 
     var celulaPrazo = tipoAtivo !== 'loja'
-      ? '<td>' + badgePrazo(p) + (p.prazo_desejado ? '<div style="font-size:11px;color:var(--gray);margin-top:3px;">' + normalizarData(p.prazo_desejado) + '</div>' : '') + '</td>'
+      ? '<td>' + badgePrazo(p) + (p.prazo_desejado
+          ? '<div style="font-size:11px;color:var(--gray);margin-top:3px;">' + normalizarData(p.prazo_desejado) + '</div>' + contadorHtml(p)
+          : '') + '</td>'
       : '';
 
     html += '<tr' + classeTr + '>' +

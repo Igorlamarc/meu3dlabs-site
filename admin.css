@@ -745,3 +745,24 @@ body.dark .vm-item{background:#16203a;border-color:#2a3a5c;}
 body.dark .vm-item img,
 body.dark .vm-item-noimg{background:#0d1424;border-color:#2a3a5c;}
 body.dark .vm-item-nome{color:#e6ecf7;}
+
+/* ===== 28. CONTADOR REGRESSIVO DE PRAZO ===== */
+.prazo-contador{
+  display:block;
+  margin-top:4px;
+  font-size:11.5px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.2px;
+  color:var(--gray);
+  white-space:nowrap;
+}
+.prazo-contador.c-verde{color:#1a7f43;}
+.prazo-contador.c-amarelo{color:#92600a;}
+.prazo-contador.c-hoje{color:#b3202e;}
+.prazo-contador.c-atrasado{color:#b3202e;animation:blink 1.5s infinite;}
+body.dark .prazo-contador{color:#9aa8c7;}
+body.dark .prazo-contador.c-verde{color:#4ade80;}
+body.dark .prazo-contador.c-amarelo{color:#fbbf24;}
+body.dark .prazo-contador.c-hoje,
+body.dark .prazo-contador.c-atrasado{color:#f87171;}

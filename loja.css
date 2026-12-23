@@ -2325,3 +2325,8 @@ header{
 .cart-header h3 .ico{margin-right:8px;vertical-align:-0.15em;}
 .loja-footer a .ico{margin-right:7px;vertical-align:-0.15em;color:var(--orange);}
 
+/* ===== MODAL DO PRODUTO: acima dos flutuantes + bolinhas clicáveis ===== */
+.produto-overlay{z-index:99996;}
+body.modal-produto .float-stack{display:none !important;}
+body.modal-produto .m3l-boasvindas{display:none !important;}
+.produto-cores-dots .core-dot{cursor:pointer;}
