@@ -1,7 +1,7 @@
 /* Service worker do painel: network-first (nunca serve versão velha),
    cache só como fallback offline. API do backend NUNCA é cacheada. */
 
-var CACHE = 'm3d-admin-v5';
+var CACHE = 'm3d-admin-v6';
 
 /* Precache tolerante: um arquivo ausente NÃO derruba a instalação */
 var ASSETS = [
@@ -18,6 +18,8 @@ var ASSETS = [
   'admin-unify.js',
   'admin-mobile.js',
   'admin-orcamento-card.js',
+  'admin-entrega.js',
+  'admin-nota.js',
   'admin-loja.html',
   'admin-loja.css',
   'admin-loja.js',

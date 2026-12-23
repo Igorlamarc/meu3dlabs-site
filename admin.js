@@ -1063,7 +1063,7 @@ function aplicarFiltros() {
       else { verHtml = { html: imgDestaque + verHtml.html, txt: verHtml.txt }; }
     }
 
-    var verBtn = montarBotaoVerMais(verTitulo, verMeta, verTxt, verHtml, waLink);
+        var verBtn = montarBotaoVerMais(verTitulo, verMeta, verTxt, verHtml, waLink, p.id);
 
     var classePrazoLinha = tipoAtivo !== 'loja' ? classePrazo(p) : null;
     var classeTr = classePrazoLinha === 'atrasado' ? ' class="tr-atrasado' + (ehNovo ? ' row-novo' : '') + '"' : (classePrazoLinha === 'hoje' ? ' class="tr-hoje' + (ehNovo ? ' row-novo' : '') + '"' : (ehNovo ? ' class="row-novo"' : ''));
@@ -1303,13 +1303,14 @@ function fecharBanner() {
 }
 
 /* ===== 12. VER DETALHES (MODAL) ===== */
-function montarBotaoVerMais(titulo, meta, texto, html, wa) {
+function montarBotaoVerMais(titulo, meta, texto, html, wa, idPedido) {
   verCache[verSeq] = {
     t: titulo == null ? '' : String(titulo),
     m: meta == null ? '' : String(meta),
     x: texto == null ? '' : String(texto),
     h: html || '',
-    w: wa || ''
+    w: wa || '',
+    i: idPedido || null
   };
   var i = verSeq;
   verSeq++;
@@ -1327,8 +1328,67 @@ function abrirVerMais(i) {
   var link = document.getElementById('vmWa');
   if (d.w) { link.href = d.w; link.style.display = ''; }
   else { link.style.display = 'none'; }
+    /* Histórico de e-mails — só para orçamentos/encomendas */
+  var evBox = document.getElementById('vmEventos');
+  if (!evBox) {
+    evBox = document.createElement('div');
+    evBox.id = 'vmEventos';
+    evBox.style.marginTop = '18px';
+    var elTxt = document.getElementById('vmTexto');
+    elTxt.parentNode.insertBefore(evBox, elTxt.nextSibling);
+  }
+  evBox.innerHTML = '';
+  if (d.i && tipoAtivo !== 'loja') {
+    var btnEv = document.createElement('button');
+    btnEv.type = 'button';
+    btnEv.className = 'ver-mais-btn';
+    btnEv.textContent = '📧 Ver e-mails enviados ao cliente';
+    btnEv.onclick = function () { carregarEventosPedido(d.i); };
+    evBox.appendChild(btnEv);
+  }
+
   document.getElementById('verOverlay').classList.add('show');
 }
+
+/* Busca o histórico de e-mails do pedido e mostra no modal */
+function carregarEventosPedido(id) {
+  var box = document.getElementById('vmEventos');
+  if (!box || !id) return;
+  box.innerHTML = '<div style="font-size:12px;color:#8a94a8;padding:10px 0;">Carregando histórico…</div>';
+  fetch(API_URL + '/orcamentos/' + id + '/eventos', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  })
+  .then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function (lista) {
+    if (!lista.length) {
+      box.innerHTML = '<div class="vm-rotulo">E-mails ao cliente</div>'
+        + '<div style="font-size:12.5px;color:#8a94a8;line-height:1.6;padding:4px 0;">Nenhum e-mail registrado para este pedido ainda.</div>';
+      return;
+    }
+    var h = '<div class="vm-rotulo">E-mails ao cliente</div>';
+    lista.forEach(function (ev) {
+      var quando = formatarData(ev.criado_em || ev.created_at || '');
+      var marca = ev.email_enviado ? '✅ enviado' : '⚠️ não enviado';
+      var cor = ev.email_enviado ? '#1d8a4f' : '#c0392b';
+      var obs = ev.email_erro ? ' · ' + escapar(ev.email_erro) : '';
+      h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(15,30,61,.08);font-size:12.5px;">'
+        + '<span style="color:#0f1e3d;font-weight:700;">' + escapar(String(ev.tipo || '—')) + '</span>'
+        + '<span style="color:' + cor + ';font-weight:700;white-space:nowrap;">' + marca + obs + '</span>'
+        + '</div>'
+        + '<div style="font-size:11px;color:#8a94a8;padding:0 0 8px;">' + escapar(quando) + '</div>';
+    });
+    box.innerHTML = h;
+  })
+  .catch(function (e) {
+    box.innerHTML = '<div class="vm-rotulo">E-mails ao cliente</div>'
+      + '<div style="font-size:12.5px;color:#c0392b;">Não foi possível carregar: ' + escapar(e.message) + '</div>';
+  });
+}
+window.carregarEventosPedido = carregarEventosPedido;
+
 
 function fecharVerMais() {
   document.getElementById('verOverlay').classList.remove('show');
