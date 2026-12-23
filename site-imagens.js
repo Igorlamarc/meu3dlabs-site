@@ -14,6 +14,25 @@
   'use strict';
   var API = 'https://meu3dlabs-backend.onrender.com/api/site-imagens';
   var INTERVALO_TROCA = 6000;
+
+  /* Validação de url e link vinda da API — defesa em profundidade */
+  function urlSegura(v) {
+    var s = String(v || '').trim();
+    if (!s || s.length > 600) return '';
+    if (/^\/(?!\/)/.test(s)) return s;
+    if (/^img\//.test(s)) return s;
+    if (/^https:\/\//i.test(s)) return s;
+    return '';
+  }
+  function linkSeguro(v) {
+    var s = String(v || '').trim();
+    if (!s || s.length > 600) return '';
+    if (/^#[\w\-]*$/.test(s)) return s;
+    if (/^\/(?!\/)/.test(s)) return s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return '';
+  }
+
   /* ------------------------------------------------------------
      MAPA: slot → onde encontrar o elemento na página
      tipo 'bg'    → background-image no próprio elemento
@@ -80,7 +99,9 @@
   /* ---------- TIPO: background (1 ou várias) ---------- */
   function aplicarBg(el, itens) {
     function pintar(n) {
-      el.style.backgroundImage = 'url("' + itens[n].url + '")';
+      var u = urlSegura(itens[n].url);
+      if (!u) return;
+      el.style.backgroundImage = 'url("' + u.replace(/["\\\n\r]/g, encodeURIComponent) + '")';
     }
     el.style.transition = 'background-image .45s ease';
     pintar(0);
@@ -89,7 +110,9 @@
   /* ---------- TIPO: img (1 ou várias) ---------- */
   function aplicarImg(el, itens) {
     function pintar(n) {
-      el.src = itens[n].url;
+      var u = urlSegura(itens[n].url);
+      if (!u) return;
+      el.src = u;
       if (itens[n].alt) el.alt = itens[n].alt;
     }
     el.removeAttribute('srcset');
@@ -106,13 +129,15 @@
     if (filhos.length === itens.length) {
       for (var i = 0; i < itens.length; i++) {
         var img = filhos[i].querySelector('img');
-        if (img) {
-          img.src = itens[i].url;
+        var uu = urlSegura(itens[i].url);
+        if (img && uu) {
+          img.src = uu;
           if (itens[i].alt) img.alt = itens[i].alt;
         }
-        if (itens[i].link) {
+        var lk = linkSeguro(itens[i].link);
+        if (lk) {
           var a = filhos[i].querySelector('a') || filhos[i];
-          if (a.tagName === 'A') a.href = itens[i].link;
+          if (a.tagName === 'A') a.href = lk;
         }
       }
       return;
@@ -122,18 +147,21 @@
     var container = trilho.parentElement;
     var html = '';
     itens.forEach(function (it) {
+      var uu = urlSegura(it.url);
+      if (!uu) return;
       var clone = modelo.cloneNode(true);
       var img = clone.querySelector('img');
       var alt = it.alt || '';
       if (img) {
-        img.src = it.url;
+        img.src = uu;
         img.alt = alt;
         img.removeAttribute('srcset');
       }
-      if (it.link) {
+      var lk = linkSeguro(it.link);
+      if (lk) {
         var a = document.createElement('a');
         a.className = clone.className;
-        a.href = it.link;
+        a.href = lk;
         a.appendChild(clone);
         html += a.outerHTML;
       } else {

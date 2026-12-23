@@ -385,16 +385,25 @@
 <script>
 function irParaAdminLoja(){
   var t = sessionStorage.getItem('m3d_admin_token')
-       || localStorage.getItem('m3d_admin_token')
        || sessionStorage.getItem('m3d_token')
+       || localStorage.getItem('m3d_admin_token')
        || localStorage.getItem('m3d_token') || '';
-  if(t){ try{ localStorage.setItem('m3d_token', t); }catch(e){} }
+  if(t){
+    /* Navegação na mesma aba: sessionStorage basta. */
+    try{
+      sessionStorage.setItem('m3d_admin_token', t);
+      sessionStorage.setItem('m3d_token', t);
+    }catch(e){}
+    /* Limpa o localStorage antigo em vez de reescrever. */
+    try{
+      localStorage.removeItem('m3d_admin_token');
+      localStorage.removeItem('m3d_token');
+    }catch(e){}
+  }
   window.location.href = 'admin-loja.html';
 }
 </script>
 <!-- Firebase (usado apenas para buscar a foto do cliente) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="admin.js"></script>
 <script src="admin-extras.js"></script>
 <script src="admin-modelagem.js"></script>

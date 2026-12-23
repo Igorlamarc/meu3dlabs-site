@@ -33,6 +33,7 @@ var fdb = null;
 
 var cacheFotos = {};
 var fotosCarregando = false;
+var fotosBloqueadas = false;
 
 /* ===== 2. ESTADO GLOBAL ===== */
 var orcamentos = [];
@@ -56,8 +57,10 @@ var token = (function(){
 function guardarTokenGlobal(t){
   var chaves = ['m3d_admin_token', 'm3d_token'];
   chaves.forEach(function(k){
-    try{ localStorage.setItem(k, t); }catch(e){}
+    /* Só sessionStorage: o token não sobrevive a fechar o navegador. */
     try{ sessionStorage.setItem(k, t); }catch(e){}
+    /* Remove a cópia antiga que ficou gravada no localStorage. */
+    try{ localStorage.removeItem(k); }catch(e){}
   });
 }
 function limparTokenGlobal(){
@@ -219,22 +222,78 @@ function statusPadrao() {
    Resolve o produto do item e escolhe a foto da cor comprada.
    A meta M3DVAR fica no fim da descrição: "texto|M3DVAR:{...}"
    ===================================================================== */
+/* Normaliza nome de item/produto: corta o sufixo após "|",
+   remove acento e pontuação. */
+function _normNome(s){
+  return String(s || '')
+    .split('|')[0]
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+function _palavrasNome(s){
+  return _normNome(s).split(' ').filter(Boolean);
+}
+/* Compara palavra por palavra aceitando variação de gênero/plural
+   ("temáticos" casa com "temática"). Exige 4+ letras em comum. */
+function _casaPalavra(a, b){
+  if (a === b) return true;
+  var n = Math.min(a.length, b.length, 6);
+  if (n < 4) return false;
+  return a.slice(0, n) === b.slice(0, n);
+}
 function produtoDoItem(nome){
-  if(!cacheProdutos || !nome) return null;
-  var alvo = String(nome).toLowerCase().trim();
-  if(!alvo) return null;
-  /* 1) nome idêntico */
-  for(var i=0;i<cacheProdutos.length;i++){
-    var p = cacheProdutos[i];
-    if(String(p.nome||'').toLowerCase().trim() === alvo) return p;
+  if (!cacheProdutos || !cacheProdutos.length || !nome) return null;
+  var alvo = _normNome(nome);
+  if (!alvo) return null;
+
+  /* 1) nome idêntico (já sem o sufixo após |) */
+  for (var i = 0; i < cacheProdutos.length; i++){
+    if (_normNome(cacheProdutos[i].nome) === alvo) return cacheProdutos[i];
   }
-  /* 2) um contém o outro */
-  for(var j=0;j<cacheProdutos.length;j++){
+
+  /* 2) todas as palavras do item aparecem no produto */
+  var pa = _palavrasNome(nome);
+  if (!pa.length) return null;
+
+  /* Prefere o produto com imagem quando houver empate. */
+  var temImg = function (p) {
+    return !!(p && p.imagens && p.imagens.length && p.imagens[0]);
+  };
+
+  var primeira = pa[0];
+  var melhor = null, melhorScore = 0, melhorCasadas = 0;
+
+  for (var j = 0; j < cacheProdutos.length; j++){
     var q = cacheProdutos[j];
-    var qn = String(q.nome||'').toLowerCase().trim();
-    if(qn && (alvo.indexOf(qn) !== -1 || qn.indexOf(alvo) !== -1)) return q;
+    var pq = _palavrasNome(q.nome);
+    if (!pq.length) continue;
+
+    /* a primeira palavra (tipo do produto) precisa casar */
+    var casaPrimeira = false;
+    for (var t = 0; t < pq.length; t++){
+      if (_casaPalavra(primeira, pq[t])) { casaPrimeira = true; break; }
+    }
+    if (!casaPrimeira) continue;
+
+    var casadas = 0;
+    for (var k = 0; k < pa.length; k++){
+      for (var m = 0; m < pq.length; m++){
+        if (_casaPalavra(pa[k], pq[m])){ casadas++; break; }
+      }
+    }
+    var score = casadas / pa.length;
+    if (score < 0.75) continue;
+
+    var ganha =
+      score > melhorScore + 0.0001 ||
+      (Math.abs(score - melhorScore) <= 0.0001 && casadas > melhorCasadas) ||
+      (Math.abs(score - melhorScore) <= 0.0001 && casadas === melhorCasadas && !temImg(melhor) && temImg(q));
+
+    if (ganha){ melhorScore = score; melhorCasadas = casadas; melhor = q; }
   }
-  return null;
+  return melhor;
 }
 
 /* cor → [urls] a partir da meta M3DVAR */
@@ -312,6 +371,38 @@ function buscarImgProduto(nome){
   return fotoDoItem({ nome: nome });
 }
 
+/* Só aceita foto de cliente em formato seguro.
+   Qualquer outra coisa retorna '' e vira inicial do nome. */
+function fotoSegura(v) {
+  if (v == null) return '';
+  var s = String(v).trim();
+  if (!s) return '';
+  var baixo = s.toLowerCase();
+
+  /* data URL de imagem vindo do Firestore (base64) */
+  if (baixo.indexOf('data:image/') === 0) {
+    if (s.length > 273000) return '';
+    if (!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return '';
+    var b64 = s.split(',')[1] || '';
+    if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return '';
+    return s;
+  }
+
+  /* URL https absoluta */
+  if (baixo.indexOf('https://') === 0) {
+    if (s.length > 600) return '';
+    if (s.indexOf('"') !== -1) return '';
+    if (s.indexOf("'") !== -1) return '';
+    if (s.indexOf('<') !== -1) return '';
+    if (s.indexOf('>') !== -1) return '';
+    if (/\s/.test(s)) return '';
+    return s;
+  }
+
+  return '';
+}
+
+
 /* ===== 4. FOTO DO CLIENTE ===== */
 function iniciaisCliente(nome) {
   if (!nome) return '👤';
@@ -322,42 +413,37 @@ function iniciaisCliente(nome) {
 }
 
 function carregarFotosClientes() {
-  if (!fdb) return Promise.resolve();
   if (fotosCarregando) return Promise.resolve();
   fotosCarregando = true;
 
-  var emails = {};
+  var emails = [];
   lojaPedidos.forEach(function (p) {
     var e = String(p.email_cliente || p.email || '').trim().toLowerCase();
-    if (e && e.indexOf('@') !== -1 && cacheFotos[e] === undefined) emails[e] = true;
+    if (e && e.indexOf('@') !== -1 && cacheFotos[e] === undefined && emails.indexOf(e) === -1) {
+      emails.push(e);
+    }
   });
 
-  var lista = Object.keys(emails);
-  if (!lista.length) { fotosCarregando = false; return Promise.resolve(); }
+  if (!emails.length) { fotosCarregando = false; return Promise.resolve(); }
 
-  /* Query individual por e-mail — sem "in", sem índice composto */
-  var promessas = lista.map(function (email) {
-    return fdb.collection('clientes_publico')
-      .where('email', '==', email)
-      .limit(1)
-      .get()
-      .then(function (snap) {
-        if (!snap.empty) {
-          var d = snap.docs[0].data() || {};
-          cacheFotos[email] = d.foto || '';
-        } else {
-          cacheFotos[email] = '';
-        }
-      })
-      .catch(function (err) {
-        console.warn('admin: foto não encontrada para ' + email + ' — ' + (err && err.message));
-        /* NÃO grava '' aqui: deixa undefined para tentar de novo */
-      });
-  });
+  var lote = emails.slice(0, 50);
 
-  return Promise.all(promessas).then(function () {
-    fotosCarregando = false;
-  });
+  return fetch(API_URL + '/admin/clientes-fotos?emails=' + encodeURIComponent(lote.join(',')), {
+    headers: { 'Authorization': 'Bearer ' + token }
+  })
+  .then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function (mapa) {
+    lote.forEach(function (e) {
+      cacheFotos[e] = fotoSegura(mapa[e] || '');
+    });
+  })
+  .catch(function (err) {
+    console.warn('admin: fotos do cliente via API falharam — ' + (err && err.message));
+  })
+  .then(function () { fotosCarregando = false; });
 }
 
 function celulaCliente(p) {
@@ -370,12 +456,12 @@ function celulaCliente(p) {
     foto = cacheFotos[String(email).toLowerCase()] || '';
   }
 
+  foto = fotoSegura(foto);
   var fotoHtml = foto
-    ? '<img src="' + foto + '" alt="" loading="lazy">'
-    : '<span>' + iniciaisCliente(nome) + '</span>';
-
+    ? '<img src="' + escapar(foto) + '" alt="" loading="lazy">'
+    : '<span>' + escapar(iniciaisCliente(nome)) + '</span>';
   var clickAttr = foto
-    ? ' data-foto-click="1" data-foto-src="' + String(foto).replace(/"/g, '&quot;') + '"'
+    ? ' data-foto-click="1" data-foto-src="' + escapar(foto) + '"'
     : '';
 
   return '<td class="td-cliente">' +
@@ -390,6 +476,7 @@ function celulaCliente(p) {
 }
 
 function abrirFotoGrande(src) {
+  src = fotoSegura(src);
   if (!src) return;
   var ov = document.getElementById('fotoOverlay');
   if (!ov) {
@@ -1880,6 +1967,9 @@ function mostrarCopiado() {
 /* ===== 14. EXPORTAR CSV E RELATÓRIO PARA IA ===== */
 function csvEscape(v) {
   v = String(v == null ? '' : v);
+  /* Célula que começa com = + - @ (ou tab/CR) vira fórmula no Excel.
+     O apóstrofo na frente neutraliza. */
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
   return '"' + v.replace(/"/g, '""') + '"';
 }
 

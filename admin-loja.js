@@ -18,8 +18,10 @@ function lerTokenGlobal(){
 }
 function guardarTokenGlobal(t){
   CHAVES_TOKEN.forEach(function(k){
-    try{ localStorage.setItem(k, t); }catch(e){}
+    /* Só sessionStorage: o token não sobrevive a fechar o navegador. */
     try{ sessionStorage.setItem(k, t); }catch(e){}
+    /* Remove a cópia antiga gravada no localStorage. */
+    try{ localStorage.removeItem(k); }catch(e){}
   });
 }
 function limparTokenGlobal(){
@@ -4473,6 +4475,32 @@ async function storyRemuxar(blob, duracaoSeg){
     });
   }
 
+  /* Só aceita foto de avaliação em formato seguro. */
+  function fotoSegura(v){
+    if(v == null) return '';
+    var s = String(v).trim();
+    if(!s) return '';
+    var b = s.toLowerCase();
+    if(b.indexOf('data:image/') === 0){
+      if(s.length > 273000) return '';
+      if(!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return '';
+      var p = s.split(',')[1] || '';
+      if(!p || !/^[A-Za-z0-9+/=]+$/.test(p)) return '';
+      return s;
+    }
+    if(b.indexOf('https://') === 0){
+      if(s.length > 600) return '';
+      if(s.indexOf('"') !== -1) return '';
+      if(s.indexOf("'") !== -1) return '';
+      if(s.indexOf('<') !== -1) return '';
+      if(s.indexOf('>') !== -1) return '';
+      if(/\s/.test(s)) return '';
+      return s;
+    }
+    return '';
+  }
+
+
   var JANELA_APAGAR = 7*24*60*60*1000;   /* 7 dias */
   function podeApagar(a){
     var t=parseInt(a&&a.data,10)||0;
@@ -4518,9 +4546,13 @@ async function storyRemuxar(blob, duracaoSeg){
         + '</div>'
         + '<div style="font-size:12px;font-weight:700;color:#0f1e3d;margin-bottom:6px;">'+escT(a.produtoNome||a.produtoSlug||'')+'</div>'
         + (a.texto?'<div style="font-size:13px;color:#3d4856;line-height:1.6;margin-bottom:8px;">'+escT(a.texto)+'</div>':'')
-        + (fotos.length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">'
-            + fotos.map(function(f){return '<img src="'+f+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #e2e6ee;" alt="">';}).join('')
-            + '</div>':'')
+        + (function(){
+            var ok = fotos.map(fotoSegura).filter(Boolean);
+            if(!ok.length) return '';
+            return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">'
+              + ok.map(function(f){return '<img src="'+escT(f)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #e2e6ee;" alt="">';}).join('')
+              + '</div>';
+          })()
         + (a.resposta
             ? '<div style="background:#f0f7ff;border:1px solid #cfe3ff;border-radius:9px;padding:9px 11px;">'
                 + '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1f6feb;margin-bottom:3px;">Sua resposta</div>'

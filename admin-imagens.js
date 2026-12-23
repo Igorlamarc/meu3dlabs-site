@@ -8,9 +8,8 @@ var API_IMG = API + '/site-imagens';
 var API_UP  = API + '/loja/produtos/upload';
 
 /* Acesso unificado com login.html e os outros painéis.
-   A "chave de edição" é a mesma já usada em admin-loja.js (STORY_KEY),
-   por isso não precisa mais ser digitada. */
-var CHAVE_PADRAO = 'm3dlabs2563';
+   A chave antiga de edição foi REMOVIDA: ela ficava escrita neste
+   arquivo público. O acesso agora é só a senha → token Bearer. */
 var CHAVES_TOKEN = ['m3d_admin_token', 'm3d_token'];
 
 function lerTokenGlobal(){
@@ -27,15 +26,15 @@ function lerTokenGlobal(){
 }
 function guardarTokenGlobal(t){
   CHAVES_TOKEN.forEach(function(k){
-    try{ localStorage.setItem(k, t); }catch(e){}
+    /* Só sessionStorage: o token não sobrevive a fechar o navegador. */
     try{ sessionStorage.setItem(k, t); }catch(e){}
+    /* Remove a cópia antiga gravada no localStorage. */
+    try{ localStorage.removeItem(k); }catch(e){}
   });
 }
 function lerChaveSalva(){
-  var c = '';
-  try{ c = sessionStorage.getItem('m3d_img_chave') || ''; }catch(e){}
-  if(!c){ try{ c = localStorage.getItem('m3d_img_chave') || ''; }catch(e){} }
-  return c || CHAVE_PADRAO;
+  /* Mantida só por compatibilidade: a chave de edição não existe mais. */
+  return '';
 }
 
 var token = lerTokenGlobal();
@@ -170,8 +169,7 @@ function entrar(){
     token = res.body.token;
     chave = ch;
     guardarTokenGlobal(token);
-    try{ localStorage.setItem('m3d_img_chave', chave); }catch(e){}
-    try{ sessionStorage.setItem('m3d_img_chave', chave); }catch(e){}
+
     abrirApp();
   })
   .catch(function(e){
@@ -360,16 +358,16 @@ function carregar(){
 
 function prepararSlot(s){
   var doBanco = itens[s.slot] || [];
-
   if(doBanco.length){
-    lista[s.slot] = doBanco.map(function(i){ return { url: i.url }; });
+    lista[s.slot] = doBanco.map(function(i){
+      return { url: i.url, alt: i.alt || '', link: i.link || '' };
+    });
     alterado[s.slot] = false;
     return Promise.resolve();
   }
-
   return extrairPadrao(s).then(function(padrao){
     var urls = s.tipo === 'lista' ? (padrao || []) : (padrao ? [padrao] : []);
-    lista[s.slot] = urls.map(function(u){ return { url: u }; });
+    lista[s.slot] = urls.map(function(u){ return { url: u, alt: '', link: '' }; });
     alterado[s.slot] = false;
   });
 }
@@ -865,22 +863,21 @@ function enviarArquivo(inp, s, indice){
 /* ---------- SALVAR ---------- */
 function enviarSlot(s){
   var arr = (lista[s.slot] || []).filter(function(i){ return i.url; });
-
   return fetch(API_IMG + '/' + encodeURIComponent(s.slot) + '/replace', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify({
-      itens: arr.map(function(i){ return { url: i.url, alt: '', link: '' }; })
+      itens: arr.map(function(i){
+        return { url: i.url, alt: i.alt || '', link: i.link || '' };
+      })
     })
   })
   .then(function(r){ return r.json(); })
   .then(function(d){
     if(d.erro) throw new Error(d.erro);
-
     itens[s.slot] = arr.map(function(i, k){
-      return { id: 'novo' + k, url: i.url, alt: '', link: '' };
+      return { id: 'novo' + k, url: i.url, alt: i.alt || '', link: i.link || '' };
     });
-
     alterado[s.slot] = false;
     return true;
   });
