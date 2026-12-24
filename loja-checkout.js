@@ -969,6 +969,65 @@ function marcarPixPago(codigo){
 })();
 
 /* ============================================================
+   CORREÇÃO iOS — scroll fantasma no checkout
+   No Safari do iPhone, arrastar para o lado com o modal aberto
+   deslocava o documento e criava uma "cópia fantasma" da tela.
+   Aqui o documento é travado preservando a posição do scroll e o
+   scroll do modal fica isolado.
+   ============================================================ */
+(function(){
+  'use strict';
+  if (window.__m3lIosFix) return;
+  window.__m3lIosFix = true;
+  var scrollY = 0;
+  function injetarCss(){
+    if (document.getElementById('m3lIosFixCss')) return;
+    var st = document.createElement('style');
+    st.id = 'm3lIosFixCss';
+    st.textContent =
+        'html.m3l-travado,body.m3l-travado{overflow:hidden !important;height:100% !important;overscroll-behavior:none !important;}'
+      + 'body.m3l-travado{position:fixed !important;left:0 !important;right:0 !important;width:100% !important;}'
+      + '#modalOverlay{overscroll-behavior:contain !important;-webkit-overflow-scrolling:touch;touch-action:pan-y;}'
+      + '#modalOverlay .modal{overscroll-behavior:contain;touch-action:pan-y;}'
+      + 'body.m3l-travado #modalBody{overflow-x:hidden;overscroll-behavior:contain;}'
+      + '@supports (-webkit-touch-callout: none){'
+      + '  #modalOverlay{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:rgba(15,30,61,.74) !important;}'
+      + '}';
+    document.head.appendChild(st);
+  }
+  function travar(){
+    injetarCss();
+    if (document.body.classList.contains('m3l-travado')) return;
+    scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    document.body.style.top = '-' + scrollY + 'px';
+    document.body.classList.add('m3l-travado');
+    document.documentElement.classList.add('m3l-travado');
+  }
+  function destravar(){
+    if (!document.body.classList.contains('m3l-travado')) return;
+    document.body.classList.remove('m3l-travado');
+    document.documentElement.classList.remove('m3l-travado');
+    document.body.style.top = '';
+    window.scrollTo(0, scrollY);
+  }
+  var _abrir = window.abrirModal;
+  if (typeof _abrir === 'function'){
+    window.abrirModal = function(){
+      travar();
+      return _abrir.apply(this, arguments);
+    };
+  }
+  var _fechar = window.fecharModal;
+  if (typeof _fechar === 'function'){
+    window.fecharModal = function(){
+      var r = _fechar.apply(this, arguments);
+      destravar();
+      return r;
+    };
+  }
+})();
+
+/* ============================================================
    CUPOM VINDO DO LINK / QR CODE
    O afiliado gera .../loja.html?cupom=CODIGO
    Aqui o código é lido, guardado na sessão e aplicado sozinho
