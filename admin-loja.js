@@ -5374,6 +5374,11 @@ async function storyRemuxar(blob, duracaoSeg){
         + '<input id="cupValor" type="number" step="0.01" min="0" placeholder="10" style="width:86px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
         + '<input id="cupMinimo" type="number" step="0.01" min="0" placeholder="mín. R$" style="width:94px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
       + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;background:#fff8f4;border:1.5px dashed #f2b28f;border-radius:9px;padding:10px 12px;">'
+        + '<span style="font-size:11.5px;font-weight:800;color:#b26a00;white-space:nowrap;">🎁 Na 1ª compra do cliente</span>'
+        + '<input id="cupPrimeira" type="number" step="0.01" min="0" placeholder="ex.: 12" style="width:100px;padding:9px 11px;border:1.5px solid #f2b28f;border-radius:8px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;">'
+        + '<span style="font-size:11px;color:#8a5a00;line-height:1.4;">vazio = sem bônus</span>'
+      + '</div>'
       + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">'
         + '<select id="cupAfiliado" style="flex:1;min-width:180px;padding:9px 10px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;font-weight:700;">' + optsAfil + '</select>'
         + '<input id="cupComissao" type="number" step="0.5" min="0" max="100" placeholder="comissão %" style="width:112px;padding:9px 10px;border:1.5px solid #dde3ee;border-radius:8px;font-size:12px;font-family:inherit;color:#0f1e3d;">'
@@ -5408,12 +5413,15 @@ async function storyRemuxar(blob, duracaoSeg){
     var regra = document.getElementById('cupRegra').value || null;
     var afiliado_id = document.getElementById('cupAfiliado').value || null;
     var comissao = document.getElementById('cupComissao').value;
+        var valorPrimeira = parseFloat(document.getElementById('cupPrimeira').value) || 0;
     var editando = cupomEditandoId;
 
     if(cod.length < 3){ aviso('O código precisa de ao menos 3 caracteres.', true); return; }
     if(!/^[A-Z0-9_-]+$/.test(cod)){ aviso('Use só letras, números, hífen e underline.', true); return; }
     if(valor <= 0){ aviso('Informe um valor maior que zero.', true); return; }
     if(tipo === 'porcentagem' && valor > 100){ aviso('O percentual não pode passar de 100.', true); return; }
+        if(valorPrimeira > 0 && tipo === 'porcentagem' && valorPrimeira > 100){ aviso('O bônus da 1ª compra não pode passar de 100%.', true); return; }
+    if(valorPrimeira > 0 && valorPrimeira <= valor){ aviso('O bônus da 1ª compra precisa ser MAIOR que o desconto normal.', true); return; }
     if(!afiliado_id && comissao !== ''){ aviso('Comissão só vale com afiliado selecionado.', true); return; }
 
     var btn = document.getElementById('cupCriar');
@@ -5424,7 +5432,8 @@ async function storyRemuxar(blob, duracaoSeg){
     var corpoCupom = {
       codigo: cod, tipo: tipo, valor: valor, minimo: minimo,
       uso_unico: unico, regra: regra,
-      afiliado_id: afiliado_id, comissao: comissao === '' ? null : comissao
+            afiliado_id: afiliado_id, comissao: comissao === '' ? null : comissao,
+      valor_primeira: valorPrimeira > 0 ? valorPrimeira : null
     };
 
     try{
@@ -5438,6 +5447,7 @@ async function storyRemuxar(blob, duracaoSeg){
         document.getElementById('cupCodigo').value = '';
         document.getElementById('cupValor').value = '';
         document.getElementById('cupMinimo').value = '';
+                document.getElementById('cupPrimeira').value = '';
         document.getElementById('cupComissao').value = '';
         aviso('✅ Cupom ' + cod + ' criado e já ativo na loja.', false);
       }
@@ -5469,6 +5479,9 @@ async function storyRemuxar(blob, duracaoSeg){
         var etqUnico = c.uso_unico
           ? '<span style="background:#f0f7ff;color:#1f6feb;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">uso único</span>'
           : '<span style="background:#fff4d6;color:#8a5a00;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">multiuso</span>';
+                  var etqPrim = (parseFloat(c.valor_primeira) || 0) > 0
+          ? '<span style="background:#fff4d6;color:#8a5a00;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">🎁 1ª compra ' + (parseFloat(c.valor_primeira)||0) + (String(c.tipo).toLowerCase()==='fixo'?' R$':'%') + '</span>'
+          : '';
         var etqReg = c.regra
           ? '<span style="background:#fce4ec;color:#c2185b;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;">' + esc(c.regra) + '</span>'
           : '';
@@ -5483,7 +5496,7 @@ async function storyRemuxar(blob, duracaoSeg){
         h += '<div style="border:1px solid #e2e6ee;border-radius:12px;padding:13px 14px;margin-bottom:9px;background:#fff;">'
           + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
             + '<strong style="font-size:14px;color:#0f1e3d;font-family:monospace;letter-spacing:.5px;">' + esc(c.codigo) + '</strong>'
-            + etqAtivo + etqUnico + etqReg + etqAfil
+                        + etqAtivo + etqUnico + etqPrim + etqReg + etqAfil
           + '</div>'
           + '<div style="font-size:12.5px;color:#5a6472;margin-bottom:10px;"><b style="color:#f26522;">' + esc(valorTxt) + '</b>' + esc(minTxt) + '</div>'
           + '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
@@ -5518,6 +5531,7 @@ async function storyRemuxar(blob, duracaoSeg){
           document.getElementById('cupTipo').value = (String(c.tipo).toLowerCase() === 'fixo') ? 'fixo' : 'porcentagem';
           document.getElementById('cupValor').value = parseFloat(c.valor) || '';
           document.getElementById('cupMinimo').value = (parseFloat(c.minimo) || 0) > 0 ? c.minimo : '';
+                    document.getElementById('cupPrimeira').value = (parseFloat(c.valor_primeira) || 0) > 0 ? c.valor_primeira : '';
           document.getElementById('cupUnico').checked = c.uso_unico !== false;
           document.getElementById('cupRegra').value = c.regra || '';
           document.getElementById('cupAfiliado').value = c.afiliado_id ? String(c.afiliado_id) : '';
@@ -5901,6 +5915,7 @@ async function storyRemuxar(blob, duracaoSeg){
     document.getElementById('cupCodigo').value = '';
     document.getElementById('cupValor').value = '';
     document.getElementById('cupMinimo').value = '';
+        document.getElementById('cupPrimeira').value = '';
     document.getElementById('cupComissao').value = '';
     document.getElementById('cupUnico').checked = true;
     document.getElementById('cupRegra').value = '';
@@ -6010,6 +6025,7 @@ async function storyRemuxar(blob, duracaoSeg){
           + '<select id="aflCupTipo" style="padding:11px 8px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;"><option value="porcentagem">%</option><option value="fixo">R$</option></select>'
           + '<input id="aflCupValor" type="number" step="0.01" min="0" placeholder="10" style="width:86px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
           + '<input id="aflCupMinimo" type="number" step="0.01" min="0" placeholder="mín. R$" style="width:94px;padding:11px 12px;border:1.5px solid #dde3ee;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;">'
+                    + '<input id="aflCupPrimeira" type="number" step="0.01" min="0" placeholder="1ª compra" title="Desconto maior na primeira compra do cliente" style="width:110px;padding:11px 12px;border:1.5px solid #f2b28f;border-radius:9px;font-size:13px;font-family:inherit;color:#0f1e3d;font-weight:700;">'
         + '</div>'
         + '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:9px;">'
           + '<label style="font-size:12px;font-weight:700;color:#5a6472;cursor:pointer;"><input type="checkbox" id="aflCupUnico"> Uso único por cliente</label>'
@@ -6038,6 +6054,7 @@ async function storyRemuxar(blob, duracaoSeg){
     var cupMinimo = parseFloat(document.getElementById('aflCupMinimo').value) || 0;
     var cupUnico = document.getElementById('aflCupUnico').checked;
     var cupRegra = document.getElementById('aflCupRegra').value || null;
+        var cupPrimeira = parseFloat(document.getElementById('aflCupPrimeira').value) || 0;
     if(cupCodigo && cupValor <= 0){
       aviso('Informe o desconto do cupom ' + cupCodigo + ' ou apague o código.', true);
       return;
@@ -6057,7 +6074,8 @@ async function storyRemuxar(blob, duracaoSeg){
       if(cupCodigo){
         corpoAfl.cupom = {
           codigo: cupCodigo, tipo: cupTipo, valor: cupValor,
-          minimo: cupMinimo, uso_unico: cupUnico, regra: cupRegra,
+                  minimo: cupMinimo, uso_unico: cupUnico, regra: cupRegra,
+          valor_primeira: cupPrimeira > 0 ? cupPrimeira : null,
           comissao: null
         };
       }
@@ -6071,6 +6089,7 @@ async function storyRemuxar(blob, duracaoSeg){
                   document.getElementById('aflCupCodigo').value = '';
       document.getElementById('aflCupValor').value = '';
       document.getElementById('aflCupMinimo').value = '';
+            document.getElementById('aflCupPrimeira').value = '';
       document.getElementById('aflCupUnico').checked = false;
       document.getElementById('aflCupRegra').value = '';
       aviso('✅ Afiliado ' + nome + ' cadastrado.', false);

@@ -39,7 +39,10 @@ function m3lCarregarCupons(){
         };
       });
       Object.keys(M3L_CUPONS_FALLBACK).forEach(function(k){
-        if(!CUPONS[k]) CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+        if(!CUPONS[k]){
+          CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+          CUPONS[k].fallback = true;
+        }
       });
       return CUPONS;
     })
@@ -502,93 +505,130 @@ function m3lVerCuponsUsados(){
     })
     .catch(function(e){ console.warn(e); });
 }
+/* Calcula o desconto no navegador quando o cupom só existe na
+   lista local de fallback (não está no banco). */
+function aplicarCupomLocal(codigo, c){
+  var msg = document.getElementById('cupomMsg');
+  var desconto = (c.tipo === 'fixo')
+    ? Math.min(c.valor, totalCarrinho())
+    : Math.round(totalCarrinho() * c.valor / 100 * 100) / 100;
+  cupomAtivo = { codigo: codigo, desc: desconto, tipo: c.tipo || 'porcentagem', valor: c.valor || 0, bonus: false };
+  if(msg){
+    msg.className = 'cupom-msg ok';
+    msg.textContent = 'Cupom aplicado com sucesso!'
+      + (c.tipo === 'fixo'
+          ? ' (-R$ ' + desconto.toFixed(2).replace('.', ',') + ')'
+          : ' (-' + (parseFloat(c.valor) || 0).toFixed(0) + '%)');
+  }
+  criarChipCupom();
+  atualizarTotalResumo();
+}
+function mensagemErroCupom(ret){
+  ret = ret || {};
+  var rs = function(v){ return (Number(v) || 0).toFixed(2).replace('.', ','); };
+  switch(ret.erro){
+    case 'cupom_minimo':
+      return '🎟️ Cupom ' + (ret.codigo || '') + ': faltam R$ ' + rs(ret.falta)
+        + ' para você usar. O mínimo é R$ ' + rs(ret.minimo)
+        + ' e seu carrinho está em R$ ' + rs(ret.subtotal) + '.';
+    case 'cupom_ja_usado':
+      return 'Este cupom já foi utilizado — ele vale uma única vez.';
+    case 'cupom_em_uso':
+      return 'Você já tem um pedido com este cupom. Finalize-o ou aguarde 30 minutos.';
+    case 'carrinho_vazio':
+      return 'Seu carrinho está vazio.';
+    default:
+      return 'Cupom não encontrado ou não está mais ativo. Você ainda pode finalizar normalmente.';
+  }
+}
 function aplicarCupom(){
-  var input=document.getElementById('cupomInput');
-  var msg=document.getElementById('cupomMsg');
-  var codigo=(input.value||'').trim().toUpperCase();
-  var chip=document.getElementById('cupomAplicado');
-
-  msg.className='cupom-msg';
-  if(!codigo){ msg.className='cupom-msg erro'; msg.textContent='Digite um cupom para aplicar.'; return; }
+  var input = document.getElementById('cupomInput');
+  var msg = document.getElementById('cupomMsg');
+  var codigo = (input.value || '').trim().toUpperCase();
+  var chip = document.getElementById('cupomAplicado');
   if(chip) chip.remove();
-
-  msg.className='cupom-msg';
-  msg.textContent='Conferindo o cupom…';
-
+  if(!codigo){
+    msg.className = 'cupom-msg erro';
+    msg.textContent = 'Digite um cupom para aplicar.';
+    return;
+  }
+  msg.className = 'cupom-msg';
+  msg.textContent = 'Conferindo o cupom…';
   m3lCarregarCupons().then(function(){
     var c = CUPONS[codigo];
-
     if(!c){
-      cupomAtivo=null;
-      msg.className='cupom-msg erro';
-      msg.textContent='Cupom não encontrado ou não está mais ativo. Você ainda pode finalizar normalmente.';
+      cupomAtivo = null;
+      msg.className = 'cupom-msg erro';
+      msg.textContent = 'Cupom não encontrado ou não está mais ativo. Você ainda pode finalizar normalmente.';
       atualizarTotalResumo();
       return;
     }
-
-    if(codigo==='MEUPRIMEIRO3D10' && !m3lClienteLogado()){
-      cupomAtivo=null;
-      msg.className='cupom-msg erro';
-      msg.textContent='🎟️ O cupom de primeira compra é exclusivo para clientes cadastrados — crie sua conta para usar.';
+    if(codigo === 'MEUPRIMEIRO3D10' && !m3lClienteLogado()){
+      cupomAtivo = null;
+      msg.className = 'cupom-msg erro';
+      msg.textContent = '🎟️ O cupom de primeira compra é exclusivo para clientes cadastrados — crie sua conta para usar.';
       atualizarTotalResumo();
       return;
     }
-
     if(c.aniversario){ aplicarCupomAniversario(codigo); return; }
-
-    /* Multiuso pode ser aplicado quantas vezes quiser */
-    if(c.uso_unico !== false && cuponsUsados().indexOf(codigo)>-1){
-      cupomAtivo=null;
-      msg.className='cupom-msg erro';
-      msg.textContent='Este cupom já foi utilizado — ele vale uma única vez.';
+    if(c.uso_unico !== false && cuponsUsados().indexOf(codigo) > -1){
+      cupomAtivo = null;
+      msg.className = 'cupom-msg erro';
+      msg.textContent = 'Este cupom já foi utilizado — ele vale uma única vez.';
       atualizarTotalResumo();
       return;
     }
-
-    var min = parseFloat(c.minimo) || 0;
-    if(min > 0 && totalCarrinho() < min){
-      var faltaCupom = min - totalCarrinho();
-      var rsCupom = function(v){ return (Number(v) || 0).toFixed(2).replace('.', ','); };
-      cupomAtivo=null;
-      msg.className='cupom-msg erro';
-      msg.textContent='🎟️ Cupom '+codigo+': faltam R$ '+rsCupom(faltaCupom)
-        + ' para você usar. O mínimo é R$ '+rsCupom(min)
-        + ' e seu carrinho está em R$ '+rsCupom(totalCarrinho())+'.';
-      atualizarTotalResumo();
-      return;
-    }
-
-    function aplicarAgora(){
-      var desconto = (c.tipo==='fixo')
-        ? Math.min(c.valor, totalCarrinho())
-        : totalCarrinho()*c.valor/100;
-      cupomAtivo={codigo:codigo,desc:desconto};
-      msg.className='cupom-msg ok';
-      msg.textContent='Cupom aplicado com sucesso!'
-        + (c.tipo==='fixo'
-            ? ' (-R$ '+desconto.toFixed(2).replace('.',',')+')'
-            : ' (-'+(parseFloat(c.valor)||0).toFixed(0)+'%)');
-      criarChipCupom();
-      atualizarTotalResumo();
-    }
-
-    /* Multiuso não consulta a nuvem, aplica direto */
-    if(c.uso_unico === false){
-      aplicarAgora();
-      return;
-    }
-
-    m3lCupomJaUsadoNaNuvem(codigo).then(function(usado){
-      if(usado){
-        cupomAtivo=null;
-        msg.className='cupom-msg erro';
-        msg.textContent='Este cupom já foi utilizado na sua conta — ele vale uma única vez.';
+    /* ---- VALIDAÇÃO NO SERVIDOR ----
+       É aqui que o bônus de primeira compra aparece. O servidor
+       devolve o desconto exato que será cobrado. */
+    var d = dadosCheckout();
+    fetch(API_LOJA_CHECKOUT + '/cupons/validar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        codigo: codigo,
+        subtotal: totalCarrinho(),
+        whatsapp: String(d.fone || '').replace(/\D/g, ''),
+        email: (window.m3lUser && window.m3lUser.email) || ''
+      })
+    })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        return { status: r.status, ok: r.ok, d: j || {} };
+      });
+    })
+    .then(function(res){
+      var ret = res.d || {};
+      if(!res.ok || !ret.ok){
+        /* cupom que só existe na lista local antiga */
+        if(res.status === 404 && c.fallback){
+          aplicarCupomLocal(codigo, c);
+          return;
+        }
+        cupomAtivo = null;
+        msg.className = 'cupom-msg erro';
+        msg.textContent = mensagemErroCupom(ret);
         atualizarTotalResumo();
         return;
       }
-      aplicarAgora();
-    }).catch(function(){
-      aplicarAgora();
+      cupomAtivo = {
+        codigo: codigo,
+        desc: Number(ret.desconto) || 0,
+        tipo: ret.tipo || 'porcentagem',
+        valor: Number(ret.valor) || 0,
+        bonus: !!ret.bonus_primeira
+      };
+      msg.className = 'cupom-msg ok';
+      msg.textContent = 'Cupom aplicado — desconto de ' + fmt(cupomDesconto())
+        + (cupomAtivo.bonus ? ' 🎁 bônus de primeira compra' : '');
+      criarChipCupom();
+      atualizarTotalResumo();
+    })
+    .catch(function(){
+      cupomAtivo = null;
+      msg.className = 'cupom-msg erro';
+      msg.textContent = 'Não foi possível conferir o cupom agora. Tente novamente em instantes.';
+      atualizarTotalResumo();
     });
   });
 }
@@ -676,7 +716,7 @@ function criarChipCupom(){
   var chip=document.createElement('span');
   chip.className='cupom-aplicado';
   chip.id='cupomAplicado';
-  chip.innerHTML='🎟️ '+cupomAtivo.codigo+' · -'+fmt(cupomAtivo.desc)+' <button onclick="removerCupom()" title="Remover cupom">✕</button>';
+  chip.innerHTML='🎟️ '+cupomAtivo.codigo+' · -'+fmt(cupomDesconto())+(cupomAtivo.bonus?' 🎁':'')+' <button onclick="removerCupom()" title="Remover cupom">✕</button>';
   linha.parentElement.appendChild(chip);
   travarCampoCupom(true);
 }
@@ -714,7 +754,7 @@ function atualizarTotalResumo(){
     if(box){
       var d=document.createElement('div');
       d.className='resumo-item desc';
-      d.innerHTML='<span class="ri-nome">Cupom '+cupomAtivo.codigo+'</span><span style="color:#0f7a44;font-weight:700;">-'+fmt(cupomAtivo.desc)+'</span>';
+      d.innerHTML='<span class="ri-nome">Cupom '+cupomAtivo.codigo+(cupomAtivo.bonus?' 🎁':'')+'</span><span style="color:#0f7a44;font-weight:700;">-'+fmt(cupomDesconto())+'</span>';
       box.parentElement.insertBefore(d,box);
     }
   }

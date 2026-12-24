@@ -446,7 +446,19 @@ if(mudou)salvarCarrinho();
 }
 /* ===== Utilitários e totais (usados pelo checkout, pedido e pagamento) ===== */
 function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
-function cupomDesconto(){return cupomAtivo?cupomAtivo.desc:0;}
+function cupomDesconto(){
+  if(!cupomAtivo) return 0;
+  var sub = totalCarrinho();
+  if(sub <= 0) return 0;
+  if(cupomAtivo.tipo === 'porcentagem' && cupomAtivo.valor > 0){
+    var d = Math.round(sub * cupomAtivo.valor / 100 * 100) / 100;
+    return Math.min(d, sub);
+  }
+  if(cupomAtivo.tipo === 'fixo' && cupomAtivo.valor > 0){
+    return Math.min(cupomAtivo.valor, sub);
+  }
+  return Math.min(Number(cupomAtivo.desc) || 0, sub);
+}
 /* ===== Desconto PIX (5% automático) — só quando PIX está selecionado ===== */
 function totalAntesPix(){var t=totalCarrinho()-cupomDesconto();return t<0?0:t;}
 function descontoPix(){
