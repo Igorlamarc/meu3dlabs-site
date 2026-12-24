@@ -12,17 +12,14 @@ var API_LOJA_CHECKOUT = 'https://meu3dlabs-backend.onrender.com/api/loja';
    FALLBACK garante que os dois cupons antigos sigam funcionando
    se a rota pública falhar. */
 var CUPONS = {};
-
 var M3L_CUPONS_FALLBACK = {
   'MEUPRIMEIRO3D10': { tipo:'porcentagem', valor:10, minimo:0, uso_unico:true, aniversario:false },
   'MEUANIVERSARIO3D': { tipo:'porcentagem', valor:10, minimo:0, uso_unico:true, aniversario:true }
 };
-
 var m3lCuponsPromessa = null;
 
 function m3lCarregarCupons(){
   if(m3lCuponsPromessa) return m3lCuponsPromessa;
-
   /* o ?t= força o navegador e o servidor a não usarem cache */
   m3lCuponsPromessa = fetch(API_LOJA_CHECKOUT + '/cupons/ativos?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ return r.json(); })
@@ -49,14 +46,15 @@ function m3lCarregarCupons(){
     .catch(function(e){
       console.warn('cupom: lista indisponível, usando fallback', e);
       Object.keys(M3L_CUPONS_FALLBACK).forEach(function(k){
-        if(!CUPONS[k]) CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+        if(!CUPONS[k]){
+          CUPONS[k] = M3L_CUPONS_FALLBACK[k];
+          CUPONS[k].fallback = true;
+        }
       });
       return CUPONS;
     });
-
   return m3lCuponsPromessa;
 }
-
 /* Carrega já na abertura da página */
 m3lCarregarCupons();
 
@@ -92,15 +90,12 @@ function dadosCheckout(){
   var u=window.m3lUser||{};
   var cache=m3lPerfilLocalSalvo();
   var cacheOk=!!(cache&&(!cache.uid||!u.uid||cache.uid===u.uid));
-
   var nome=String(clienteDados.nome||'').trim()
     || String(u.nome||'').trim()
     || (cacheOk?String(cache.nome||'').trim():'');
-
   var fone=String(clienteDados.fone||'').replace(/\D/g,'')
     || String(u.fone||'').replace(/\D/g,'')
     || (cacheOk?String(cache.whatsapp||'').replace(/\D/g,''):'');
-
   var end=clienteDados.endereco||{};
   if(!end.cep&&!end.rua){
     if(u.endereco&&(u.endereco.cep||u.endereco.rua)){
@@ -182,10 +177,8 @@ function etapaResumo(){
   var d=dadosCheckout();
   var end=d.end||{};
   var ciduf=((end.cidade||'')+(end.uf?(' - '+end.uf):''));
-
   var html='';
   html+='<div class="erro-box" id="erroBox"></div>';
-
   var u=m3lClienteLogado();
   if(u){
     var jaPreenchido='';
@@ -193,7 +186,6 @@ function etapaResumo(){
     else if(d.nome)jaPreenchido=' · seu nome já está preenchido';
     html+='<div style="display:flex;align-items:center;gap:6px;background:#eaf6ee;border:1px solid #cbe5d2;border-radius:10px;padding:10px 12px;font-size:13px;color:#186a35;margin-bottom:12px;">✅ Conectado como <strong>'+u.email+'</strong>'+jaPreenchido+'</div>';
   }
-
   /* ---------- SEUS DADOS ---------- */
   html+='<div class="etapa-titulo">Seus dados</div>';
   html+='<div class="campos-grid">'
@@ -289,12 +281,10 @@ function selEntrega(v,el){
   el.classList.add('sel');
   var inp=el.querySelector('input');
   if(inp)inp.checked=true;
-
   var eb=document.getElementById('enderecoBlock');
   if(eb)eb.style.display=(v==='correios')?'block':'none';
   var hb=document.getElementById('horarioBlock');
   if(hb)hb.style.display=(v==='correios')?'none':'block';
-
   if(v==='correios'){
     preencherEnderecoSeVazio();
     if(eb){
@@ -306,7 +296,6 @@ function selEntrega(v,el){
     }
   }
 }
-
 /* ===== Seleção Pix / Cartão: troca o total na hora (5% só no PIX) ===== */
 function selPagamento(v,el){
   pagamentoSel=v;
@@ -316,7 +305,6 @@ function selPagamento(v,el){
   if(inp)inp.checked=true;
   atualizarTotalResumo();
 }
-
 function mascaraCep(el){
   var d=el.value.replace(/\D/g,'').slice(0,8);
   var v=d;
@@ -348,7 +336,6 @@ function buscarCepCheckout(valor){
     .catch(function(){});
   },400);
 }
-
 /* Preenche os campos de endereço ainda vazios com o dado resolvido
    (cadastro ou cache local). Chamado ao clicar em Correios. */
 function preencherEnderecoSeVazio(){
@@ -365,7 +352,6 @@ function preencherEnderecoSeVazio(){
   set('cliCidade',((end.cidade||'')+(end.uf?(' - '+end.uf):'')));
   set('cliComp',end.comp||end.complemento||'');
 }
-
 /* Se o perfil chegar com o checkout já aberto, completa os campos vazios
    em vez de re-renderizar (preserva o que o cliente digitou). */
 function preencherCamposCheckoutSeVazios(){
@@ -379,7 +365,6 @@ function preencherCamposCheckoutSeVazios(){
   set('cliNome',d.nome);
   set('cliFone',m3lFormatarFoneCheckout(d.fone));
   preencherEnderecoSeVazio();
-
   if(String(clienteDados.nome||'').trim()===''&&d.nome)clienteDados.nome=d.nome;
   if(String(clienteDados.fone||'').replace(/\D/g,'')===''&&d.fone)clienteDados.fone=String(d.fone).replace(/\D/g,'');
 }
@@ -387,7 +372,6 @@ document.addEventListener('m3l-user-changed',function(){
   sincronizarClienteDados();
   preencherCamposCheckoutSeVazios();
 });
-
 function selHorario(v,el){
   horarioSel=v;
   document.querySelectorAll('.hor-op').forEach(function(o){o.classList.remove('sel');});
@@ -440,12 +424,10 @@ function m3lUidAtual(){
     return (u && u.uid) ? u.uid : '';
   }catch(e){ return ''; }
 }
-
 function m3lFsCupons(){
   if(typeof firebase === 'undefined' || !firebase.firestore) return null;
   try{ return firebase.firestore(); }catch(e){ return null; }
 }
-
 /* Referência do cupom desta conta. null = não dá para usar a nuvem */
 function m3lRefCupom(codigo){
   var uid = m3lUidAtual();
@@ -454,14 +436,12 @@ function m3lRefCupom(codigo){
   return db.collection('cupons_uso').doc(uid)
            .collection('codigos').doc(String(codigo).toUpperCase());
 }
-
 /* true = já usou · false = nunca usou · erro = não deu para conferir */
 function m3lCupomJaUsadoNaNuvem(codigo){
   var ref = m3lRefCupom(codigo);
   if(!ref) return Promise.reject(new Error('sem-nuvem'));
   return ref.get().then(function(snap){ return !!snap.exists; });
 }
-
 /* Grava o uso. Nunca lança erro: se falhar, só avisa no console */
 function m3lGravarCupomNaNuvem(codigo){
   var ref = m3lRefCupom(codigo);
@@ -473,7 +453,6 @@ function m3lGravarCupomNaNuvem(codigo){
   }).then(function(){ return true; })
     .catch(function(e){ console.warn('cupom: não gravou na nuvem', e); return false; });
 }
-
 /* Cache local — resposta instantânea e modo offline */
 function cuponsUsados(){
   try{
@@ -491,7 +470,6 @@ function marcarCupomUsado(cod){
   /* trava de verdade: Firestore, por conta */
   m3lGravarCupomNaNuvem(cod);
 }
-
 /* Diagnóstico — rode no console: m3lVerCuponsUsados() */
 function m3lVerCuponsUsados(){
   var uid = m3lUidAtual();
@@ -505,6 +483,18 @@ function m3lVerCuponsUsados(){
     })
     .catch(function(e){ console.warn(e); });
 }
+
+/* ============================================================
+   RÓTULO DO CUPOM — mostra sempre a porcentagem
+   ============================================================ */
+function cupomRotulo(){
+  if(!cupomAtivo) return '';
+  if(cupomAtivo.tipo === 'porcentagem'){
+    return (Number(cupomAtivo.valor) || 0).toFixed(0) + '%';
+  }
+  return fmt(Number(cupomAtivo.valor) || 0);
+}
+
 /* Calcula o desconto no navegador quando o cupom só existe na
    lista local de fallback (não está no banco). */
 function aplicarCupomLocal(codigo, c){
@@ -515,10 +505,7 @@ function aplicarCupomLocal(codigo, c){
   cupomAtivo = { codigo: codigo, desc: desconto, tipo: c.tipo || 'porcentagem', valor: c.valor || 0, bonus: false };
   if(msg){
     msg.className = 'cupom-msg ok';
-    msg.textContent = 'Cupom aplicado com sucesso!'
-      + (c.tipo === 'fixo'
-          ? ' (-R$ ' + desconto.toFixed(2).replace('.', ',') + ')'
-          : ' (-' + (parseFloat(c.valor) || 0).toFixed(0) + '%)');
+    msg.textContent = 'Cupom aplicado — ' + cupomRotulo() + ' de desconto (-' + fmt(desconto) + ')';
   }
   criarChipCupom();
   atualizarTotalResumo();
@@ -619,7 +606,7 @@ function aplicarCupom(){
         bonus: !!ret.bonus_primeira
       };
       msg.className = 'cupom-msg ok';
-      msg.textContent = 'Cupom aplicado — desconto de ' + fmt(cupomDesconto())
+      msg.textContent = 'Cupom aplicado — ' + cupomRotulo() + ' de desconto (-' + fmt(cupomDesconto()) + ')'
         + (cupomAtivo.bonus ? ' 🎁 bônus de primeira compra' : '');
       criarChipCupom();
       atualizarTotalResumo();
@@ -649,8 +636,8 @@ function aplicarCupomAniversario(codigo){
   }
   function aplicar(){
     var desconto=c.tipo==='porcentagem'?totalCarrinho()*c.valor/100:Math.min(c.valor,totalCarrinho());
-    cupomAtivo={codigo:codigo,desc:desconto};
-    if(msg){ msg.className='cupom-msg ok'; msg.textContent='🎂 Feliz mês de aniversário! Cupom aplicado.'; }
+    cupomAtivo={codigo:codigo,desc:desconto,tipo:c.tipo||'porcentagem',valor:c.valor||0,bonus:false};
+    if(msg){ msg.className='cupom-msg ok'; msg.textContent='🎂 Feliz mês de aniversário! Cupom aplicado — '+cupomRotulo()+' de desconto (-'+fmt(desconto)+')'; }
     criarChipCupom();
     atualizarTotalResumo();
   }
@@ -689,7 +676,6 @@ function aplicarCupomAniversario(codigo){
   });
 }
 
-
 /* ===== Trava do cupom: campo cinza + botão vira Remover ===== */
 function travarCampoCupom(travar){
   var inp=document.getElementById('cupomInput');
@@ -716,7 +702,7 @@ function criarChipCupom(){
   var chip=document.createElement('span');
   chip.className='cupom-aplicado';
   chip.id='cupomAplicado';
-  chip.innerHTML='🎟️ '+cupomAtivo.codigo+' · -'+fmt(cupomDesconto())+(cupomAtivo.bonus?' 🎁':'')+' <button onclick="removerCupom()" title="Remover cupom">✕</button>';
+  chip.innerHTML='🎟️ '+cupomAtivo.codigo+' · -'+cupomRotulo()+(cupomAtivo.bonus?' 🎁':'')+' <button onclick="removerCupom()" title="Remover cupom">✕</button>';
   linha.parentElement.appendChild(chip);
   travarCampoCupom(true);
 }
@@ -754,7 +740,7 @@ function atualizarTotalResumo(){
     if(box){
       var d=document.createElement('div');
       d.className='resumo-item desc';
-      d.innerHTML='<span class="ri-nome">Cupom '+cupomAtivo.codigo+(cupomAtivo.bonus?' 🎁':'')+'</span><span style="color:#0f7a44;font-weight:700;">-'+fmt(cupomDesconto())+'</span>';
+      d.innerHTML='<span class="ri-nome">Cupom '+cupomAtivo.codigo+' ('+cupomRotulo()+')'+(cupomAtivo.bonus?' 🎁':'')+'</span><span style="color:#0f7a44;font-weight:700;">-'+fmt(cupomDesconto())+'</span>';
       box.parentElement.insertBefore(d,box);
     }
   }
@@ -768,7 +754,6 @@ function atualizarTotalResumo(){
     }
   }
 }
-
 function abrirModal(){document.getElementById('modalOverlay').classList.add('open');floatsOcultar();}
 function fecharModal(){document.getElementById('modalOverlay').classList.remove('open');floatsMostrar();pedidoAtual=null;entregaSel='retirada';horarioSel='manha';pagamentoSel='pix';cupomAtivo=null;m3lSemCadastro=false;}
 
@@ -777,7 +762,6 @@ function fecharModal(){document.getElementById('modalOverlay').classList.remove(
    Fluxo: cria pedido → mostra QR + código → cliente "Já paguei"
    → acompanhar.html?pedido=CODIGO
    ============================================================ */
-
 /* Guarda o código do pedido no navegador do cliente */
 function guardarPedidoLocal(codigo, dados){
   try{
@@ -788,7 +772,6 @@ function guardarPedidoLocal(codigo, dados){
     localStorage.setItem('m3l_meus_pedidos', JSON.stringify(l.slice(0, 12)));
   }catch(e){}
 }
-
 /* Vai para a página de acompanhamento */
 function irParaAcompanhamento(codigo){
   guardarPedidoLocal(codigo, { total: totalFinal() });
@@ -796,7 +779,6 @@ function irParaAcompanhamento(codigo){
   fecharModal();
   location.href = 'acompanhar.html?pedido=' + encodeURIComponent(codigo);
 }
-
 /* Monta o bloco visual do Pix: código + QR + copia-e-cola + botão "Já paguei" */
 function blocoPixPedido(codigo, valor, textoPix){
   var h = '';
@@ -820,7 +802,6 @@ function blocoPixPedido(codigo, valor, textoPix){
   h += '</div>';
   return h;
 }
-
 /* Desenha o QR no div #pixQrBox (usa qrcodejs já carregado no loja.html) */
 function desenharQrPix(textoPix){
   var box = document.getElementById('pixQrBox');
@@ -839,7 +820,6 @@ function desenharQrPix(textoPix){
     correctLevel: QRCode.CorrectLevel.M
   });
 }
-
 function copiarPixCopiaCola(){
   var inp = document.getElementById('pixCopiaCola');
   if(!inp) return;
@@ -850,12 +830,10 @@ function copiarPixCopiaCola(){
   }
   if(typeof mostrarToast === 'function') mostrarToast('Código Pix copiado!', 'ok');
 }
-
 /* Cliente clica "Já paguei" */
 function marcarPixPago(codigo){
   var btn = document.querySelector('#modalBody button[onclick*="marcarPixPago"]');
   if(btn){ btn.disabled = true; btn.textContent = 'Registrando...'; }
-
   fetch(API_LOJA_CHECKOUT + '/pedidos/' + encodeURIComponent(codigo) + '/informar-pagamento', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -868,7 +846,6 @@ function marcarPixPago(codigo){
   .then(function(res){
     /* 200 = registrado */
     if(res.status === 200){ irParaAcompanhamento(codigo); return; }
-
     /* 409 = o status já saiu de "Aguardando pagamento".
        Se já está em verificação, o aviso anterior valeu. */
     var atual = String((res.d && res.d.status_atual) || '').toLowerCase();
@@ -876,15 +853,12 @@ function marcarPixPago(codigo){
       irParaAcompanhamento(codigo);
       return;
     }
-
     if(btn){ btn.disabled = false; btn.textContent = '✅ Já paguei'; }
-
     var motivo = '';
     if(res.status === 409) motivo = 'Este pedido não está mais aguardando pagamento (' + (res.d.status_atual || 'status alterado') + ').';
     else if(res.status === 429) motivo = 'Muitas tentativas. Aguarde alguns minutos.';
     else if(res.status === 404) motivo = 'Pedido não encontrado. Confira o número.';
     else motivo = (res.d && (res.d.detalhe || res.d.erro)) || ('Erro ' + res.status);
-
     if(typeof mostrarToast === 'function') mostrarToast(motivo, 'erro');
     else alert(motivo);
   })
@@ -905,7 +879,6 @@ function marcarPixPago(codigo){
   'use strict';
   if (window.__m3lConfirmaAviso) return;
   window.__m3lConfirmaAviso = true;
-
   function injetarEstilo(){
     if (document.getElementById('m3lConfirmaCss')) return;
     var st = document.createElement('style');
@@ -919,7 +892,6 @@ function marcarPixPago(codigo){
       + '.m3l-seta-confirma .m3l-seta-simbolo{font-size:18px;line-height:1;}';
     document.head.appendChild(st);
   }
-
   function limparAviso(){
     var caixa = document.querySelector('.m3l-falta-confirma');
     if (caixa) caixa.classList.remove('m3l-falta-confirma');
@@ -931,13 +903,11 @@ function marcarPixPago(codigo){
       box.textContent = '';
     }
   }
-
   function centralizar(el){
     if (!el) return;
     try { el.scrollIntoView({ behavior:'smooth', block:'center' }); }
     catch(e){ try { el.scrollIntoView(); } catch(e2){} }
   }
-
   function avisarConfirmacao(){
     injetarEstilo();
     var cb = document.getElementById('cliConfirma');
@@ -945,9 +915,7 @@ function marcarPixPago(codigo){
     var caixa = cb.closest ? cb.closest('label') : cb.parentNode;
     limparAviso();
     if (!caixa) return;
-
     caixa.classList.add('m3l-falta-confirma');
-
     if (caixa.parentNode){
       var seta = document.createElement('div');
       seta.id = 'm3lSetaConfirma';
@@ -955,15 +923,12 @@ function marcarPixPago(codigo){
       seta.innerHTML = '<span class="m3l-seta-simbolo">\u2191</span><span>Marque esta caixinha para liberar o pedido</span>';
       caixa.parentNode.insertBefore(seta, caixa.nextSibling);
     }
-
     centralizar(caixa);
     try { cb.focus({ preventScroll:true }); } catch(e){}
-
     if (typeof window.mostrarToast === 'function'){
       window.mostrarToast('Falta marcar a confirmação, logo acima do botão.', 'erro');
     }
   }
-
   function levarErroParaVista(box){
     if (!box) return;
     injetarEstilo();
@@ -971,19 +936,16 @@ function marcarPixPago(codigo){
     box.style.animation = 'm3lTreme .45s ease-in-out 1';
     setTimeout(function(){ box.style.animation = ''; }, 700);
   }
-
   /* Roda DEPOIS do onclick="gerarPedido()" (fase de bolha) */
   document.addEventListener('click', function(ev){
     var alvo = ev.target;
     if (!alvo || !alvo.closest) return;
     if (!alvo.closest('.btn-finalizar')) return;
-
     setTimeout(function(){
       var box = document.getElementById('erroBox');
       if (!box) return;                        /* pedido gerado: o modal já trocou */
       var texto = String(box.textContent || '').trim();
       if (!box.classList.contains('show') || !texto) return;
-
       if (/confirma/i.test(texto)){
         avisarConfirmacao();
         return;
@@ -992,14 +954,12 @@ function marcarPixPago(codigo){
       levarErroParaVista(box);
     }, 30);
   }, false);
-
   /* Ao marcar a caixinha, o aviso desaparece */
   document.addEventListener('change', function(ev){
     if (ev.target && ev.target.id === 'cliConfirma' && ev.target.checked){
       limparAviso();
     }
   }, true);
-
   /* Fechar o modal não deixa rastro */
   document.addEventListener('click', function(ev){
     var alvo = ev.target;
@@ -1008,6 +968,12 @@ function marcarPixPago(codigo){
   }, true);
 })();
 
+/* ============================================================
+   CUPOM VINDO DO LINK / QR CODE
+   O afiliado gera .../loja.html?cupom=CODIGO
+   Aqui o código é lido, guardado na sessão e aplicado sozinho
+   quando o cliente abre o checkout.
+   ============================================================ */
 (function () {
   'use strict';
   var CHAVE = 'm3l_cupom_link';

@@ -62,7 +62,7 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .footLogin{font-size:11.5px;color:#8a94a8;text-align:center;padding:18px 16px 22px;line-height:1.6}
 /* ================= PAINEL ================= */
 .wrap{max-width:960px;margin:0 auto;padding:18px 16px 40px}
-.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:20px;padding:26px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:20px;padding:26px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 12px 32px rgba(15,30,61,.18)}
 .hero:after{content:'';position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,101,34,.28),transparent 70%)}
 .hero .selo{display:inline-flex;align-items:center;gap:6px;background:rgba(242,101,34,.16);border:1px solid rgba(242,101,34,.42);border-radius:20px;padding:5px 12px;font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:var(--orange2);margin-bottom:12px;position:relative;z-index:2}
 .hero h1{margin:0 0 12px;font-size:26px;font-weight:900;letter-spacing:-.7px;line-height:1.18;position:relative;z-index:2}
@@ -73,7 +73,8 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 /* ================= KPIs ================= */
 .gridKpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 @media(min-width:720px){.gridKpi{grid-template-columns:repeat(4,1fr)}}
-.kpi{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:15px 14px;position:relative;overflow:hidden}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:15px 14px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,30,61,.09)}
 .kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
 .kpi.v:before{background:var(--verde)}
 .kpi.r:before{background:var(--roxo)}
@@ -101,7 +102,7 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .cxLegenda i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
 .cxDica{background:#f8f9fc;border:1px solid var(--borda);border-radius:10px;padding:11px 13px;font-size:11.5px;color:var(--cinza);line-height:1.6;margin-top:12px}
 /* ================= CARDS ================= */
-.card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 17px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 17px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,30,61,.04)}
 .card h2{margin:0 0 14px;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#8a94a8}
 .linha{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2f6;font-size:13px}
 .linha:last-child{border-bottom:none}
@@ -126,6 +127,8 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .fer.ok{background:#eaf6ee;border-color:#cbe5d2;color:#186a35}
 .fer.zap{background:#25d366;border-color:#25d366;color:#fff}
 .fer.zap:hover{background:#1fb857;border-color:#1fb857}
+.fer.laranja{background:linear-gradient(135deg,#f26522,#e05512);border-color:#e05512;color:#fff}
+.fer.laranja:hover{background:linear-gradient(135deg,#ff8a3d,#f26522);border-color:#f26522}
 .ferObs{font-size:11px;color:#8a94a8;line-height:1.55;margin-top:10px;text-align:center}
 /* ================= QR CODE ================= */
 .qrBloco{display:flex;gap:16px;align-items:center;background:#f8f9fc;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-top:14px;flex-wrap:wrap}
@@ -138,7 +141,22 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .qrTexto ol b{color:var(--navy)}
 .qrTexto .aviso{font-size:11.5px;color:#5a6472;background:#fff;border:1px dashed var(--borda);border-radius:9px;padding:9px 11px;line-height:1.6}
 .qrTexto .aviso b{color:var(--navy)}
+.btnBaixarQr{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1.5px solid var(--navy);border-radius:9px;background:var(--navy);color:#fff;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;transition:background .15s,transform .15s;white-space:nowrap}
+.btnBaixarQr:hover:not(:disabled){background:var(--navy2);transform:translateY(-1px)}
+.btnBaixarQr:disabled{opacity:.45;cursor:default;transform:none}
+.btnBaixarQr.story{background:var(--orange);border-color:var(--orange)}
+.btnBaixarQr.story:hover:not(:disabled){background:#e05512;border-color:#e05512}
 @media(max-width:540px){.qrBloco{gap:12px}.qrLado{width:100%}.qrLado .qrLegenda{max-width:none}}
+/* ================= SIMULADOR ================= */
+.simBox{background:linear-gradient(135deg,#fff7f2,#fff);border:1.5px solid #f2b28f;border-radius:13px;padding:14px}
+.simLabel{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:#a8481a;margin-bottom:8px}
+.simLinha{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+.simLinha span{font-size:14px;font-weight:800;color:var(--navy);white-space:nowrap}
+.simInput{flex:1;min-width:0;padding:12px 14px;border:1.5px solid #f2b28f;border-radius:10px;font-size:16px;font-weight:800;font-family:inherit;color:var(--navy);background:#fff;margin:0}
+.simResultado{background:#fff;border:1px solid #f0dccb;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.simResultado .rt{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#8a94a8}
+.simResultado .rv{font-size:22px;font-weight:900;color:var(--verde);letter-spacing:-.6px}
+.simObs{font-size:11px;color:#8a94a8;line-height:1.55;margin-top:9px}
 /* vendas */
 .venda{border:1px solid var(--borda);border-radius:12px;padding:12px 13px;margin-bottom:8px}
 .venda:last-child{margin-bottom:0}
@@ -155,6 +173,12 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .vazio{background:#f8f9fc;border:1px solid var(--borda);border-radius:12px;padding:26px 16px;text-align:center}
 .vazio b{display:block;font-size:13.5px;color:var(--cinza);margin-bottom:5px}
 .vazio p{margin:0;font-size:12px;color:#8a94a8;line-height:1.55}
+/* dicas */
+.dicas{display:flex;flex-direction:column;gap:8px}
+.dicaItem{display:flex;gap:10px;align-items:flex-start;background:#f8f9fc;border:1px solid var(--borda);border-radius:11px;padding:11px 12px}
+.dicaItem .num{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.dicaItem .tx{font-size:12px;color:var(--cinza);line-height:1.6}
+.dicaItem .tx b{color:var(--navy)}
 /* ================= FOOTER ================= */
 .rodape{background:var(--navy);color:#9fb0d0;padding:24px 16px}
 .rodapeInner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
@@ -392,6 +416,8 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
         <div class="qrLado">
           <div class="qrMoldura" id="qrBox"></div>
           <div class="qrLegenda">Aponte a câmera do celular</div>
+          <button type="button" class="btnBaixarQr" id="btnBaixarQr" onclick="baixarQr()">⬇️ Baixar cartaz</button>
+          <button type="button" class="btnBaixarQr story" id="btnBaixarStory" onclick="baixarStory()">📱 Baixar story</button>
         </div>
         <div class="qrTexto">
           <h3>QR code com o desconto já aplicado</h3>
@@ -401,11 +427,34 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
             <li>O pedido é registrado no seu nome.</li>
           </ol>
           <div class="aviso">
-            <b>Use com quem está na sua frente:</b> cartaz impresso, etiqueta na embalagem, balcão, vitrine ou a tela do seu celular. Para quem está longe, mande o link ou o WhatsApp.
+            <b>Cartaz:</b> para imprimir e colar no balcão, na vitrine ou na embalagem.<br>
+            <b>Story:</b> imagem vertical pronta para postar no Instagram e WhatsApp.
           </div>
         </div>
       </div>
       <div class="ferObs" id="ferObs">O QR já leva o cupom preenchido — o cliente não digita nada.</div>
+    </div>
+
+    <div class="card">
+      <h2>Quanto você ganha</h2>
+      <div class="simBox">
+        <div class="simLabel">Simule uma venda</div>
+        <div class="simLinha">
+          <span>R$</span>
+          <input class="simInput" type="number" id="simValor" min="0" step="0.01" placeholder="100,00" oninput="simular()">
+        </div>
+        <div class="simResultado">
+          <div>
+            <div class="rt">Sua comissão</div>
+            <div class="rv" id="simComissao">R$ 0,00</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rt">Comissão</div>
+            <div style="font-size:15px;font-weight:900;color:#7c3aed;" id="simPct">—</div>
+          </div>
+        </div>
+        <div class="simObs" id="simObs">Digite o valor de uma venda para ver quanto entra para você.</div>
+      </div>
     </div>
 
     <div class="card">
@@ -424,6 +473,28 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
     <div class="card">
       <h2>Últimas vendas</h2>
       <div id="listaVendas"></div>
+    </div>
+
+    <div class="card">
+      <h2>Dicas para vender mais</h2>
+      <div class="dicas">
+        <div class="dicaItem">
+          <div class="num">1</div>
+          <div class="tx"><b>Mande o link, não só o código.</b> O link já abre a loja com o cupom aplicado — o cliente não precisa digitar nada.</div>
+        </div>
+        <div class="dicaItem">
+          <div class="num">2</div>
+          <div class="tx"><b>Use o material do produto.</b> Cada peça tem foto e vídeo prontos. Se quiser algo com mais cara de story do Instagram, temos também o card do produto. Peça o material da peça que você vai divulgar e poste — você não precisa ter a peça na mão para vender.</div>
+        </div>
+        <div class="dicaItem">
+          <div class="num">3</div>
+          <div class="tx"><b>Presente é o melhor argumento.</b> Chaveiro, miniatura e peça personalizada têm ticket baixo e giro rápido em aniversários e datas.</div>
+        </div>
+        <div class="dicaItem">
+          <div class="num">4</div>
+          <div class="tx"><b>Cliente novo vale bônus.</b> O cupom dá desconto maior para quem nunca comprou na loja — use isso na abordagem.</div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -706,6 +777,27 @@ function pintarNivel(n){
   box.innerHTML = html;
 }
 
+/* ---------- SIMULADOR ---------- */
+function comissaoAtual(){
+  var a = (dadosAtuais && dadosAtuais.afiliado) || {};
+  return parseFloat(a.comissao) || 0;
+}
+function simular(){
+  var inp = $('simValor');
+  if(!inp) return;
+  var v = parseFloat(String(inp.value).replace(',', '.')) || 0;
+  var pct = comissaoAtual();
+  var ganho = Math.round(v * pct) / 100;
+  $('simComissao').textContent = money(ganho);
+  $('simPct').textContent = pct ? (pct + '%') : '—';
+  var obs = $('simObs');
+  if(v <= 0){
+    obs.textContent = 'Digite o valor de uma venda para ver quanto entra para você.';
+  } else {
+    obs.innerHTML = 'De ' + money(v) + ' vendidos, <b>' + money(ganho) + '</b> é seu. Cálculo com a comissão atual de <b>' + pct + '%</b>.';
+  }
+}
+
 /* ---------- PINTAR TUDO ---------- */
 function pintar(d){
   var a = d.afiliado || {};
@@ -727,6 +819,7 @@ function pintar(d){
   $('kPendentes').textContent = r.pedidos_pendentes || 0;
 
   pintarClientes(r);
+  simular();
 
   $('dPix').textContent = a.chave_pix || 'não cadastrado';
   $('dZap').textContent = a.whatsapp || 'não cadastrado';
@@ -742,6 +835,8 @@ function pintar(d){
     $('ajudaCupom').style.display = 'none';
     $('ferCopiarCupom').disabled = true;
     $('ferCopiarLink').disabled = true;
+    $('btnBaixarQr').disabled = true;
+    $('btnBaixarStory').disabled = true;
   } else {
     var hc = '';
     cupons.forEach(function(c){
@@ -761,6 +856,8 @@ function pintar(d){
     $('ajudaCupom').style.display = 'block';
     $('ferCopiarCupom').disabled = false;
     $('ferCopiarLink').disabled = false;
+    $('btnBaixarQr').disabled = false;
+    $('btnBaixarStory').disabled = false;
   }
 
   pintarNivel(d.nivel);
@@ -893,6 +990,8 @@ function copiarTexto(tipo){
     }
   });
 }
+
+/* ---------- QR CODE NA TELA ---------- */
 function montarQr(){
   var box = $('qrBox');
   var cod = $('qrCod');
@@ -919,6 +1018,261 @@ function montarQr(){
   })();
 }
 
+/* ============================================================
+   DESENHO DO CARD (cartaz e story)
+   Coordenadas explícitas com folga vertical entre os blocos.
+   ============================================================ */
+function dadosCupomCard(){
+  var cup = (dadosAtuais && dadosAtuais.cupons && dadosAtuais.cupons[0]) ? dadosAtuais.cupons[0] : null;
+  if(!cup) return null;
+  var ehFixo = (cup.tipo === 'fixo');
+  var base = ehFixo
+    ? 'R$ ' + (parseFloat(cup.valor) || 0).toFixed(2).replace('.', ',') + ' de desconto'
+    : (parseFloat(cup.valor) || 0).toFixed(0) + '% OFF';
+  var bonus = parseFloat(cup.valor_primeira) || 0;
+  var txtBonus = '';
+  if(bonus > 0){
+    txtBonus = ehFixo
+      ? 'R$ ' + bonus.toFixed(2).replace('.', ',') + ' na primeira compra'
+      : bonus.toFixed(0) + '% na primeira compra';
+  }
+  return { base: base, bonus: txtBonus };
+}
+function fundoCard(cx, W, H){
+  var g = cx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0a1528');
+  g.addColorStop(0.55, '#0f1e3d');
+  g.addColorStop(1, '#1d3a6b');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, W, H);
+  var rg = cx.createRadialGradient(W * 0.86, 0, 0, W * 0.86, 0, W);
+  rg.addColorStop(0, 'rgba(242,101,34,.30)');
+  rg.addColorStop(1, 'rgba(242,101,34,0)');
+  cx.fillStyle = rg;
+  cx.fillRect(0, 0, W, H);
+  /* grade sutil */
+  cx.strokeStyle = 'rgba(255,255,255,.035)';
+  cx.lineWidth = 1;
+  for(var x = 0; x <= W; x += 60){ cx.beginPath(); cx.moveTo(x,0); cx.lineTo(x,H); cx.stroke(); }
+  for(var y = 0; y <= H; y += 60){ cx.beginPath(); cx.moveTo(0,y); cx.lineTo(W,y); cx.stroke(); }
+}
+function arredCard(cx, x, y, w, h, r){
+  cx.beginPath();
+  cx.moveTo(x + r, y);
+  cx.lineTo(x + w - r, y);
+  cx.quadraticCurveTo(x + w, y, x + w, y + r);
+  cx.lineTo(x + w, y + h - r);
+  cx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  cx.lineTo(x + r, y + h);
+  cx.quadraticCurveTo(x, y + h, x, y + h - r);
+  cx.lineTo(x, y + r);
+  cx.quadraticCurveTo(x, y, x + r, y);
+  cx.closePath();
+}
+function txtCard(cx, t, x, y, font, cor, align){
+  cx.font = font;
+  cx.fillStyle = cor;
+  cx.textAlign = align || 'center';
+  cx.textBaseline = 'alphabetic';
+  cx.fillText(t, x, y);
+}
+function marcaCard(cx, W, y, tam){
+  cx.font = '900 ' + tam + 'px Inter, Arial, sans-serif';
+  var w1 = cx.measureText('Meu').width;
+  var w2 = cx.measureText('3D').width;
+  var w3 = cx.measureText('Labs').width;
+  var total = w1 + w2 + w3;
+  var x0 = (W - total) / 2;
+  cx.textAlign = 'left';
+  cx.textBaseline = 'alphabetic';
+  cx.fillStyle = '#ffffff';
+  cx.fillText('Meu', x0, y);
+  cx.fillStyle = '#ff8a3d';
+  cx.fillText('3D', x0 + w1, y);
+  cx.fillStyle = '#ffffff';
+  cx.fillText('Labs', x0 + w1 + w2, y);
+}
+function quebrarCard(cx, texto, max){
+  var palavras = String(texto || '').split(/\s+/);
+  var linhas = [], atual = '';
+  for(var i = 0; i < palavras.length; i++){
+    var t = atual ? atual + ' ' + palavras[i] : palavras[i];
+    if(cx.measureText(t).width > max && atual){ linhas.push(atual); atual = palavras[i]; }
+    else { atual = t; }
+  }
+  if(atual) linhas.push(atual);
+  return linhas;
+}
+
+/* ----- CARTAZ 1080 x 1350 ----- */
+function desenharCartaz(){
+  var qrOrigem = $('qrBox');
+  var qrCanvas = qrOrigem ? qrOrigem.querySelector('canvas') : null;
+  if(!qrCanvas || !cupomPrincipalCodigo) return null;
+
+  var W = 1080, H = 1350;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d');
+  fundoCard(cx, W, H);
+
+  /* topo */
+  marcaCard(cx, W, 126, 54);
+  txtCard(cx, 'I M P R E S S Ã O   3 D   P E R S O N A L I Z A D A', W/2, 170, '800 17px Inter, Arial, sans-serif', '#9fb0d0');
+  txtCard(cx, 'Use meu cupom e ganhe desconto', W/2, 254, '900 44px Inter, Arial, sans-serif', '#ffffff');
+
+  /* QR */
+  var qrW = 500, qrX = (W - qrW) / 2, qrY = 292;
+  cx.save();
+  cx.shadowColor = 'rgba(0,0,0,.45)';
+  cx.shadowBlur = 40;
+  cx.shadowOffsetY = 14;
+  cx.fillStyle = '#ffffff';
+  arredCard(cx, qrX, qrY, qrW, qrW, 30);
+  cx.fill();
+  cx.restore();
+  cx.drawImage(qrCanvas, qrX + 45, qrY + 45, qrW - 90, qrW - 90);
+
+  /* rótulo CUPOM — baseline bem acima do código */
+  txtCard(cx, 'C U P O M', W/2, 866, '900 20px Inter, Arial, sans-serif', '#9fb0d0');
+  /* código — topo em ~894, folga de 28px do rótulo */
+  txtCard(cx, cupomPrincipalCodigo, W/2, 960, '900 66px Inter, Arial, sans-serif', '#ff8a3d');
+
+  /* desconto */
+  var dc = dadosCupomCard();
+  if(dc){
+    txtCard(cx, dc.base, W/2, 1026, '800 34px Inter, Arial, sans-serif', '#ffffff');
+    if(dc.bonus){
+      txtCard(cx, '🎁 ' + dc.bonus, W/2, 1082, '800 30px Inter, Arial, sans-serif', '#ffd2a8');
+    }
+  }
+
+  /* rodapé */
+  cx.fillStyle = 'rgba(255,255,255,.14)';
+  cx.fillRect(120, 1176, W - 240, 2);
+  txtCard(cx, 'meu3dlabs.com.br/loja', W/2, 1246, '800 32px Inter, Arial, sans-serif', '#ffffff');
+  txtCard(cx, 'Aponte a câmera do celular para abrir a loja', W/2, 1298, '600 20px Inter, Arial, sans-serif', '#9fb0d0');
+
+  return cv;
+}
+
+/* ----- STORY 1080 x 1920 ----- */
+function desenharStory(){
+  var qrOrigem = $('qrBox');
+  var qrCanvas = qrOrigem ? qrOrigem.querySelector('canvas') : null;
+  if(!qrCanvas || !cupomPrincipalCodigo) return null;
+
+  var W = 1080, H = 1920;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d');
+  fundoCard(cx, W, H);
+
+  /* topo */
+  marcaCard(cx, W, 152, 60);
+  txtCard(cx, 'I M P R E S S Ã O   3 D   P E R S O N A L I Z A D A', W/2, 200, '800 18px Inter, Arial, sans-serif', '#9fb0d0');
+
+  /* título em até 2 linhas */
+  cx.font = '900 58px Inter, Arial, sans-serif';
+  var linhas = quebrarCard(cx, 'Use meu cupom e ganhe desconto', W - 160);
+  if(linhas.length > 2){
+    linhas = linhas.slice(0, 2);
+    linhas[1] = linhas[1].replace(/\s+\S*$/, '') + '…';
+  }
+  var yTit = 292;
+  linhas.forEach(function(l, i){
+    txtCard(cx, l, W/2, yTit + i * 70, '900 58px Inter, Arial, sans-serif', '#ffffff');
+  });
+  var yQr = yTit + (linhas.length * 70) + 24;
+
+  /* QR */
+  var qrW = 600, qrX = (W - qrW) / 2, qrY = yQr;
+  cx.save();
+  cx.shadowColor = 'rgba(0,0,0,.5)';
+  cx.shadowBlur = 46;
+  cx.shadowOffsetY = 16;
+  cx.fillStyle = '#ffffff';
+  arredCard(cx, qrX, qrY, qrW, qrW, 36);
+  cx.fill();
+  cx.restore();
+  cx.drawImage(qrCanvas, qrX + 52, qrY + 52, qrW - 104, qrW - 104);
+
+  /* rótulo + código */
+  var yRot = qrY + qrW + 92;
+  txtCard(cx, 'C U P O M', W/2, yRot, '900 22px Inter, Arial, sans-serif', '#9fb0d0');
+  var yCod = yRot + 108;
+  txtCard(cx, cupomPrincipalCodigo, W/2, yCod, '900 88px Inter, Arial, sans-serif', '#ff8a3d');
+
+  /* desconto */
+  var dc = dadosCupomCard();
+  var yDesc = yCod + 74;
+  if(dc){
+    txtCard(cx, dc.base, W/2, yDesc, '800 40px Inter, Arial, sans-serif', '#ffffff');
+    if(dc.bonus){
+      txtCard(cx, '🎁 ' + dc.bonus, W/2, yDesc + 58, '800 34px Inter, Arial, sans-serif', '#ffd2a8');
+    }
+  }
+
+  /* rodapé */
+  var yLin = H - 214;
+  cx.fillStyle = 'rgba(255,255,255,.14)';
+  cx.fillRect(120, yLin, W - 240, 2);
+  txtCard(cx, 'meu3dlabs.com.br/loja', W/2, yLin + 76, '800 38px Inter, Arial, sans-serif', '#ffffff');
+  txtCard(cx, 'Aponte a câmera do celular para abrir a loja', W/2, yLin + 132, '600 24px Inter, Arial, sans-serif', '#9fb0d0');
+
+  return cv;
+}
+
+function salvarCanvasPng(cv, nome){
+  cv.toBlob(function(blob){
+    if(!blob) return;
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2500);
+  }, 'image/png');
+}
+
+/* ---------- BAIXAR CARTAZ ---------- */
+function baixarQr(){
+  var btn = $('btnBaixarQr');
+  var obs = $('ferObs');
+  if(btn){ btn.disabled = true; btn.textContent = 'Gerando...'; }
+  function fim(){
+    if(btn){ btn.disabled = false; btn.textContent = '⬇️ Baixar cartaz'; }
+  }
+  var cv = desenharCartaz();
+  if(!cv){ fim(); return; }
+  salvarCanvasPng(cv, 'cartaz-' + String(cupomPrincipalCodigo).toLowerCase() + '.png');
+  if(obs){
+    obs.textContent = '✅ Cartaz baixado! Pronto para imprimir e colar no balcão ou na vitrine.';
+    setTimeout(function(){ obs.textContent = 'O QR já leva o cupom preenchido — o cliente não digita nada.'; }, 4200);
+  }
+  fim();
+}
+
+/* ---------- BAIXAR STORY ---------- */
+function baixarStory(){
+  var btn = $('btnBaixarStory');
+  var obs = $('ferObs');
+  if(btn){ btn.disabled = true; btn.textContent = 'Gerando...'; }
+  function fim(){
+    if(btn){ btn.disabled = false; btn.textContent = '📱 Baixar story'; }
+  }
+  var cv = desenharStory();
+  if(!cv){ fim(); return; }
+  salvarCanvasPng(cv, 'story-' + String(cupomPrincipalCodigo).toLowerCase() + '.png');
+  if(obs){
+    obs.textContent = '✅ Story baixado! Imagem vertical 1080×1920 pronta para o Instagram.';
+    setTimeout(function(){ obs.textContent = 'O QR já leva o cupom preenchido — o cliente não digita nada.'; }, 4200);
+  }
+  fim();
+}
+
 /* ---------- SAIR ---------- */
 function sair(){
   if(!confirm('Sair do portal?')) return;
@@ -942,6 +1296,12 @@ document.addEventListener('DOMContentLoaded', function(){
   $('inNova2').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); salvarSenha(); }
   });
+  var sv = $('simValor');
+  if(sv){
+    sv.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); simular(); }
+    });
+  }
   try{ token = localStorage.getItem(CHAVE_TK) || ''; }catch(e){ token = ''; }
   if(token){ carregarPainel(); }
 });
