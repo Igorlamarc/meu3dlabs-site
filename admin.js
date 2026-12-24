@@ -1119,6 +1119,14 @@ function aplicarFiltros() {
 
         var verBtn = montarBotaoVerMais(verTitulo, verMeta, verTxt, verHtml, waLink, p.id);
 
+            var arqBtn = '';
+    if (tipoAtivo !== 'loja' && p.created_at) {
+      var tsCri = new Date(p.created_at).getTime();
+      if (tsCri && (Date.now() - tsCri) < 3 * 24 * 60 * 60 * 1000) {
+        arqBtn = '<div style="margin-top:6px;"><button type="button" class="ver-mais-btn" onclick="abrirArquivosPedido(' + p.id + ')">📎 Arquivos do pedido</button></div>';
+      }
+    }
+
     var classePrazoLinha = tipoAtivo !== 'loja' ? classePrazo(p) : null;
     var classeTr = classePrazoLinha === 'atrasado' ? ' class="tr-atrasado' + (ehNovo ? ' row-novo' : '') + '"' : (classePrazoLinha === 'hoje' ? ' class="tr-hoje' + (ehNovo ? ' row-novo' : '') + '"' : (ehNovo ? ' class="row-novo"' : ''));
 
@@ -1134,7 +1142,7 @@ function aplicarFiltros() {
       '<td class="td-contact">' + escapar(contato) + waBtn + '</td>' +
       '<td class="td-desc">' + detalhes +
         (extra.length ? '<small>' + escapar(extra.join(' · ')) + '</small>' : '') +
-        badgeServico + verBtn +
+                badgeServico + verBtn + arqBtn +
       '</td>' +
       '<td class="td-date">' + data + '</td>' +
       celulaPrazo +
@@ -1465,6 +1473,7 @@ function rotuloServico(s) {
   if (s.indexOf('modelag') !== -1) return '🗂️ Modelagem 3D';
   if (s.indexOf('consult') !== -1) return '🎓 Consultoria 3D';
   if (s.indexOf('assist') !== -1 || s.indexOf('manut') !== -1) return '🔧 Assistência Creality';
+    if (s.indexOf('chaveiro') !== -1) return '🔑 Chaveiro personalizado';
   if (s.indexOf('outros') !== -1) return 'Outros';
   return '🖨️ Impressão 3D';
 }
@@ -2333,6 +2342,82 @@ function abrirRecibo(codigo, ehLoja) {
 function fecharRecibo() {
   var o = document.getElementById('reciboOverlay');
   if (o) o.style.display = 'none';
+}
+
+/* ===== ARQUIVOS ENVIADOS PELO CLIENTE NO PEDIDO ===== */
+function fecharArquivosPedido() {
+  var o = document.getElementById('arqOverlay');
+  if (o) o.style.display = 'none';
+}
+function abrirArquivosPedido(id) {
+  var ov = document.getElementById('arqOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'arqOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,61,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px;';
+    ov.innerHTML =
+      '<div style="background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(15,30,61,.3);max-width:480px;width:100%;padding:28px 24px;font-family:Inter,Arial,sans-serif;position:relative;max-height:86vh;overflow:auto;">' +
+      '<button type="button" onclick="fecharArquivosPedido()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;color:#8a94a8;cursor:pointer;">&times;</button>' +
+      '<h3 id="arqTitulo" style="margin:0 0 4px;color:#0f1e3d;font-size:18px;font-weight:800;">📎 Arquivos do pedido</h3>' +
+      '<p style="margin:0 0 16px;color:#5a6472;font-size:12.5px;">Arquivos enviados pelo cliente. Ficam disponíveis por 2 dias e depois são apagados automaticamente.</p>' +
+      '<div id="arqLista" style="font-size:13px;color:#5a6472;">Carregando…</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) { if (e.target === ov) fecharArquivosPedido(); });
+  }
+  ov.style.display = 'flex';
+  document.getElementById('arqTitulo').textContent = '📎 Arquivos do pedido #' + id;
+  var lista = document.getElementById('arqLista');
+  lista.innerHTML = 'Carregando…';
+  fetch(API_URL + '/orcamentos/' + id + '/arquivos', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (arr) {
+      if (!arr.length) {
+        lista.innerHTML = '<div style="color:#8a94a8;">Nenhum arquivo foi enviado para este pedido (ou os 2 dias já expiraram).</div>';
+        return;
+      }
+      var h = '';
+      arr.forEach(function (a, idx) {
+        var mb = ((a.tamanho || 0) / 1048576).toFixed(1).replace('.', ',');
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(15,30,61,.08);">' +
+          '<span style="color:#0f1e3d;font-weight:700;word-break:break-all;">' + escapar(a.nome) + ' <small style="color:#8a94a8;font-weight:600;">(' + mb + ' MB)</small></span>' +
+          '<button type="button" onclick="baixarArquivoPedido(' + id + ',' + a.id + ',' + idx + ')" style="flex-shrink:0;padding:8px 12px;border:none;border-radius:8px;background:#f26522;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">📥 Baixar</button>' +
+          '</div>';
+      });
+      window.__arqPedido = arr;
+      lista.innerHTML = h;
+    })
+    .catch(function (e) {
+      lista.innerHTML = '<div style="color:#c0392b;">Não foi possível carregar: ' + escapar(e.message) + '</div>';
+    });
+}
+
+function baixarArquivoPedido(id, arqId, idx) {
+  var nome = 'arquivo.3mf';
+  var arr = window.__arqPedido || [];
+  if (idx !== undefined && arr[idx] && arr[idx].nome) nome = arr[idx].nome;
+  fetch(API_URL + '/orcamentos/' + id + '/arquivos/' + arqId, { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var cd = r.headers.get('Content-Disposition') || '';
+      var m = /filename="([^"]+)"/.exec(cd);
+      if (m && m[1]) nome = m[1];
+      return r.blob();
+    })
+    .then(function (b) {
+      var u = URL.createObjectURL(b);
+      var a = document.createElement('a');
+      a.href = u;
+      a.download = nome;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    })
+    .catch(function (e) { alert('Não foi possível baixar: ' + e.message); });
 }
 
 /* ===== 17. EXPOSIÇÃO GLOBAL ===== */

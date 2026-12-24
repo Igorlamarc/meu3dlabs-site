@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seja Afiliado — Meu 3D Labs</title>
-<meta name="description" content="Divulgue os produtos da loja Meu 3D Labs e ganhe até 15% por venda. Pagamento semanal no PIX.">
+<meta name="description" content="Divulgue os produtos da loja Meu 3D Labs e ganhe até 15% por venda. Pagamento no PIX a cada 15 dias.">
 <link rel="icon" href="img/logo/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,13 +13,12 @@
 :root{
   --navy:#0f1e3d; --navy2:#16294f; --navy3:#1d3a6b;
   --orange:#f26522; --orange2:#ff8a3d;
-  --verde:#0f7a44; --roxo:#7c3aed;
+  --verde:#0f7a44; --roxo:#7c3aed; --azul:#1f6feb;
   --cinza:#5a6472; --claro:#eef1f6; --borda:#e2e6ee;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',system-ui,Arial,sans-serif;background:var(--claro);color:#1c2430;-webkit-tap-highlight-color:transparent}
 a{text-decoration:none;color:inherit}
-
 /* ================= HEADER ================= */
 .topoSite{background:var(--navy);border-bottom:3px solid var(--orange);padding:12px 16px;position:sticky;top:0;z-index:50}
 .topoInner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -30,21 +29,25 @@ a{text-decoration:none;color:inherit}
 .marca .sub{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:#9fb0d0;margin-top:-2px}
 .btnVoltar{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800;white-space:nowrap;transition:background .18s}
 .btnVoltar:hover{background:rgba(255,255,255,.18)}
-
 /* ================= WRAP ================= */
-.wrap{max-width:800px;margin:0 auto;padding:20px 16px 40px}
-
+.wrap{max-width:840px;margin:0 auto;padding:20px 16px 40px}
 /* ================= HERO ================= */
-.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:22px;padding:34px 26px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px}
-.hero:after{content:'';position:absolute;right:-70px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(242,101,34,.32),transparent 70%)}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:22px;padding:36px 28px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px;box-shadow:0 18px 44px rgba(15,30,61,.22)}
+.hero:after{content:'';position:absolute;right:-70px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(242,101,34,.34),transparent 70%)}
+.hero:before{content:'';position:absolute;left:-90px;bottom:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(31,111,235,.22),transparent 70%)}
 .hero .selo{display:inline-flex;align-items:center;gap:7px;background:rgba(242,101,34,.18);border:1px solid rgba(242,101,34,.45);border-radius:20px;padding:5px 13px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--orange2);margin-bottom:14px;position:relative;z-index:2}
-.hero h1{margin:0 0 12px;font-size:29px;font-weight:900;letter-spacing:-.8px;line-height:1.18;position:relative;z-index:2}
+.hero h1{margin:0 0 12px;font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.16;position:relative;z-index:2}
 .hero h1 span{color:var(--orange2)}
-.hero p{margin:0;font-size:14.5px;color:#c2ccdd;line-height:1.62;max-width:480px;position:relative;z-index:2}
-.hero .numeros{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:2}
+.hero p{margin:0;font-size:14.5px;color:#c2ccdd;line-height:1.62;max-width:500px;position:relative;z-index:2}
+.hero .numeros{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:2}
 .hero .num{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.6px}
 .hero .num small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#9fb0d0;margin-top:3px}
-
+.heroAcoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:2}
+.heroBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:11px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .15s,background .18s,border-color .18s;border:1.5px solid transparent}
+.heroBtn.primario{background:linear-gradient(135deg,var(--orange),#e05512);color:#fff;box-shadow:0 6px 18px rgba(242,101,34,.4)}
+.heroBtn.primario:hover{transform:translateY(-2px)}
+.heroBtn.sec{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
+.heroBtn.sec:hover{background:rgba(255,255,255,.18)}
 /* ================= AVISO ================= */
 .avisoVenda{background:#fff8f4;border:1px solid #f0c4ad;border-left:4px solid var(--orange);border-radius:12px;padding:16px 18px;margin-bottom:14px;color:#7a3a12}
 .avisoVenda .tt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.1px;color:#a04a14;margin-bottom:11px}
@@ -54,31 +57,70 @@ a{text-decoration:none;color:inherit}
 .avisoVenda .regras li:before{content:'';position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:var(--orange);opacity:.6}
 .avisoVenda .regras b{color:#5c2a0a;font-weight:800}
 @media(max-width:440px){.avisoVenda{padding:14px 15px}.avisoVenda .regras li{font-size:12.5px}}
-
 /* ================= CARDS ================= */
-.card{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:22px 20px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:22px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,30,61,.04)}
 .card h2{margin:0 0 16px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.3px;color:#8a94a8}
 .passos{display:grid;gap:12px}
 @media(min-width:620px){.passos{grid-template-columns:repeat(3,1fr)}}
-.passo{background:#f8f9fc;border:1px solid var(--borda);border-radius:13px;padding:15px}
+.passo{background:#f8f9fc;border:1px solid var(--borda);border-radius:13px;padding:15px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.passo:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(15,30,61,.08);border-color:#f2b28f}
 .passo .num{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#e05512);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .passo b{display:block;font-size:13px;color:var(--navy);margin-bottom:5px}
 .passo p{margin:0;font-size:12px;color:var(--cinza);line-height:1.55}
-
 .comissao{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#f8f4ff,#fff);border:1.5px solid #c9b8f0;border-radius:14px;padding:18px}
 .comissao .big{font-size:38px;font-weight:900;color:var(--roxo);letter-spacing:-1.8px;line-height:1}
 .comissao .txt{flex:1;min-width:190px;font-size:12.5px;color:var(--cinza);line-height:1.65}
-
+.comissao .txt b{color:var(--navy)}
+/* ================= NÍVEIS ================= */
+.niveis{display:grid;gap:10px;margin-top:14px}
+@media(min-width:600px){.niveis{grid-template-columns:repeat(3,1fr)}}
+.nivel{border-radius:14px;padding:16px 12px;border:1.5px solid;text-align:center;position:relative;overflow:hidden}
+.nivel .medal{font-size:24px;line-height:1;margin-bottom:6px}
+.nivel .pct{font-size:30px;font-weight:900;letter-spacing:-1.2px;line-height:1}
+.nivel .nm{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+.nivel .req{font-size:11px;color:#8a94a8;margin-top:5px;line-height:1.4}
+.nivel.bronze{background:linear-gradient(135deg,#fff7f2,#fff);border-color:#f2b28f}
+.nivel.bronze .pct{color:var(--orange)}
+.nivel.bronze .nm{color:#a8481a}
+.nivel.prata{background:linear-gradient(135deg,#f4f7fb,#fff);border-color:#c6cfdd}
+.nivel.prata .pct{color:#5a6b84}
+.nivel.prata .nm{color:#4a5670}
+.nivel.ouro{background:linear-gradient(135deg,#fffbe8,#fff);border-color:#e6c96a}
+.nivel.ouro .pct{color:#b08610}
+.nivel.ouro .nm{color:#8a6a0d}
+.niveisObs{font-size:12px;color:var(--cinza);line-height:1.6;margin-top:12px;background:#f8f9fc;border:1px solid var(--borda);border-radius:10px;padding:11px 13px}
+.niveisObs b{color:var(--navy)}
+/* ================= CLIENTE NOVO ================= */
+.clienteNovo{background:linear-gradient(135deg,#fff7f2,#fff);border:1.5px solid #f2b28f;border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.clienteNovo .cnIco{font-size:34px;line-height:1;flex-shrink:0}
+.clienteNovo .cnTxt{flex:1;min-width:200px;font-size:12.5px;color:#7a3a12;line-height:1.65}
+.clienteNovo .cnTxt b{color:#5c2a0a}
+/* ================= RECURSOS ================= */
+.recursos{display:grid;gap:10px}
+@media(min-width:620px){.recursos{grid-template-columns:1fr 1fr}}
+.recurso{display:flex;gap:12px;align-items:flex-start;background:#f8f9fc;border:1px solid var(--borda);border-radius:12px;padding:13px 14px}
+.recurso .ico{font-size:20px;line-height:1.1;flex-shrink:0}
+.recurso .rt{font-size:12.5px;color:#3d4856;line-height:1.55}
+.recurso .rt b{display:block;color:var(--navy);font-size:12.5px;margin-bottom:2px}
+/* ================= LISTA ================= */
 .lista{list-style:none}
 .lista li{padding:9px 0 9px 26px;position:relative;font-size:13px;color:#3d4856;line-height:1.55;border-bottom:1px solid #f0f2f6}
 .lista li:last-child{border-bottom:none}
 .lista li:before{content:'✓';position:absolute;left:0;top:9px;color:var(--verde);font-weight:900}
 .lista.neutra li:before{content:'•';color:#8a94a8}
 .lista.neg li:before{content:'✕';color:#c0392b;font-size:12px}
-
 .destaque{background:#fff8f4;border:1.5px solid #f2b28f;border-radius:11px;padding:13px 15px;font-size:12.5px;color:#7a3a12;line-height:1.6;margin-top:14px}
 .destaque b{color:#5c2a0a}
-
+/* ================= FAQ ================= */
+.faq{display:flex;flex-direction:column;gap:8px}
+.faq details{border:1px solid var(--borda);border-radius:11px;background:#f8f9fc;overflow:hidden}
+.faq summary{cursor:pointer;padding:13px 15px;font-size:13px;font-weight:800;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font-size:18px;font-weight:900;color:var(--orange);line-height:1}
+.faq details[open] summary:after{content:'–'}
+.faq details[open] summary{border-bottom:1px solid var(--borda);background:#fff}
+.faq .resp{padding:12px 15px;font-size:12.5px;color:var(--cinza);line-height:1.65}
+.faq .resp b{color:var(--navy)}
 /* ================= FORM ================= */
 label{display:block;font-size:12px;font-weight:700;color:#4a5670;margin-bottom:6px}
 label .req{color:var(--orange);font-weight:900}
@@ -100,10 +142,14 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
 .sucesso h3{margin:0 0 8px;font-size:20px;color:var(--navy)}
 .sucesso p{margin:0 0 6px;font-size:13.5px;color:var(--cinza);line-height:1.6}
 .sucesso .proto{display:inline-block;margin-top:14px;background:#f8f9fc;border:1.5px dashed #c9cfdb;border-radius:10px;padding:11px 20px;font-family:monospace;font-size:15px;font-weight:900;color:var(--navy);letter-spacing:1px}
-
 .linkPortal{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px;border:1.5px solid var(--navy);border-radius:11px;background:#fff;color:var(--navy);font-weight:800;font-size:13.5px;transition:background .18s}
 .linkPortal:hover{background:#f4f6fa}
-
+/* ================= CTA FINAL ================= */
+.ctaFinal{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:18px;padding:26px 22px;text-align:center;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.ctaFinal:after{content:'';position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(242,101,34,.3),transparent 70%)}
+.ctaFinal h3{font-size:20px;font-weight:900;letter-spacing:-.5px;margin-bottom:8px;position:relative;z-index:2}
+.ctaFinal p{font-size:13px;color:#c2ccdd;line-height:1.6;max-width:420px;margin:0 auto 18px;position:relative;z-index:2}
+.ctaFinal .botao{position:relative;z-index:2}
 /* ================= FOOTER ================= */
 .rodape{background:var(--navy);color:#9fb0d0;padding:26px 16px;margin-top:24px}
 .rodapeInner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
@@ -116,20 +162,19 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
 .rodape .col a{display:block;font-size:12.5px;padding:4px 0;transition:color .15s}
 .rodape .col a:hover{color:var(--orange2)}
 .rodape .assin{max-width:960px;margin:20px auto 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#6d7f9e;text-align:center;line-height:1.6}
-
 @media(max-width:440px){
   .hero{padding:26px 20px;border-radius:16px}
-  .hero h1{font-size:23px}
+  .hero h1{font-size:24px}
   .marca img{height:32px}
   .marca .nome{font-size:16px}
   .card{padding:18px 15px;border-radius:15px}
   .rodapeInner{flex-direction:column;gap:16px}
+  .heroBtn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-
 <header class="topoSite">
   <div class="topoInner">
     <a class="marca" href="index.html">
@@ -142,17 +187,19 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
     <a class="btnVoltar" href="loja.html">← Voltar para a loja</a>
   </div>
 </header>
-
 <div class="wrap">
-
   <section class="hero">
     <div class="selo">🤝 Seja afiliado</div>
     <h1>Divulgue os produtos da loja<br>e ganhe <span>até 15%</span> por venda</h1>
-    <p>Você compartilha seu cupom exclusivo, o cliente compra no site com desconto e você recebe comissão sobre cada venda paga — direto no PIX, toda semana.</p>
+    <p>Você compartilha seu cupom exclusivo, o cliente compra no site com desconto e você recebe comissão sobre cada venda paga — direto no PIX, a cada 15 dias.</p>
     <div class="numeros">
       <div><div class="num">10–15%</div><small>por venda paga</small></div>
-      <div><div class="num">Semanal</div><small>pagamento no PIX</small></div>
+      <div><div class="num">Quinzenal</div><small>pagamento no PIX</small></div>
       <div><div class="num">Cupom só seu</div><small>com o seu nome</small></div>
+    </div>
+    <div class="heroAcoes">
+      <a class="heroBtn primario" href="#cardForm">✨ Quero ser afiliado</a>
+      <a class="heroBtn sec" href="afiliado.html">🔑 Já sou afiliado</a>
     </div>
   </section>
 
@@ -162,6 +209,7 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
       <li><b>Conta:</b> compras concluídas e pagas na loja do site, em <b>meu3dlabs.com.br/loja</b>, com o seu cupom aplicado no checkout.</li>
       <li><b>Não conta:</b> encomendas personalizadas e orçamentos fechados pelo WhatsApp. Esses são tratados direto com a produção e não geram comissão.</li>
       <li><b>Estorno:</b> se o pedido for cancelado ou devolvido, a comissão correspondente é estornada.</li>
+      <li><b>Pagamento a cada 15 dias:</b> o intervalo cobre o prazo de devolução de 7 dias do cliente — assim sua comissão é paga com a venda já consolidada, sem risco de estorno depois.</li>
     </ul>
   </div>
 
@@ -181,7 +229,7 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
       <div class="passo">
         <div class="num">3</div>
         <b>Divulgue e receba</b>
-        <p>Cada venda paga na loja com seu cupom gera comissão, paga no PIX toda semana.</p>
+        <p>Cada venda paga na loja com seu cupom gera comissão, paga no PIX a cada 15 dias.</p>
       </div>
     </div>
   </section>
@@ -192,21 +240,89 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
       <div class="big">10–15%</div>
       <div class="txt">
         Comissão sobre o <b>valor efetivamente pago</b> de cada pedido da loja. Quem está começando entra com <b>10%</b>. Quem traz volume sobe para <b>12%</b> e depois <b>15%</b>.
-        <br><br>Pagamento semanal, direto no seu PIX, sem valor mínimo para receber. O extrato fica no seu portal.
+        <br><br>
+        Pagamento a cada 15 dias, direto no seu PIX, sem valor mínimo para receber. O extrato fica no seu portal.
+      </div>
+    </div>
+    <div class="niveis">
+      <div class="nivel bronze">
+        <div class="medal">🥉</div>
+        <div class="pct">10%</div>
+        <div class="nm">Bronze</div>
+        <div class="req">Onde todo afiliado começa</div>
+      </div>
+      <div class="nivel prata">
+        <div class="medal">🥈</div>
+        <div class="pct">12%</div>
+        <div class="nm">Prata</div>
+        <div class="req">A partir de 10 vendas pagas</div>
+      </div>
+      <div class="nivel ouro">
+        <div class="medal">🥇</div>
+        <div class="pct">15%</div>
+        <div class="nm">Ouro</div>
+        <div class="req">A partir de 20 vendas pagas</div>
+      </div>
+    </div>
+    <div class="niveisObs">
+      🏆 A subida é <b>automática</b>: a cada <b>10 vendas pagas</b> você sobe um nível. A comissão nova vale a partir das próximas vendas, e o progresso aparece no seu portal.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Cliente novo rende mais</h2>
+    <div class="clienteNovo">
+      <div class="cnIco">🎁</div>
+      <div class="cnTxt">
+        O cupom do afiliado pode dar um <b>desconto maior na primeira compra do cliente</b>. Quem nunca comprou na loja entra com desconto cheio — e a venda é sua. É o melhor argumento para abordar quem ainda não é comprador da Meu 3D Labs.
       </div>
     </div>
   </section>
 
   <section class="card">
     <h2>O que você recebe</h2>
-    <ul class="lista">
-      <li>Cupom exclusivo com o seu nome — o cliente ganha desconto e você ganha comissão</li>
-      <li>Portal próprio para acompanhar vendas, comissões e acertos em tempo real</li>
-      <li>Pagamento semanal no PIX, sem mínimo para sacar</li>
-      <li>Botão de compartilhar pronto no portal: manda o cupom direto no WhatsApp</li>
-      <li>Materiais de divulgação: fotos das peças, cards prontos e textos</li>
-      <li>Suporte direto com a gente pelo WhatsApp</li>
-    </ul>
+    <div class="recursos">
+      <div class="recurso">
+        <div class="ico">🎟️</div>
+        <div class="rt"><b>Cupom exclusivo com o seu nome</b>O cliente ganha desconto e você ganha comissão.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">📊</div>
+        <div class="rt"><b>Portal próprio do afiliado</b>Vendas, comissões, acertos e progresso de nível em tempo real.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">👥</div>
+        <div class="rt"><b>Contador de clientes</b>Veja quantos são <b>novos compradores</b> e quantos já eram clientes da loja.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">📲</div>
+        <div class="rt"><b>QR code com o cupom aplicado</b>O cliente aponta a câmera e o desconto entra sozinho no checkout.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">🖼️</div>
+        <div class="rt"><b>Cartaz e story em PNG</b>Baixe o cartaz (para imprimir) e a imagem vertical pronta para o Instagram e WhatsApp.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">🎬</div>
+        <div class="rt"><b>Materiais de divulgação</b>Cada peça tem foto e vídeo. Peça o material — e o card com cara de story — da peça que você vai divulgar.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">🧮</div>
+        <div class="rt"><b>Simulador de comissão</b>Digite o valor de uma venda e veja quanto entra para você.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">💳</div>
+        <div class="rt"><b>Pagamento no PIX a cada 15 dias</b>Sem valor mínimo para receber.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">💬</div>
+        <div class="rt"><b>Compartilhar pronto</b>Envie o cupom direto no WhatsApp e textos prontos para Instagram, Stories e grupos.</div>
+      </div>
+      <div class="recurso">
+        <div class="ico">🤝</div>
+        <div class="rt"><b>Suporte direto</b>Fale com a gente pelo WhatsApp sempre que precisar.</div>
+      </div>
+    </div>
   </section>
 
   <section class="card">
@@ -228,10 +344,8 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
   <section class="card" id="cardForm">
     <h2>Quero ser afiliado</h2>
     <div class="msg" id="fMsg"></div>
-
     <label for="fNome">Nome completo <span class="req">*</span></label>
     <input id="fNome" type="text" maxlength="80" placeholder="Seu nome" autocomplete="name">
-
     <div class="dupla">
       <div>
         <label for="fZap">WhatsApp com DDD <span class="req">*</span></label>
@@ -242,7 +356,6 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
         <input id="fEmail" type="email" placeholder="seu@email.com" autocomplete="email">
       </div>
     </div>
-
     <div class="dupla">
       <div>
         <label for="fInsta">Instagram (@) <span class="req">*</span></label>
@@ -261,7 +374,6 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
       </div>
     </div>
     <div class="dica">O número de seguidores não influencia na aprovação — todos os perfis são avaliados do mesmo jeito.</div>
-
     <label for="fNicho">Seu nicho principal</label>
     <select id="fNicho">
       <option value="">Selecione</option>
@@ -273,28 +385,58 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
       <option value="Artesanato e personalização">Artesanato e personalização</option>
       <option value="Outro">Outro</option>
     </select>
-
     <label for="fPix">Chave PIX para receber <span class="req">*</span></label>
     <input id="fPix" type="text" maxlength="120" placeholder="CPF, e-mail, telefone ou chave aleatória" autocomplete="off">
-    <div class="dica">É por esta chave que pagamos suas comissões toda semana. Confira antes de enviar.</div>
-
+    <div class="dica">É por esta chave que pagamos suas comissões a cada 15 dias. Confira antes de enviar.</div>
     <label for="fComo">Como você pretende divulgar? <span class="req">*</span></label>
     <textarea id="fComo" maxlength="600" placeholder="Ex: faço stories diários mostrando as peças, tenho grupo de decoração com 800 pessoas, posto 3x por semana..."></textarea>
-
     <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar inscrição</button>
-
     <div style="font-size:11.5px;color:#8a94a8;line-height:1.6;margin-top:14px;text-align:center;">
       Ao enviar, você concorda em receber contato da Meu 3D Labs pelo WhatsApp. Seus dados não são compartilhados com terceiros.
     </div>
   </section>
 
   <section class="card">
+    <h2>Perguntas frequentes</h2>
+    <div class="faq">
+      <details>
+        <summary>Quando recebo minha comissão?</summary>
+        <div class="resp">A cada <b>15 dias</b>, direto no seu PIX, sem valor mínimo. O intervalo cobre os 7 dias de devolução do cliente: assim a comissão é paga com a venda consolidada e não precisa ser estornada depois.</div>
+      </details>
+      <details>
+        <summary>Preciso ter muitos seguidores?</summary>
+        <div class="resp">Não. O número de seguidores <b>não é eliminatório</b>. Avaliamos o conteúdo do perfil, a proximidade com o nosso público e a sua vontade de divulgar.</div>
+      </details>
+      <details>
+        <summary>Preciso da peça na mão para divulgar?</summary>
+        <div class="resp">Não. Cada peça tem <b>foto e vídeo prontos</b> e você também pode pedir o <b>card com cara de story</b> do produto que vai divulgar. O QR code e o cartaz com o seu cupom já vêm prontos no portal.</div>
+      </details>
+      <details>
+        <summary>O que não gera comissão?</summary>
+        <div class="resp">Encomendas personalizadas e orçamentos fechados pelo <b>WhatsApp</b>. Só conta compra concluída e paga na loja do site, com o seu cupom aplicado no checkout.</div>
+      </details>
+      <details>
+        <summary>Como subo de nível?</summary>
+        <div class="resp">Automaticamente: a cada <b>10 vendas pagas</b> você sobe um nível — de Bronze (10%) para Prata (12%) e depois Ouro (15%). A comissão nova vale a partir das próximas vendas.</div>
+      </details>
+      <details>
+        <summary>Se o pedido for devolvido, perco a comissão?</summary>
+        <div class="resp">Sim. Se o pedido for <b>cancelado ou devolvido</b>, a comissão correspondente é estornada.</div>
+      </details>
+    </div>
+  </section>
+
+  <section class="ctaFinal">
+    <h3>Pronto para começar?</h3>
+    <p>Envie sua inscrição agora. Analisamos seu perfil e respondemos no WhatsApp — se aprovado, você já sai com cupom e portal.</p>
+    <a class="heroBtn primario botao" href="#cardForm">✨ Quero ser afiliado</a>
+  </section>
+
+  <section class="card">
     <h2>Já é afiliado?</h2>
     <a class="linkPortal" href="afiliado.html">🔑 Acessar o portal do afiliado</a>
   </section>
-
 </div>
-
 <footer class="rodape">
   <div class="rodapeInner">
     <div class="col">
@@ -323,12 +465,9 @@ button.enviar:disabled{opacity:.6;cursor:default;transform:none}
   </div>
   <div class="assin">© Meu 3D Labs — Programa de afiliados. Valores e condições sujeitos à avaliação interna.</div>
 </footer>
-
 <script>
 var API = 'https://meu3dlabs-backend.onrender.com/api/loja/afiliados';
-
 function $(id){ return document.getElementById(id); }
-
 function msg(txt, tipo){
   var m = $('fMsg');
   if(!txt){ m.className = 'msg'; m.textContent = ''; return; }
@@ -336,7 +475,6 @@ function msg(txt, tipo){
   m.textContent = txt;
   m.scrollIntoView({behavior:'smooth', block:'center'});
 }
-
 function mascaraZap(el){
   var d = String(el.value || '').replace(/\D/g,'').slice(0,11);
   var v = '';
@@ -345,7 +483,6 @@ function mascaraZap(el){
   if(d.length > 6) v += '-' + d.slice(7,11);
   el.value = v;
 }
-
 function enviar(){
   var nome = ($('fNome').value || '').trim();
   var zap = String($('fZap').value || '').replace(/\D/g,'');
@@ -353,7 +490,6 @@ function enviar(){
   var insta = ($('fInsta').value || '').trim().replace(/^@/, '');
   var pix = ($('fPix').value || '').trim();
   var como = ($('fComo').value || '').trim();
-
   msg('');
   if(nome.length < 3){ msg('Informe seu nome completo.'); $('fNome').focus(); return; }
   if(zap.length < 10){ msg('Informe o WhatsApp com DDD.'); $('fZap').focus(); return; }
@@ -361,10 +497,8 @@ function enviar(){
   if(insta.length < 3){ msg('Informe seu @ do Instagram.'); $('fInsta').focus(); return; }
   if(pix.length < 4){ msg('Informe sua chave PIX — é por ela que pagamos a comissão.'); $('fPix').focus(); return; }
   if(como.length < 20){ msg('Conte com mais detalhes como você pretende divulgar (mínimo 20 caracteres).'); $('fComo').focus(); return; }
-
   var btn = $('btnEnviar');
   btn.disabled = true; btn.textContent = 'Enviando...';
-
   fetch(API + '/candidatura', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -404,7 +538,6 @@ function enviar(){
     btn.disabled = false; btn.textContent = 'Enviar inscrição';
   });
 }
-
 document.addEventListener('DOMContentLoaded', function(){
   $('fZap').addEventListener('input', function(){ mascaraZap(this); });
   $('fEmail').addEventListener('keydown', function(e){
