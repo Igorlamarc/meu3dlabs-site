@@ -1,7 +1,7 @@
 /* Service worker do painel: network-first (nunca serve versão velha),
    cache só como fallback offline. API do backend NUNCA é cacheada. */
 
-var CACHE = 'm3d-admin-v9';
+var CACHE = 'm3d-admin-v10';
 
 /* Precache tolerante: um arquivo ausente NÃO derruba a instalação */
 var ASSETS = [

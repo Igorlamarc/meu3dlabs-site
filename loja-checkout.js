@@ -1007,3 +1007,43 @@ function marcarPixPago(codigo){
     if (alvo.closest('#modalOverlay [onclick*="fecharModal"]')) limparAviso();
   }, true);
 })();
+
+(function () {
+  'use strict';
+  var CHAVE = 'm3l_cupom_link';
+  var aplicado = false;
+  function lerDaURL() {
+    try {
+      var p = new URLSearchParams(location.search);
+      var c = String(p.get('cupom') || p.get('cupomdesconto') || '').trim().toUpperCase();
+      if (!c) return '';
+      if (!/^[A-Z0-9_-]{3,24}$/.test(c)) return '';
+      return c;
+    } catch (e) { return ''; }
+  }
+  function guardar(c) { try { sessionStorage.setItem(CHAVE, c); } catch (e) {} }
+  function recuperar() { try { return sessionStorage.getItem(CHAVE) || ''; } catch (e) { return ''; } }
+  var daURL = lerDaURL();
+  if (daURL) { guardar(daURL); window.m3lCupomSugerido = daURL; }
+  else { var g = recuperar(); if (g) window.m3lCupomSugerido = g; }
+  function aplicarDoLink() {
+    var cupom = String(window.m3lCupomSugerido || '').toUpperCase();
+    if (!cupom || aplicado) return;
+    if (typeof totalCarrinho === 'function' && totalCarrinho() <= 0) return;
+    var inp = document.getElementById('cupomInput');
+    if (!inp) return;
+    aplicado = true;
+    inp.value = cupom;
+    try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    if (typeof aplicarCupom === 'function') aplicarCupom();
+  }
+  var original = window.abrirCheckout;
+  if (typeof original === 'function') {
+    window.abrirCheckout = function () {
+      var r = original.apply(this, arguments);
+      setTimeout(aplicarDoLink, 400);
+      setTimeout(aplicarDoLink, 1100);
+      return r;
+    };
+  }
+})();

@@ -20,7 +20,6 @@
 body{font-family:'Inter',system-ui,Arial,sans-serif;background:var(--claro);color:#1c2430;-webkit-tap-highlight-color:transparent}
 a{text-decoration:none;color:inherit}
 .hidden{display:none!important}
-
 /* ================= HEADER ================= */
 .topoSite{background:var(--navy);border-bottom:3px solid var(--orange);padding:12px 16px}
 .topoInner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -32,7 +31,6 @@ a{text-decoration:none;color:inherit}
 .btnTopo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .18s}
 .btnTopo:hover{background:rgba(255,255,255,.18)}
 .btnTopo.sair:hover{background:rgba(229,72,77,.35);border-color:rgba(229,72,77,.6)}
-
 /* ================= LOGIN ================= */
 #telaLogin,#telaSenha{min-height:100vh;display:flex;flex-direction:column}
 .centro{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 16px}
@@ -46,7 +44,6 @@ a{text-decoration:none;color:inherit}
 .cardLogin .logoC .tg{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.6px;color:#8a94a8}
 .cardLogin h2{font-size:18px;font-weight:800;color:var(--navy);text-align:center;margin-bottom:5px}
 .cardLogin .desc{font-size:12.5px;color:var(--cinza);text-align:center;line-height:1.55;margin-bottom:20px}
-
 label{display:block;font-size:12px;font-weight:700;color:#4a5670;margin-bottom:6px}
 input{width:100%;padding:12px 14px;border:1.5px solid #dde3ee;border-radius:10px;font-size:14px;font-family:inherit;color:var(--navy);margin-bottom:12px;background:#f8f9fc;transition:border-color .15s,background .15s,box-shadow .15s}
 input::placeholder{color:#9aa3b2}
@@ -58,13 +55,11 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .msg{font-size:12.5px;font-weight:700;line-height:1.5;padding:11px 13px;border-radius:9px;margin-bottom:14px;display:none}
 .msg.erro{display:block;background:#fdecea;color:#a93226;border:1px solid #f4c7c3}
 .msg.ok{display:block;background:#eaf6ee;color:#186a35;border:1px solid #cbe5d2}
-
 .blocoAfiliado{margin-top:20px;padding-top:18px;border-top:1px solid #eef1f6;text-align:center}
 .blocoAfiliado .tt{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.1px;color:#9aa3b2;margin-bottom:10px}
 .linkSeja{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--roxo);border-radius:10px;background:#f8f4ff;color:var(--roxo);font-weight:800;font-size:13px;transition:background .18s}
 .linkSeja:hover{background:#f1e9ff}
 .footLogin{font-size:11.5px;color:#8a94a8;text-align:center;padding:18px 16px 22px;line-height:1.6}
-
 /* ================= PAINEL ================= */
 .wrap{max-width:960px;margin:0 auto;padding:18px 16px 40px}
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));border-radius:20px;padding:26px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px}
@@ -75,7 +70,6 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .chips{display:flex;gap:7px;flex-wrap:wrap;position:relative;z-index:2}
 .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800;font-family:monospace;letter-spacing:.4px}
 .chip.laranja{background:rgba(242,101,34,.24);border-color:rgba(242,101,34,.5);color:#ffb08a}
-
 /* ================= KPIs ================= */
 .gridKpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 @media(min-width:720px){.gridKpi{grid-template-columns:repeat(4,1fr)}}
@@ -88,7 +82,24 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .kpi .rot{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#8a94a8;margin-bottom:8px}
 .kpi .val{font-size:19px;font-weight:900;letter-spacing:-.5px}
 .kpi .pe{font-size:10.5px;color:#8a94a8;margin-top:4px;line-height:1.4}
-
+/* ================= CLIENTES ================= */
+.clientesTop{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+@media(min-width:560px){.clientesTop{grid-template-columns:1fr 1fr 1fr}}
+.cxBox{border-radius:13px;padding:14px 13px;border:1.5px solid}
+.cxBox.novo{background:linear-gradient(135deg,#fff7f2,#fff);border-color:#f2b28f}
+.cxBox.rec{background:linear-gradient(135deg,#f3f0ff,#fff);border-color:#c9b8f0}
+.cxBox.tot{background:#f8f9fc;border-color:var(--borda)}
+.cxBox .n{font-size:26px;font-weight:900;line-height:1;letter-spacing:-1px}
+.cxBox.novo .n{color:var(--orange)}
+.cxBox.rec .n{color:var(--roxo)}
+.cxBox.tot .n{color:var(--navy)}
+.cxBox .r{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:#8a94a8;margin-top:7px}
+.cxBarra{display:flex;height:11px;border-radius:7px;overflow:hidden;background:#eef1f6;margin:4px 0 8px}
+.cxBarra .p1{background:linear-gradient(90deg,var(--orange),var(--orange2));transition:width .5s}
+.cxBarra .p2{background:linear-gradient(90deg,#7c3aed,#9d6bf5);transition:width .5s}
+.cxLegenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--cinza)}
+.cxLegenda i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+.cxDica{background:#f8f9fc;border:1px solid var(--borda);border-radius:10px;padding:11px 13px;font-size:11.5px;color:var(--cinza);line-height:1.6;margin-top:12px}
 /* ================= CARDS ================= */
 .card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 17px;margin-bottom:14px}
 .card h2{margin:0 0 14px;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#8a94a8}
@@ -96,7 +107,7 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .linha:last-child{border-bottom:none}
 .linha .k{color:var(--cinza);font-weight:600}
 .linha .v{color:var(--navy);font-weight:800;text-align:right;word-break:break-word}
-
+/* cupom */
 .cupomBox{background:#f8f9fc;border:1.5px dashed #c9cfdb;border-radius:12px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cupomBox:last-child{margin-bottom:0}
 .cupomBox .cod{font-family:monospace;font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy)}
@@ -104,16 +115,31 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .cupomBox .etq{font-size:9.5px;font-weight:900;padding:3px 9px;border-radius:8px;text-transform:uppercase;letter-spacing:.4px}
 .etq.on{background:#eaf6ee;color:#186a35}
 .etq.off{background:#eef1f6;color:#8a94a8}
-
-.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acao{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border-radius:10px;font-size:13px;font-weight:800;border:1.5px solid var(--borda);background:#fff;color:var(--navy);cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,transform .15s;text-align:center}
-.acao:hover{background:#f4f6fa;border-color:#c8cfda;transform:translateY(-1px)}
-.acao.primaria{background:var(--navy);border-color:var(--navy);color:#fff}
-.acao.primaria:hover{background:var(--navy2);border-color:var(--navy2)}
-.acao.zap{background:#25d366;border-color:#25d366;color:#fff}
-.acao.zap:hover{background:#1fb857;border-color:#1fb857}
-.ajudaAcao{font-size:11.5px;color:#8a94a8;line-height:1.55;margin-top:9px}
-
+.etq.bonus{background:#fff4d6;color:#8a5a00}
+/* ferramentas */
+.ferramentas{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(min-width:620px){.ferramentas{grid-template-columns:repeat(3,1fr)}}
+.fer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:15px 10px;border:1.5px solid var(--borda);border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--navy);transition:background .15s,border-color .15s,transform .15s;text-align:center;line-height:1.3}
+.fer:hover:not(:disabled){background:#f4f6fa;border-color:#c8cfda;transform:translateY(-1px)}
+.fer:disabled{opacity:.45;cursor:default}
+.fer .ic{font-size:19px;line-height:1}
+.fer.ok{background:#eaf6ee;border-color:#cbe5d2;color:#186a35}
+.fer.zap{background:#25d366;border-color:#25d366;color:#fff}
+.fer.zap:hover{background:#1fb857;border-color:#1fb857}
+.ferObs{font-size:11px;color:#8a94a8;line-height:1.55;margin-top:10px;text-align:center}
+/* ================= QR CODE ================= */
+.qrBloco{display:flex;gap:16px;align-items:center;background:#f8f9fc;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-top:14px;flex-wrap:wrap}
+.qrLado{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.qrLado .qrMoldura{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:8px;box-shadow:0 4px 14px rgba(15,30,61,.08);min-height:164px;min-width:164px;display:flex;align-items:center;justify-content:center}
+.qrLado .qrLegenda{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#8a94a8;text-align:center;max-width:164px;line-height:1.4}
+.qrTexto{flex:1;min-width:210px}
+.qrTexto h3{font-size:14px;font-weight:900;color:var(--navy);margin:0 0 7px;line-height:1.3}
+.qrTexto ol{margin:0 0 9px;padding-left:17px;font-size:12px;color:var(--cinza);line-height:1.75}
+.qrTexto ol b{color:var(--navy)}
+.qrTexto .aviso{font-size:11.5px;color:#5a6472;background:#fff;border:1px dashed var(--borda);border-radius:9px;padding:9px 11px;line-height:1.6}
+.qrTexto .aviso b{color:var(--navy)}
+@media(max-width:540px){.qrBloco{gap:12px}.qrLado{width:100%}.qrLado .qrLegenda{max-width:none}}
+/* vendas */
 .venda{border:1px solid var(--borda);border-radius:12px;padding:12px 13px;margin-bottom:8px}
 .venda:last-child{margin-bottom:0}
 .venda .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:4px}
@@ -123,11 +149,12 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .etqPag{font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:7px}
 .etqPag.pago{background:#eaf6ee;color:#186a35}
 .etqPag.pend{background:#fff4d6;color:#8a5a00}
-
+.etqCli{font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:7px}
+.etqCli.novo{background:#fff0e6;color:#a8481a;border:1px solid #f2b28f}
+.etqCli.rec{background:#f3f0ff;color:#7c3aed;border:1px solid #c9b8f0}
 .vazio{background:#f8f9fc;border:1px solid var(--borda);border-radius:12px;padding:26px 16px;text-align:center}
 .vazio b{display:block;font-size:13.5px;color:var(--cinza);margin-bottom:5px}
 .vazio p{margin:0;font-size:12px;color:#8a94a8;line-height:1.55}
-
 /* ================= FOOTER ================= */
 .rodape{background:var(--navy);color:#9fb0d0;padding:24px 16px}
 .rodapeInner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
@@ -140,7 +167,6 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
 .rodape .col a{display:block;font-size:12.5px;padding:4px 0;transition:color .15s}
 .rodape .col a:hover{color:var(--orange2)}
 .rodape .assin{max-width:960px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#6d7f9e;text-align:center;line-height:1.6}
-
 @media(max-width:440px){
   .hero{padding:22px 18px;border-radius:16px}
   .hero h1{font-size:22px}
@@ -148,12 +174,12 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
   .marca img{height:30px}
   .marca .nome{font-size:16px}
   .rodapeInner{flex-direction:column;gap:14px}
+  .cxBox .n{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-
 <!-- ============ LOGIN ============ -->
 <div id="telaLogin">
   <div class="topoSite">
@@ -178,7 +204,7 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
           <span class="tg">Portal do afiliado</span>
         </div>
         <h2>Entrar no portal</h2>
-        <p class="desc">Acompanhe suas vendas, comissões e acertos.</p>
+        <p class="desc">Acompanhe suas vendas, clientes, comissões e acertos.</p>
         <div class="msg" id="loginMsg"></div>
         <label for="inCodigo">Código de acesso</label>
         <input id="inCodigo" type="text" placeholder="AF-SEUCODIGO" autocomplete="username" autocapitalize="characters">
@@ -186,7 +212,6 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
         <label for="inSenha">Senha</label>
         <input id="inSenha" type="password" placeholder="Sua senha" autocomplete="current-password">
         <button class="principal" id="btnEntrar" onclick="entrar()">Entrar</button>
-
         <div class="blocoAfiliado">
           <div class="tt">Ainda não é afiliado?</div>
           <a class="linkSeja" href="seja-afiliado.html">🤝 Seja afiliado e trabalhe conosco</a>
@@ -277,7 +302,6 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
       <button class="btnTopo sair" onclick="sair()">Sair</button>
     </div>
   </div>
-
   <div class="wrap">
     <div class="hero">
       <div class="selo">🤝 Portal do afiliado</div>
@@ -313,13 +337,81 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
     </div>
 
     <div class="card">
+      <h2>Seus clientes</h2>
+      <div class="clientesTop">
+        <div class="cxBox novo">
+          <div class="n" id="cxNovos">0</div>
+          <div class="r">🎉 Novos compradores</div>
+        </div>
+        <div class="cxBox rec">
+          <div class="n" id="cxRec">0</div>
+          <div class="r">🔁 Clientes recorrentes</div>
+        </div>
+        <div class="cxBox tot">
+          <div class="n" id="cxTotal">0</div>
+          <div class="r">👥 Total de clientes</div>
+        </div>
+      </div>
+      <div class="cxBarra">
+        <div class="p1" id="cxBarraNovo" style="width:0%"></div>
+        <div class="p2" id="cxBarraRec" style="width:0%"></div>
+      </div>
+      <div class="cxLegenda">
+        <span><i style="background:#f26522"></i>Primeira compra</span>
+        <span><i style="background:#7c3aed"></i>Já compravam na loja</span>
+      </div>
+      <div class="cxDica" id="cxDica">
+        Aqui aparece quantos clientes você trouxe para a loja pela primeira vez e quantos já eram compradores.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ferramentas de divulgação</h2>
+      <div class="ferramentas">
+        <button type="button" class="fer" id="ferCopiarCupom" onclick="copiarCupom()">
+          <span class="ic">📋</span><span>Copiar cupom</span>
+        </button>
+        <button type="button" class="fer" id="ferCopiarLink" onclick="copiarLink()">
+          <span class="ic">🔗</span><span>Copiar link da loja</span>
+        </button>
+        <button type="button" class="fer zap" onclick="compartilharCupom()">
+          <span class="ic">💬</span><span>Enviar no WhatsApp</span>
+        </button>
+        <button type="button" class="fer" onclick="copiarTexto('instagram')">
+          <span class="ic">📸</span><span>Texto p/ Instagram</span>
+        </button>
+        <button type="button" class="fer" onclick="copiarTexto('stories')">
+          <span class="ic">⚡</span><span>Texto p/ Stories</span>
+        </button>
+        <button type="button" class="fer" onclick="copiarTexto('grupo')">
+          <span class="ic">👥</span><span>Texto p/ grupo</span>
+        </button>
+      </div>
+
+      <div class="qrBloco">
+        <div class="qrLado">
+          <div class="qrMoldura" id="qrBox"></div>
+          <div class="qrLegenda">Aponte a câmera do celular</div>
+        </div>
+        <div class="qrTexto">
+          <h3>QR code com o desconto já aplicado</h3>
+          <ol>
+            <li>O cliente aponta a câmera e abre a loja.</li>
+            <li>O cupom <b id="qrCod">—</b> entra sozinho no checkout.</li>
+            <li>O pedido é registrado no seu nome.</li>
+          </ol>
+          <div class="aviso">
+            <b>Use com quem está na sua frente:</b> cartaz impresso, etiqueta na embalagem, balcão, vitrine ou a tela do seu celular. Para quem está longe, mande o link ou o WhatsApp.
+          </div>
+        </div>
+      </div>
+      <div class="ferObs" id="ferObs">O QR já leva o cupom preenchido — o cliente não digita nada.</div>
+    </div>
+
+    <div class="card">
       <h2>Seu cupom</h2>
       <div id="listaCupons"></div>
-      <div class="acoes" id="acoesCupom" style="display:none;">
-        <button type="button" class="acao primaria" onclick="copiarCupom()">📋 Copiar cupom</button>
-        <button type="button" class="acao zap" onclick="compartilharCupom()">💬 Enviar no WhatsApp</button>
-      </div>
-      <div class="ajudaAcao" id="ajudaCupom" style="display:none;">
+      <div class="ferObs" id="ajudaCupom" style="display:none;">
         O cliente aplica esse código no checkout da loja e o desconto entra na hora. Sua comissão é registrada quando o pagamento é aprovado.
       </div>
     </div>
@@ -329,6 +421,10 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
       <div id="blocoNivel"></div>
     </div>
 
+    <div class="card">
+      <h2>Últimas vendas</h2>
+      <div id="listaVendas"></div>
+    </div>
 
     <div class="card">
       <h2>Dados de pagamento</h2>
@@ -341,16 +437,10 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
     </div>
 
     <div class="card">
-      <h2>Últimas vendas</h2>
-      <div id="listaVendas"></div>
-    </div>
-
-    <div class="card">
       <h2>Acertos recebidos</h2>
       <div id="listaPagamentos"></div>
     </div>
   </div>
-
   <footer class="rodape">
     <div class="rodapeInner">
       <div class="col">
@@ -380,31 +470,29 @@ button.principal:disabled{opacity:.6;cursor:default;transform:none}
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 /* ============================================================
    Portal do afiliado — Meu 3D Labs
    ============================================================ */
 var API = 'https://meu3dlabs-backend.onrender.com/api/loja/afiliados';
+var LOJA = 'https://meu3dlabs.com.br/loja.html';
 var CHAVE_TK = 'm3l_afil_token';
 var token = '';
 var dadosAtuais = null;
 var cupomPrincipalCodigo = '';
-
 var NOMES_DIA = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 
 function $(id){ return document.getElementById(id); }
-
 function esc(v){
   return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
   });
 }
-
 function money(v){
   v = parseFloat(v) || 0;
   return 'R$ ' + v.toFixed(2).replace('.', ',');
 }
-
 function dataBr(iso){
   if(!iso) return '';
   try{
@@ -413,7 +501,6 @@ function dataBr(iso){
       + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   }catch(e){ return ''; }
 }
-
 function dataCurta(iso){
   if(!iso) return '';
   try{
@@ -421,7 +508,6 @@ function dataCurta(iso){
     return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
   }catch(e){ return ''; }
 }
-
 function proximoPagamento(dia){
   if(!dia || dia < 1 || dia > 6) return 'não definido';
   var hoje = new Date();
@@ -431,7 +517,6 @@ function proximoPagamento(dia){
   if(diff === 0) return 'hoje (' + dd + ')';
   return NOMES_DIA[dia] + ', ' + dd;
 }
-
 function msg(el, txt, tipo){
   var m = $(el);
   if(!m) return;
@@ -439,7 +524,6 @@ function msg(el, txt, tipo){
   m.className = 'msg ' + (tipo || 'erro');
   m.textContent = txt;
 }
-
 function apiGet(caminho){
   return fetch(API + caminho, {
     headers: { 'Authorization': 'Bearer ' + token },
@@ -448,7 +532,6 @@ function apiGet(caminho){
     return r.json().then(function(d){ return { ok: r.ok, status: r.status, dados: d }; });
   });
 }
-
 function apiPost(caminho, corpo){
   return fetch(API + caminho, {
     method: 'POST',
@@ -461,7 +544,6 @@ function apiPost(caminho, corpo){
     return r.json().then(function(d){ return { ok: r.ok, status: r.status, dados: d }; });
   });
 }
-
 function mostrarTela(id){
   ['telaLogin','telaSenha','telaPainel'].forEach(function(t){
     var el = $(t);
@@ -477,10 +559,8 @@ function entrar(){
   var senha = $('inSenha').value || '';
   msg('loginMsg','');
   if(!cod || !senha){ msg('loginMsg','Preencha o código e a senha.'); return; }
-
   var btn = $('btnEntrar');
   btn.disabled = true; btn.textContent = 'Entrando...';
-
   fetch(API + '/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -497,7 +577,6 @@ function entrar(){
     }
     token = res.dados.token;
     try{ localStorage.setItem(CHAVE_TK, token); }catch(e){}
-
     if(res.dados.senha_provisoria === true){
       $('inSenha').value = '';
       mostrarTela('telaSenha');
@@ -520,10 +599,8 @@ function salvarSenha(){
   if(a.length < 6){ msg('senhaMsg','A senha precisa de ao menos 6 caracteres.'); return; }
   if(!/[A-Za-z]/.test(a) || !/[0-9]/.test(a)){ msg('senhaMsg','Use ao menos uma letra e um número.'); return; }
   if(a !== b){ msg('senhaMsg','As senhas não conferem.'); return; }
-
   var btn = $('btnSalvarSenha');
   btn.disabled = true; btn.textContent = 'Salvando...';
-
   apiPost('/trocar-senha', { senha_nova: a })
   .then(function(res){
     if(!res.ok){
@@ -568,6 +645,34 @@ function carregarPainel(){
   });
 }
 
+/* ---------- CLIENTES: NOVOS x RECORRENTES ---------- */
+function pintarClientes(r){
+  var novos = parseInt(r.clientes_novos, 10);
+  var rec = parseInt(r.clientes_recorrentes, 10);
+  var tot = parseInt(r.total_clientes, 10);
+  if(isNaN(novos)) novos = 0;
+  if(isNaN(rec)) rec = 0;
+  if(isNaN(tot)) tot = novos + rec;
+  $('cxNovos').textContent = novos;
+  $('cxRec').textContent = rec;
+  $('cxTotal').textContent = tot;
+  var p1 = tot > 0 ? Math.round(novos / tot * 100) : 0;
+  var p2 = tot > 0 ? Math.round(rec / tot * 100) : 0;
+  $('cxBarraNovo').style.width = p1 + '%';
+  $('cxBarraRec').style.width = p2 + '%';
+  var dica = $('cxDica');
+  if(!tot){
+    dica.innerHTML = 'Ainda sem cliente pagante. Divulgue seu cupom e o contador começa a funcionar na primeira venda aprovada.';
+  } else if(rec === 0){
+    dica.innerHTML = '🎉 <b>100% dos seus clientes são novos na loja.</b> Você está trazendo gente nova — isso vale muito para o negócio.';
+  } else if(novos === 0){
+    dica.innerHTML = 'Todos os seus clientes já compravam na loja antes. Seu cupom está fidelizando quem já é cliente.';
+  } else {
+    dica.innerHTML = p1 + '% dos seus clientes compraram pela primeira vez com o seu cupom. Os outros ' + p2 + '% já eram clientes da loja.';
+  }
+}
+
+/* ---------- NÍVEL ---------- */
 function pintarNivel(n){
   var box = document.getElementById('blocoNivel');
   if(!box) return;
@@ -579,12 +684,10 @@ function pintarNivel(n){
   var barra = '<div style="height:9px;border-radius:6px;background:#eef1f6;overflow:hidden;margin:12px 0 9px;">'
     + '<div style="height:100%;width:' + pct + '%;border-radius:6px;background:linear-gradient(90deg,#f26522,#ff8a3d);transition:width .5s;"></div>'
     + '</div>';
-
   var html = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
     + '<span style="background:linear-gradient(135deg,#f26522,#e05512);color:#fff;font-size:11px;font-weight:900;padding:4px 11px;border-radius:20px;letter-spacing:.3px;">Nível ' + n.atual + ' · ' + esc(n.nome) + '</span>'
     + '<span style="background:#f3e8ff;color:#7c3aed;font-size:11px;font-weight:900;padding:4px 11px;border-radius:20px;">' + (parseFloat(n.comissao)||0) + '% por venda</span>'
     + '</div>';
-
   if(n.maximo){
     html += barra
       + '<div style="font-size:12.5px;color:#0f7a44;font-weight:800;">✅ Nível máximo alcançado</div>'
@@ -597,23 +700,19 @@ function pintarNivel(n){
       + barra
       + '<div style="font-size:12px;color:#8a94a8;line-height:1.6;">Próximo nível: <b style="color:#0f1e3d;">' + esc(n.proximo_nome) + '</b> com <b style="color:#7c3aed;">' + n.proximo_comissao + '%</b> por venda.</div>';
   }
-
   html += '<div style="background:#f8f9fc;border:1px solid #e2e6ee;border-radius:10px;padding:11px 13px;font-size:11.5px;color:#5a6472;line-height:1.6;margin-top:12px;">'
     + '🏆 O nível sobe <b>automaticamente</b> quando você atinge a meta de vendas pagas. A comissão nova vale a partir das próximas vendas.'
     + '</div>';
-
   box.innerHTML = html;
 }
 
-
+/* ---------- PINTAR TUDO ---------- */
 function pintar(d){
   var a = d.afiliado || {};
   var r = d.resumo || {};
-
   $('hNome').textContent = String(a.nome || '').split(' ')[0] || 'afiliado';
   $('hCodigo').textContent = a.codigo_acesso || '—';
   $('hComissao').textContent = (parseFloat(a.comissao) || 0) + '% por venda';
-
   var cupomPrincipal = (d.cupons && d.cupons[0]) ? d.cupons[0].codigo : null;
   cupomPrincipalCodigo = cupomPrincipal || '';
   $('hCupom').textContent = cupomPrincipal ? ('cupom ' + cupomPrincipal) : '';
@@ -627,6 +726,8 @@ function pintar(d){
   $('kUltimo').textContent = r.ultimo_pagamento ? ('em ' + dataCurta(r.ultimo_pagamento)) : 'nenhum acerto';
   $('kPendentes').textContent = r.pedidos_pendentes || 0;
 
+  pintarClientes(r);
+
   $('dPix').textContent = a.chave_pix || 'não cadastrado';
   $('dZap').textContent = a.whatsapp || 'não cadastrado';
   $('dEmail').textContent = a.email || 'não cadastrado';
@@ -634,41 +735,54 @@ function pintar(d){
   $('dDia').textContent = a.dia_pagamento_nome ? (a.dia_pagamento_nome.charAt(0).toUpperCase() + a.dia_pagamento_nome.slice(1) + '-feira') : 'não definido';
   $('dProximo').textContent = proximoPagamento(a.dia_pagamento);
 
-  /* cupons */
+  /* ---------- CUPONS ---------- */
   var cupons = d.cupons || [];
   if(!cupons.length){
     $('listaCupons').innerHTML = '<div class="vazio"><b>Nenhum cupom vinculado</b><p>Fale com a loja para receber seu cupom.</p></div>';
-    $('acoesCupom').style.display = 'none';
     $('ajudaCupom').style.display = 'none';
+    $('ferCopiarCupom').disabled = true;
+    $('ferCopiarLink').disabled = true;
   } else {
     var hc = '';
     cupons.forEach(function(c){
       var val = (c.tipo === 'fixo') ? money(c.valor) : (parseFloat(c.valor) || 0).toFixed(0) + '% OFF';
+      var bonus = parseFloat(c.valor_primeira) || 0;
+      var txtBonus = bonus > 0
+        ? '<span class="etq bonus">🎁 ' + (c.tipo === 'fixo' ? money(bonus) : bonus.toFixed(0) + '%') + ' na 1ª compra</span>'
+        : '';
       hc += '<div class="cupomBox">'
         + '<span class="cod">' + esc(c.codigo) + '</span>'
         + '<span class="desc">' + esc(val) + (c.minimo > 0 ? ' · mínimo ' + money(c.minimo) : '') + '</span>'
         + '<span class="etq ' + (c.ativo ? 'on' : 'off') + '" style="margin-left:auto;">' + (c.ativo ? 'ativo' : 'inativo') + '</span>'
+        + (txtBonus ? '<div style="width:100%;">' + txtBonus + '</div>' : '')
         + '</div>';
     });
     $('listaCupons').innerHTML = hc;
-    $('acoesCupom').style.display = 'flex';
     $('ajudaCupom').style.display = 'block';
+    $('ferCopiarCupom').disabled = false;
+    $('ferCopiarLink').disabled = false;
   }
 
   pintarNivel(d.nivel);
 
-
-  /* vendas */
+  /* ---------- VENDAS ---------- */
   var pedidos = d.pedidos || [];
   if(!pedidos.length){
     $('listaVendas').innerHTML = '<div class="vazio"><b>Nenhuma venda ainda</b><p>Assim que alguém comprar com o seu cupom, a venda aparece aqui — mesmo antes de o pagamento cair.</p></div>';
   } else {
     var hv = '';
     pedidos.forEach(function(p){
+      var etqCli = '';
+      if(p.cliente_novo === true){
+        etqCli = '<span class="etqCli novo">🎉 novo cliente</span>';
+      } else if(p.cliente_novo === false){
+        etqCli = '<span class="etqCli rec">🔁 recorrente</span>';
+      }
       hv += '<div class="venda">'
         + '<div class="top">'
           + '<span class="id">' + esc(p.cupom) + '</span>'
           + '<span class="etqPag ' + (p.pago ? 'pago' : 'pend') + '">' + (p.pago ? 'pago' : esc(p.status || 'pendente')) + '</span>'
+          + etqCli
           + '<span style="color:#8a94a8;font-size:11px;">#' + esc(p.pedido_id) + '</span>'
           + '<span class="vl">' + money(p.total) + '</span>'
         + '</div>'
@@ -680,7 +794,7 @@ function pintar(d){
     $('listaVendas').innerHTML = hv;
   }
 
-  /* pagamentos */
+  /* ---------- PAGAMENTOS ---------- */
   var pgs = d.pagamentos || [];
   if(!pgs.length){
     $('listaPagamentos').innerHTML = '<div class="vazio"><b>Nenhum acerto ainda</b><p>Quando a loja fizer o pagamento da sua comissão, o registro aparece aqui.</p></div>';
@@ -694,32 +808,115 @@ function pintar(d){
     });
     $('listaPagamentos').innerHTML = hp;
   }
+
+  montarQr();
 }
 
-/* ---------- COMPARTILHAR CUPOM ---------- */
+/* ---------- FERRAMENTAS ---------- */
+function linkIndicacao(){
+  if(!cupomPrincipalCodigo) return LOJA;
+  return LOJA + '?cupom=' + encodeURIComponent(cupomPrincipalCodigo);
+}
+function piscarBotao(id, texto){
+  var b = $(id);
+  if(!b) return;
+  var alvo = b.querySelector('span:last-child') || b;
+  var orig = alvo.textContent;
+  alvo.textContent = texto;
+  b.classList.add('ok');
+  setTimeout(function(){
+    alvo.textContent = orig;
+    b.classList.remove('ok');
+  }, 1900);
+}
+function copiar(txt, aoOk){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(txt).then(function(){
+      if(aoOk) aoOk();
+    }).catch(function(){
+      copiaForcada(txt);
+      if(aoOk) aoOk();
+    });
+  }
+  copiaForcada(txt);
+  if(aoOk) aoOk();
+  return Promise.resolve();
+}
+function copiaForcada(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly','');
+  ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
 function copiarCupom(){
   if(!cupomPrincipalCodigo) return;
-  var txt = cupomPrincipalCodigo;
-  function ok(){
-    var b = document.querySelector('#acoesCupom .primaria');
-    if(!b) return;
-    var orig = b.innerHTML;
-    b.innerHTML = '✅ Copiado!';
-    setTimeout(function(){ b.innerHTML = orig; }, 2000);
-  }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(ok).catch(function(){ alert(txt); });
-  } else {
-    alert(txt);
-  }
+  copiar(cupomPrincipalCodigo, function(){ piscarBotao('ferCopiarCupom','✅ Copiado!'); });
 }
-
+function copiarLink(){
+  copiar(linkIndicacao(), function(){ piscarBotao('ferCopiarLink','✅ Copiado!'); });
+}
 function compartilharCupom(){
   if(!cupomPrincipalCodigo) return;
   var texto = 'Olha que legal! Peças de impressão 3D na Meu 3D Labs 🎁\n\n'
     + 'Use meu cupom *' + cupomPrincipalCodigo + '* no checkout e ganhe desconto:\n'
-    + 'meu3dlabs.com.br/loja';
+    + linkIndicacao();
   window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+function copiarTexto(tipo){
+  if(!cupomPrincipalCodigo) return;
+  var link = linkIndicacao();
+  var txt = '';
+  if(tipo === 'instagram'){
+    txt = 'Peças de impressão 3D feitas sob medida 🖨️✨\n\n'
+      + 'Use o cupom ' + cupomPrincipalCodigo + ' e ganhe desconto na loja.\n\n'
+      + '🔗 Link na bio: meu3dlabs.com.br/loja';
+  } else if(tipo === 'stories'){
+    txt = '🎁 Cupom ' + cupomPrincipalCodigo + '\n\n'
+      + 'Desconto na Meu 3D Labs — peças 3D prontas e sob medida.\n\n'
+      + link;
+  } else {
+    txt = 'Oi! 👋 Passando pra avisar que a Meu 3D Labs tá com desconto com o meu cupom.\n\n'
+      + '🎟️ Código: ' + cupomPrincipalCodigo + '\n'
+      + '🛒 Loja: ' + link + '\n\n'
+      + 'É só aplicar no checkout. Qualquer dúvida me chama!';
+  }
+  copiar(txt, function(){
+    var obs = $('ferObs');
+    if(obs){
+      obs.textContent = '✅ Texto copiado! É só colar no ' + (tipo === 'instagram' ? 'Instagram' : (tipo === 'stories' ? 'Stories' : 'grupo')) + '.';
+      setTimeout(function(){ obs.textContent = 'O QR já leva o cupom preenchido — o cliente não digita nada.'; }, 3200);
+    }
+  });
+}
+function montarQr(){
+  var box = $('qrBox');
+  var cod = $('qrCod');
+  if(!box || !cupomPrincipalCodigo) return;
+  if(cod) cod.textContent = cupomPrincipalCodigo;
+  var alvo = linkIndicacao();
+  box.innerHTML = '';
+  var tentativas = 0;
+  (function tentar(){
+    if(typeof window.QRCode === 'function'){
+      try{
+        new QRCode(box, {
+          text: alvo,
+          width: 148,
+          height: 148,
+          colorDark: '#0f1e3d',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }catch(e){ box.innerHTML = ''; }
+      return;
+    }
+    if(tentativas++ < 20){ setTimeout(tentar, 300); }
+  })();
 }
 
 /* ---------- SAIR ---------- */
@@ -737,7 +934,7 @@ function sair(){
   });
 }
 
-/* ---------- ENTER nos campos ---------- */
+/* ---------- ENTER + BOOT ---------- */
 document.addEventListener('DOMContentLoaded', function(){
   $('inSenha').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); entrar(); }
@@ -745,7 +942,6 @@ document.addEventListener('DOMContentLoaded', function(){
   $('inNova2').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); salvarSenha(); }
   });
-
   try{ token = localStorage.getItem(CHAVE_TK) || ''; }catch(e){ token = ''; }
   if(token){ carregarPainel(); }
 });
