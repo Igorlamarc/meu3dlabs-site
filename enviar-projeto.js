@@ -795,7 +795,9 @@
     var el = $('kvPreco');
     if(!el) return;
     var q = parseInt(($('kvQtd') && $('kvQtd').value) || 1, 10) || 1;
-    var min = (14.90 * q).toFixed(2).replace('.', ',');
+    var nfc = $('kvNfc') && $('kvNfc').checked;
+    var base = nfc ? 24.90 : 14.90;
+    var min = (base * q).toFixed(2).replace('.', ',');
     el.textContent = 'Estimativa para ' + q + ' un.: R$ ' + min + '.';
   }
   window.kvAtualizarPreco = kvAtualizarPreco;
@@ -866,6 +868,7 @@
       linhas.push('Formato: ' + kvd.formatoLabel);
       linhas.push('Tamanho do furo: ' + kvd.furoLabel);
             linhas.push('Encaixe: ' + (kvd.encaixe || 'Furo passante (frontal)'));
+                  if(kvd.nfc) linhas.push('Tag NFC: sim (sujeito ao tamanho do chaveiro — avaliar)');
             if(kvd.dim) linhas.push('Tamanho do chaveiro: ' + kvd.dim.larg + ' × ' + kvd.dim.alt + ' × ' + kvd.dim.esp + ' mm (largura × altura × espessura)');
       linhas.push('Cor do chaveiro: ' + kvd.corNome);
       if(kvd.semNome){
@@ -1205,7 +1208,7 @@
     if(idEl) idEl.textContent = pedidoId;
     if(btnWa) btnWa.href = waUrl;
     if(overlay) overlay.classList.add('show');
-    window.open(waUrl, '_blank');
+
     if(offline){
       toast('Projeto preparado. Se o WhatsApp não abrir, clique no botão.');
     }

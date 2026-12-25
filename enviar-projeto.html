@@ -19,6 +19,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;900&family=Montserrat:wght@800&family=Bebas+Neue&family=Anton&family=Oswald:wght@700&family=Archivo+Black&family=Fredoka:wght@700&family=Righteous&family=Russo+One&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="enviar-projeto.css">
+
+<style id="kv-mobile-css">
+.kv-ajuda{background:#f5f7fa;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#4a5161;line-height:1.55;}
+.kv-ajuda strong{display:block;color:#0f1e3d;font-size:12.5px;margin-bottom:6px;}
+.kv-ajuda ul{margin:0;padding-left:16px;}
+.kv-ajuda li{margin-bottom:3px;}
+.kv-bloco{background:#f5f7fa;border:1.5px solid #e3e8ef;border-radius:12px;padding:12px 13px 4px;margin-bottom:10px;}
+.kv-modobtn{position:absolute;top:8px;right:8px;z-index:5;background:#0f1e3d;color:#fff;border:none;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:none;}
+.kv-selinfo{position:absolute;top:8px;left:8px;z-index:5;background:rgba(255,255,255,.94);color:#0f1e3d;border:1px solid #e3e8ef;border-radius:999px;padding:5px 10px;font-size:10.5px;font-weight:700;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:none;}
+@media(min-width:861px){
+  .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;}
+  .kv-palco-wrap{order:0;position:sticky;top:90px;}
+  .kv-modobtn,.kv-selinfo{display:none;}
+}
+@media(max-width:860px){
+  .kv-grid{display:flex;flex-direction:column;}
+  .kv-palco-wrap{order:-1;position:sticky;top:78px;z-index:30;background:#fff;padding:6px 0 8px;}
+  .kv-palco{height:220px;}
+  .kv-modobtn,.kv-selinfo{display:block;}
+}
+</style>
+
 </head>
 <body>
 
@@ -497,6 +519,16 @@
         <div class="fgrupo-tit"><span class="ft-num">3</span> Monte seu chaveiro</div>
         <div class="kv-grid">
           <div class="kv-controles">
+                        <div class="kv-ajuda">
+              <strong>Como editar seu chaveiro</strong>
+              <ul>
+                <li><b>Nome:</b> digite no campo, troque fonte e cor, e use Tamanho, Profundidade (altura do relevo) e Giro.</li>
+                <li><b>Ornamento:</b> escolha o desenho, cor e tamanho — cada ornamento tem controles próprios.</li>
+                <li><b>Mover:</b> na prévia, toque no nome/ornamento para <b>selecionar</b> e arraste com o dedo para mover.</li>
+                <li><b>Girar a peça:</b> toque em <b>🖐 Girar peça</b> (na prévia) e arraste o fundo.</li>
+                <li><b>Mais itens:</b> use “+ Adicionar outro nome” e “+ Adicionar outro ornamento”.</li>
+              </ul>
+            </div>
             <div class="campo" id="campoKvNome">
               <label>Nome no chaveiro <span class="obg">*</span></label>
               <div id="kvNomes"></div>
@@ -511,52 +543,60 @@
               <button type="button" class="kv-add" id="kvAddOrn">+ Adicionar outro ornamento</button>
               <div class="erro-msg" id="err-kv-logo">Envie o arquivo da logo ou troque o ornamento.</div>
             </div>
-            <div class="campo">
-              <label for="kvFormato">Formato do chaveiro</label>
-              <select id="kvFormato">
-                <option value="retangular">Retangular</option>
-                <option value="coracao">Coração</option>
-                <option value="redondo">Redondo</option>
-                <option value="triangulo">Triângulo</option>
-                <option value="hexagono">Hexágono</option>
-                <option value="losango">Losango</option>
-                <option value="escudo">Escudo</option>
-                <option value="oval">Oval</option>
-                <option value="quadrado">Quadrado</option>
-                <option value="octogono">Octógono</option>
-                <option value="estrela">Estrela</option>
-                <option value="gota">Gota</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for="kvFuro">Tamanho do furo</label>
-              <select id="kvFuro">
-                <option value="pequeno">Pequeno</option>
-                <option value="medio" selected>Médio (padrão)</option>
-                <option value="grande">Grande</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for="kvEncaixe">Encaixe da argola</label>
-              <select id="kvEncaixe">
-                <option value="furo" selected>Furo passante (frontal)</option>
-                <option value="toro">Argola na lateral (toro)</option>
-                                <option value="toroNeg">Toro negativo (furo na lateral)</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label>Cor do chaveiro</label>
-              <div class="kv-cores" id="kvCores"></div>
-            </div>
-                        <div class="campo" id="campoKvDim">
-              <label>Tamanho do chaveiro (mm) <span class="opc">(opcional)</span></label>
-              <div class="kv-dim">
-                <label>Largura<input type="number" id="kvLarg" min="20" max="150" step="1"></label>
-                <label>Altura<input type="number" id="kvAlt" min="15" max="150" step="1"></label>
-                <label>Espessura<input type="number" id="kvEsp" min="2" max="12" step="0.5"></label>
+            <div class="kv-bloco">
+              <div class="campo">
+                <label for="kvFormato">Formato do chaveiro</label>
+                <select id="kvFormato">
+                  <option value="retangular">Retangular</option>
+                  <option value="coracao">Coração</option>
+                  <option value="redondo">Redondo</option>
+                  <option value="triangulo">Triângulo</option>
+                  <option value="hexagono">Hexágono</option>
+                  <option value="losango">Losango</option>
+                  <option value="escudo">Escudo</option>
+                  <option value="oval">Oval</option>
+                  <option value="quadrado">Quadrado</option>
+                  <option value="octogono">Octógono</option>
+                  <option value="estrela">Estrela</option>
+                  <option value="gota">Gota</option>
+                </select>
               </div>
-              <span class="dica" id="kvDimDica">Padrão deste formato: — mm.</span>
-              <button type="button" class="kv-reset" id="kvDimReset">Voltar ao tamanho padrão</button>
+              <div class="campo">
+                <label for="kvFuro">Tamanho do furo</label>
+                <select id="kvFuro">
+                  <option value="pequeno">Pequeno</option>
+                  <option value="medio" selected>Médio (padrão)</option>
+                  <option value="grande">Grande</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="kvEncaixe">Encaixe da argola</label>
+                <select id="kvEncaixe">
+                  <option value="furo" selected>Furo passante (frontal)</option>
+                  <option value="toro">Argola na lateral (toro)</option>
+                  <option value="toroNeg">Toro negativo (furo na lateral)</option>
+                </select>
+              </div>
+              <div class="campo" id="campoKvDim">
+                <label>Tamanho do chaveiro (mm) <span class="opc">(opcional)</span></label>
+                <div class="kv-dim">
+                  <label>Largura<input type="number" id="kvLarg" min="20" max="150" step="1"></label>
+                  <label>Altura<input type="number" id="kvAlt" min="15" max="150" step="1"></label>
+                  <label>Espessura<input type="number" id="kvEsp" min="2" max="12" step="0.5"></label>
+                </div>
+                <span class="dica" id="kvDimDica">Padrão deste formato: — mm.</span>
+                <button type="button" class="kv-reset" id="kvDimReset">Voltar ao tamanho padrão</button>
+              </div>
+            </div>
+            <div class="kv-bloco">
+              <div class="campo">
+                <label>Cor do chaveiro</label>
+                <div class="kv-cores" id="kvCores"></div>
+              </div>
+              <div class="campo">
+                <label class="kv-check"><input type="checkbox" id="kvNfc"> Quero tag NFC dentro do chaveiro</label>
+                <span class="dica">Depende do tamanho do chaveiro: avaliamos se a tag cabe dentro dele e confirmamos no orçamento.</span>
+              </div>
             </div>
             <div class="campos-2">
               <div class="campo" id="campoKvQtd">
@@ -573,9 +613,12 @@
             <p class="kv-nota" id="kvMsg">Chaveiro personalizado a partir de <strong>R$ 14,90</strong> por unidade. <span id="kvPreco"></span> O valor final é confirmado no orçamento.</p>
             <button type="button" class="kv-reset" id="kvReset">Centralizar nome e ornamento</button>
           </div>
+
           <div class="kv-palco-wrap">
             <div class="kv-palco" id="kvPalco"></div>
-            <span class="kv-girar">Arraste o nome/ornamento para mover · arraste o fundo para girar</span>
+                        <span class="kv-girar">Toque no item para selecionar e arraste para mover · arraste o fundo para girar</span>
+            <button type="button" class="kv-modobtn" id="kvModoBtn">✥ Movendo item</button>
+            <span class="kv-selinfo" id="kvSelInfo"></span>
           </div>
         </div>
       </div>
@@ -693,7 +736,7 @@
 
       <button type="submit" class="btn-enviar" id="btnEnviar">
         <span class="sp"></span>
-        <span class="btn-txt">Enviar projeto e falar no WhatsApp</span>
+                <span class="btn-txt">Enviar projeto</span>
       </button>
 
       <p class="form-rodape">
@@ -863,7 +906,7 @@
   <div class="sucesso-card">
     <div class="sic">✅</div>
     <h2>Projeto enviado!</h2>
-    <p>Recebemos seu projeto e o WhatsApp foi aberto com todas as informações. Se não abrir automaticamente, clique no botão abaixo.</p>
+        <p>Recebemos seu projeto! Se quiser falar com a gente pelo WhatsApp, é só clicar no botão abaixo.</p>
     <div class="sucesso-id">Pedido: <span id="successPedidoId">—</span></div>
     <a class="btn btn-wa" id="btnSucessoWa" href="#" target="_blank" rel="noopener">💬 Abrir WhatsApp</a>
     <button type="button" class="btn btn-v2" onclick="fecharSucesso()">Fechar</button>
@@ -1586,7 +1629,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
   };
   var FUROS = { pequeno:0.72, medio:1, grande:1.3 };
   var FURO_LABEL = { pequeno:'Pequeno', medio:'Médio', grande:'Grande' };
-    var TIPOS_ORN = { flor:'Florzinha', coracao:'Coração', estrela:'Estrela', lua:'Lua', raio:'Raio', pata:'Patinha', folha:'Folha', nuvem:'Nuvem', borboleta:'Borboleta' };
+    var TIPOS_ORN = { flor:'Florzinha', coracao:'Coração', estrela:'Estrela', lua:'Lua', raio:'Raio', pata:'Patinha', folha:'Folha', nuvem:'Nuvem', borboleta:'Borboleta', gato:'Gatinho', cachorro:'Cachorrinho' };
 
   var PALETA = [
     { cor:'#f26522', nome:'Laranja' },
@@ -1608,13 +1651,13 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
   function estadoInicial(){
     return {
-            formato:'retangular', furo:'medio',tipoEncaixe:'furo', toroPos:null, toroNegPos:null,
+            formato:'retangular', furo:'medio',tipoEncaixe:'furo', toroPos:null, toroNegPos:null,nfc:false,
       dim:{ larg:null, alt:null, esp:null },
       furoPos:null,
       placaCor:'#f26522', placaCorNome:'Laranja',
       semNome:false,
       nomes:[ { texto:'', fonte:'poppins', cor:'auto', escala:1, depth:0, rot:0, pos:null } ],
-      orns:[ { tipo:'flor', cor:'auto', escala:1, depth:0, rot:0, pos:null, outro:'', logoGeo:null, logoNome:'' } ]
+      orns:[ { tipo:'coracao', cor:'auto', escala:1, depth:0, rot:0, pos:null, outro:'', logoGeo:null, logoNome:'' } ]
     };
   }
   var estado = estadoInicial();
@@ -1699,11 +1742,12 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
   function shapesFlor(s){
     var arr = [];
     for(var i = 0; i < 5; i++){
-      var a = i * Math.PI * 2 / 5 - Math.PI/2;
-      var sh = new THREE.Shape();
-      sh.absarc(Math.cos(a)*s*0.55, Math.sin(a)*s*0.55, s*0.42, 0, Math.PI*2, false);
-      arr.push(sh);
+      var a = -Math.PI/2 + i * Math.PI * 2 / 5;
+      arr.push(_ovalRot(Math.cos(a)*0.46*s, Math.sin(a)*0.46*s, 0.26*s, 0.44*s, a - Math.PI/2));
     }
+    var centro = new THREE.Shape();
+    centro.absarc(0, 0, 0.22*s, 0, Math.PI*2, false);
+    arr.push(centro);
     return arr;
   }
   function hexShape(R){
@@ -1824,36 +1868,51 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
   }
   /* contorno da peça com o entalhe (semicírculo) quando o furo cruza a borda */
   function poligonoComFuro(fmt, c, r){
-    var pts = contornoForma(fmt);
-    var n = pts.length;
-    var cruz = _cruzamentos(pts, c, r);
-    if(cruz.length !== 2) return null;
-    var seq = [], ci = 0;
-    for(var i = 0; i < n; i++){
-      seq.push(pts[i]);
-      while(ci < cruz.length && cruz[ci].i === i){ seq.push(cruz[ci].p); ci++; }
+    var pts = contornoForma(fmt), n = pts.length;
+    function dist(p){ var dx=p[0]-c[0], dy=p[1]-c[1]; return Math.sqrt(dx*dx+dy*dy); }
+    var s = -1;
+    for(var i = 0; i < n; i++){ if(dist(pts[i]) >= r){ s = i; break; } }
+    if(s === -1) return null;
+    var seq = [];
+    for(var k = 0; k < n; k++) seq.push(pts[(s + k) % n]);
+    var iIni = -1, iFim = -1;
+    for(var j = 0; j < n; j++){
+      if(dist(seq[j]) < r){ if(iIni === -1) iIni = j; iFim = j; }
     }
-    var m = seq.length;
-    var ia = seq.indexOf(cruz[0].p), ib = seq.indexOf(cruz[1].p);
-    if(ia < 0 || ib < 0) return null;
-    var a1 = Math.atan2(cruz[0].p[1]-c[1], cruz[0].p[0]-c[0]);
-    var a2 = Math.atan2(cruz[1].p[1]-c[1], cruz[1].p[0]-c[0]);
+    if(iIni === -1) return null;
+    for(var j2 = iIni; j2 <= iFim; j2++){ if(dist(seq[j2]) >= r) return null; }
+    function cruza(a, b){
+      var pa = a, pb = b;
+      for(var t = 0; t < 40; t++){
+        var m = [(pa[0]+pb[0])/2, (pa[1]+pb[1])/2];
+        if(dist(m) < r) pb = m; else pa = m;
+      }
+      return [(pa[0]+pb[0])/2, (pa[1]+pb[1])/2];
+    }
+    var pAntes  = seq[(iIni - 1 + n) % n];
+    var pDepois = seq[(iFim + 1) % n];
+    var A = cruza(pAntes, seq[iIni]);
+    var B = cruza(seq[iFim], pDepois);
+    var a1 = Math.atan2(A[1]-c[1], A[0]-c[0]);
+    var a2 = Math.atan2(B[1]-c[1], B[0]-c[0]);
     var d = a2 - a1;
     while(d <= 0) d += Math.PI*2;
-    var meio = a1 + d/2;
-    var pm = [c[0] + Math.cos(meio)*r, c[1] + Math.sin(meio)*r];
-    var passo = _dentro(pm, pts) ? d : (d - Math.PI*2);
-    var res = [cruz[0].p];
+    function ponto(ang){ return [c[0] + Math.cos(ang)*r, c[1] + Math.sin(ang)*r]; }
+    var m1 = ponto(a1 + d/2);
+    var passo = _dentro(m1, pts) ? d : (d - Math.PI*2);
+    var res = [A];
     var N = 18;
-    for(var k = 1; k < N; k++){
-      var ang = a1 + passo * k / N;
-      res.push([c[0] + Math.cos(ang)*r, c[1] + Math.sin(ang)*r]);
+    for(var q = 1; q < N; q++) res.push(ponto(a1 + passo*q/N));
+    res.push(B);
+    var idx = (iFim + 1) % n;
+    var alvo = (iIni - 1 + n) % n;
+    var guarda = 0;
+    while(guarda++ <= n){
+      res.push(seq[idx]);
+      if(idx === alvo) break;
+      idx = (idx + 1) % n;
     }
-    res.push(cruz[1].p);
-    var k2 = (ib + 1) % m;
-    while(k2 !== ia){ res.push(seq[k2]); k2 = (k2 + 1) % m; }
-    if(res.length < 4) return null;
-    return res;
+    return res.length > 4 ? res : null;
   }
 
   /* ==================== TEXTO (canvas) ==================== */
@@ -2138,6 +2197,69 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     a.push(_ovalRot(-0.175*s, 0.81*s, 0.16*s, 0.03*s, -0.78));
     return a;
   }
+  function shapesGato(s){
+    var arr = [];
+    var cab = new THREE.Shape();
+    cab.absellipse(0, -0.05*s, 0.60*s, 0.52*s, 0, Math.PI*2, false, 0);
+    function furo(cx, cy, rx, ry){
+      var p = new THREE.Path();
+      p.absellipse(cx*s, cy*s, rx*s, ry*s, 0, Math.PI*2, true, 0);
+      cab.holes.push(p);
+    }
+    furo(-0.22, 0.03, 0.09, 0.12);
+    furo( 0.22, 0.03, 0.09, 0.12);
+    var o1 = new THREE.Shape();
+    o1.moveTo(-0.50*s, 0.28*s); o1.lineTo(-0.16*s, 0.26*s); o1.lineTo(-0.44*s, 0.80*s); o1.closePath();
+    var o2 = new THREE.Shape();
+    o2.moveTo( 0.50*s, 0.28*s); o2.lineTo( 0.16*s, 0.26*s); o2.lineTo( 0.44*s, 0.80*s); o2.closePath();
+    arr.push(cab); arr.push(o1); arr.push(o2);
+    return arr;
+  }
+  function shapesCachorro(s){
+    var arr = [];
+    var cab = new THREE.Shape();
+    cab.absarc(0, -0.02*s, 0.46*s, 0, Math.PI*2, false);
+    function furo(cx, cy, rx, ry){
+      var p = new THREE.Path();
+      p.absellipse(cx*s, cy*s, rx*s, ry*s, 0, Math.PI*2, true, 0);
+      cab.holes.push(p);
+    }
+    furo(-0.17, 0.06, 0.075, 0.085);
+    furo( 0.17, 0.06, 0.075, 0.085);
+    var nariz = new THREE.Path();
+    nariz.moveTo(-0.085*s, -0.07*s);
+    nariz.lineTo( 0.085*s, -0.07*s);
+    nariz.quadraticCurveTo( 0.085*s, -0.105*s,  0.050*s, -0.120*s);
+    nariz.quadraticCurveTo( 0.020*s, -0.150*s,  0.000*s, -0.165*s);
+    nariz.quadraticCurveTo(-0.020*s, -0.150*s, -0.050*s, -0.120*s);
+    nariz.quadraticCurveTo(-0.085*s, -0.105*s, -0.085*s, -0.07*s);
+    nariz.closePath();
+    cab.holes.push(nariz);
+    function traco(pts, w){
+      var L = [], Rt = [], i, k;
+      for(i = 0; i < pts.length; i++){
+        var p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        var dx = b[0]-a[0], dy = b[1]-a[1], len = Math.sqrt(dx*dx+dy*dy) || 1;
+        var nx = -dy/len*w/2, ny = dx/len*w/2;
+        L.push([p[0]+nx, p[1]+ny]);
+        Rt.push([p[0]-nx, p[1]-ny]);
+      }
+      var out = L.concat(Rt.reverse());
+      var path = new THREE.Path();
+      for(k = 0; k < out.length; k++){
+        if(k === 0) path.moveTo(out[k][0], out[k][1]); else path.lineTo(out[k][0], out[k][1]);
+      }
+      path.closePath();
+      cab.holes.push(path);
+    }
+    traco([[-0.145*s, -0.215*s], [-0.075*s, -0.275*s], [0, -0.215*s]], 0.060*s);
+    traco([[ 0.145*s, -0.215*s], [ 0.075*s, -0.275*s], [0, -0.215*s]], 0.060*s);
+    arr.push(cab);
+    /* orelhas caídas, largas, descendo pela lateral da cabeça */
+    arr.push(_ovalRot(-0.47*s, 0.02*s, 0.185*s, 0.40*s,  0.16));
+    arr.push(_ovalRot( 0.47*s, 0.02*s, 0.185*s, 0.40*s, -0.16));
+    return arr;
+  }
   function shapesOrn(t){
     if(t === 'coracao') return [shapeCoracao(0.55)];
     if(t === 'estrela') return [shapeEstrela(0.62,0.26)];
@@ -2148,9 +2270,10 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     if(t === 'folha') return [shapeFolha(0.62)];
     if(t === 'nuvem') return shapesNuvem(0.62);
     if(t === 'borboleta') return shapesBorboleta(0.62);
+    if(t === 'gato') return shapesGato(0.62);
+    if(t === 'cachorro') return shapesCachorro(0.62);
     return null;
   }
-
   function corGravado(hex, prof){
     var c = new THREE.Color(hex);
     var l = 0.2126*c.r + 0.7152*c.g + 0.0722*c.b;
@@ -2181,7 +2304,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     if(!shs || !shs.length) return;
 
     var gO = new THREE.ExtrudeGeometry(shs, {
-      depth:esp, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02,
+      depth:esp, bevelEnabled:true, bevelThickness:Math.min(0.02, esp*0.3), bevelSize:Math.min(0.02, esp*0.3),
       bevelSegments:2, curveSegments:24
     });
     gO.computeBoundingBox();
@@ -2247,7 +2370,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     var d = item.depth || 0;
 
     /* 0 = relevo padrão · + = mais alto · − = deita na placa (mín. 0,02) */
-    var esp = Math.max(0.02, 0.16 + d * 0.45);
+        var esp = Math.max(0.02, 0.07 + d * 0.40);
 
         var innerO = new THREE.Group();
     preencherOrnamento(innerO, fmt.orn.max, item, corDoItem(item), esp);
@@ -2299,37 +2422,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     var hx = fmt.hole.x, hy = fmt.hole.y;
     if(estado.furoPos){ hx = estado.furoPos.x; hy = estado.furoPos.y; }
     if(!furoValido(hx, hy, fr, fmt)){ hx = fmt.hole.x; hy = fmt.hole.y; estado.furoPos = null; }
-    var tnX = hx, tnY = hy, _entalhe = null;
-    if(estado.tipoEncaixe === 'toroNeg'){
-      var _ptsC = contornoForma(fmt);
-      var _maxX = -Infinity, _minY = Infinity, _maxY = -Infinity;
-      _ptsC.forEach(function(p){
-        if(p[0] > _maxX) _maxX = p[0];
-        if(p[1] < _minY) _minY = p[1];
-        if(p[1] > _maxY) _maxY = p[1];
-      });
-      var _pc = pontoContorno(fmt, _maxX, (_minY + _maxY) / 2);
-      var defX = _pc ? _pc[0] : _maxX, defY = _pc ? _pc[1] : (_minY + _maxY) / 2;
-      if(estado.toroNegPos){ tnX = estado.toroNegPos.x; tnY = estado.toroNegPos.y; }
-      else { tnX = defX; tnY = defY; }
-      _entalhe = poligonoComFuro(fmt, [tnX, tnY], fr);
-      if(!_entalhe){
-        tnX = defX; tnY = defY; estado.toroNegPos = null;
-        _entalhe = poligonoComFuro(fmt, [tnX, tnY], fr);
-      }
-      if(_entalhe){
-        sh = new THREE.Shape();
-        for(var _i = 0; _i < _entalhe.length; _i++){
-          if(_i === 0) sh.moveTo(_entalhe[_i][0], _entalhe[_i][1]);
-          else sh.lineTo(_entalhe[_i][0], _entalhe[_i][1]);
-        }
-        sh.closePath();
-      } else {
-        var furoNeg = new THREE.Path();
-        furoNeg.absarc(tnX, tnY, fr, 0, Math.PI*2, true);
-        sh.holes.push(furoNeg);
-      }
-    } else if(estado.tipoEncaixe !== 'toro'){
+    if(estado.tipoEncaixe !== 'toro' && estado.tipoEncaixe !== 'toroNeg'){
       var furo = new THREE.Path();
       furo.absarc(hx, hy, fr, 0, Math.PI*2, true);
       sh.holes.push(furo);
@@ -2395,16 +2488,28 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
       itens.push({ obj: toro, item: null, ehToro: true });
       toroRaio = rAnel * sx;
     } else if(estado.tipoEncaixe === 'toroNeg'){
-      /* alça do entalhe lateral (arrastável) — não vai para o 3MF */
-      var rsN = fr * ((sx + sy) / 2) * 1.45;
-      var anelN = new THREE.Mesh(
-        new THREE.TorusGeometry(rsN, Math.max(rsN * 0.2, 0.05), 8, 36),
-        new THREE.MeshBasicMaterial({ color: '#f26522' })
-      );
-      anelN.position.set(tnX * sx, tnY * sy, FRONT * sz + 0.03);
-      anelN.userData.toroNeg = true;
-      anelN.userData.ignorarExport = true;
-      grupo.add(anelN);
+      /* argola negativa (toro): mesmo formato da argola, mas subtrai da placa */
+      var rAnelN = fr * 1.15;
+      var rTuboN = Math.max(0.07, fr * 0.5);
+      var tGeoN = new THREE.TorusGeometry(rAnelN, rTuboN, 14, 44);
+      var tDefN = { x: bb0.max.x + (rAnelN - rTuboN) * 0.9, y: (bb0.min.y + bb0.max.y) / 2 };
+      var tpN = estado.toroNegPos || tDefN;
+      var matN = new THREE.MeshStandardMaterial({
+        color: estado.placaCor, roughness: 0.5, metalness: 0.05,
+        transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide
+      });
+      var toroN = new THREE.Mesh(tGeoN, matN);
+      toroN.position.set(tpN.x * sx, tpN.y * sy, 0);
+      toroN.scale.set(sx, sy, sz);
+      toroN.userData.parte = 'Furo (negativo)';
+      toroN.userData.negativo = true;
+      toroN.userData.toroNeg = true;
+      grupo.add(toroN);
+      itens.push({ obj: toroN, item: null, ehToroNeg: true });
+      var bordaN = new THREE.Mesh(tGeoN, new THREE.MeshBasicMaterial({ color: '#e74c3c', wireframe: true, transparent: true, opacity: 0.75 }));
+      bordaN.userData.ignorarExport = true;
+      toroN.add(bordaN);
+      toroRaio = rAnelN * sx;
     } else {
       /* alça visual do furo (arrastável) — não vai para o 3MF */
       var rs = fr * ((sx + sy) / 2);
@@ -2414,6 +2519,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
       );
       anel.position.set(hx * sx, hy * sy, FRONT * sz + 0.03);
       anel.userData.furo = true;
+            anel.userData.raio = rs;
       anel.userData.ignorarExport = true;
       grupo.add(anel);
     }
@@ -2441,7 +2547,28 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     var d = document.getElementById('kvDimDica');
     if(d) d.textContent = 'Padrão deste formato: ' + defL + ' × ' + defA + ' × ' + defE + ' mm (largura × altura × espessura). Só altere se quiser outro tamanho.';
   }
-  var arrastando = null, arrItem = null, arrFuro = false, arrToro = false, arrToroNeg = false, offX = 0, offY = 0;
+    var arrastando = null, arrItem = null, arrFuro = false, arrToro = false, arrToroNeg = false, offX = 0, offY = 0;
+  var kvModo = 'girar', kvSel = null, elInfo = null, elModo = null;
+  function acharItem(ev, tolPx){
+    if(!itens.length) return null;
+    var objs = itens.map(function(it){ return it.obj; });
+    var rect = renderer.domElement.getBoundingClientRect();
+    var base = ndc(ev);
+    var tx = tolPx ? (tolPx * 2) / rect.width : 0;
+    var ty = tolPx ? (tolPx * 2) / rect.height : 0;
+    var offs = tx ? [[0,0],[tx,0],[-tx,0],[0,ty],[0,-ty],[tx,ty],[-tx,ty],[tx,-ty],[-tx,-ty]] : [[0,0]];
+    for(var oi = 0; oi < offs.length; oi++){
+      ray.setFromCamera(new THREE.Vector2(base.x + offs[oi][0], base.y + offs[oi][1]), cam);
+      var hits = ray.intersectObjects(objs, true);
+      if(!hits.length) continue;
+      var h = hits[0].object;
+      while(h && h !== grupo){
+        for(var k = 0; k < itens.length; k++){ if(itens[k].obj === h) return itens[k]; }
+        h = h.parent;
+      }
+    }
+    return null;
+  }
   function ndc(ev){
     var r = renderer.domElement.getBoundingClientRect();
     return new THREE.Vector2(((ev.clientX - r.left)/r.width)*2 - 1, -((ev.clientY - r.top)/r.height)*2 + 1);
@@ -2456,64 +2583,103 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     grupo.traverse(function(o){ if(o.userData && o.userData.toroNeg) anel = o; });
     return anel;
   }
+
+  function kvSelVisual(obj, txt){
+    if(kvSel && kvSel !== obj && kvSel.material && kvSel.userData && (kvSel.userData.furo || kvSel.userData.toroNeg)){
+      kvSel.material.color.set(kvSel.userData.corBase || '#f26522');
+    }
+    kvSel = obj;
+    if(obj && obj.material && obj.userData && (obj.userData.furo || obj.userData.toroNeg)){
+      if(!obj.userData.corBase) obj.userData.corBase = '#' + obj.material.color.getHexString();
+      obj.material.color.set('#0f1e3d');
+    }
+    if(elInfo) elInfo.textContent = txt || '';
+  }
+
   function onDown(ev){
     if(!bounds) return;
+    var toque = (ev.pointerType === 'touch' || ev.pointerType === 'pen');
+    if(toque && kvModo === 'girar') return;
     ray.setFromCamera(ndc(ev), cam);
-    var anelN = acharAnelNeg();
-    if(anelN){
-      var hfN = ray.intersectObject(anelN, true);
-      if(hfN.length){
-        arrastando = anelN; arrItem = null; arrFuro = false; arrToro = false; arrToroNeg = true;
-        var pN = new THREE.Vector3();
-        ray.ray.intersectPlane(planeZ, pN);
-        offX = anelN.position.x - pN.x;
-        offY = anelN.position.y - pN.y;
-        try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
-        ev.stopPropagation();
-        ev.preventDefault();
-        return;
-      }
+    var rectKv = renderer.domElement.getBoundingClientRect();
+    function distPx(obj){
+      var v = obj.position.clone().project(cam);
+      var x = (v.x + 1) / 2 * rectKv.width + rectKv.left;
+      var y = (-v.y + 1) / 2 * rectKv.height + rectKv.top;
+      var dx = ev.clientX - x, dy = ev.clientY - y;
+      return Math.sqrt(dx*dx + dy*dy);
     }
-    var anel = acharAnel();
-    if(anel){
-      var hf = ray.intersectObject(anel, true);
-      if(hf.length){
-        arrastando = anel; arrItem = null; arrFuro = true; arrToro = false; arrToroNeg = false;
-        var p0 = new THREE.Vector3();
-        ray.ray.intersectPlane(planeZ, p0);
-        offX = anel.position.x - p0.x;
-        offY = anel.position.y - p0.y;
-        try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
-        ev.stopPropagation();
-        ev.preventDefault();
-        return;
-      }
+    function raioPx(obj, r){
+      var a = obj.position.clone().project(cam);
+      var b = obj.position.clone().add(new THREE.Vector3(r, 0, 0)).project(cam);
+      return Math.abs((b.x - a.x) * rectKv.width / 2);
     }
-    if(!itens.length) return;
-    var objs = itens.map(function(it){ return it.obj; });
-    var hits = ray.intersectObjects(objs, true);
-    if(!hits.length) return;
-    var h = hits[0].object, alvo = null;
-    while(h && h !== grupo){
-      if(objs.indexOf(h) !== -1){ alvo = h; break; }
-      h = h.parent;
+    function perto(obj, r){
+      return distPx(obj) <= (toque ? 30 : 16) + raioPx(obj, r);
     }
-    if(!alvo) return;
-    var it = null;
-    for(var i = 0; i < itens.length; i++){ if(itens[i].obj === alvo){ it = itens[i]; break; } }
-    if(!it) return;
-    ev.stopPropagation();
-    arrastando = alvo;
-    arrItem = it.item || null;
-    arrFuro = false;
-    arrToro = !!it.ehToro;
-    arrToroNeg = false;
     var pt = new THREE.Vector3();
-    ray.ray.intersectPlane(planeZ, pt);
-    offX = alvo.position.x - pt.x;
-    offY = alvo.position.y - pt.y;
-    try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
-    ev.preventDefault();
+    if(!ray.ray.intersectPlane(planeZ, pt)) return;
+
+    /* 1) nome / ornamento / argola (raio real no objeto) */
+    var it = acharItem(ev, toque ? 30 : 0);
+    if(it){
+      var alvo = it.obj;
+      kvSelVisual(alvo, 'Selecionado: ' + (alvo.userData.parte || 'item'));
+      ev.stopPropagation();
+      arrastando = alvo;
+      arrItem = it.item || null;
+      arrFuro = false;
+      arrToro = !!it.ehToro;
+      arrToroNeg = !!it.ehToroNeg;
+      offX = alvo.position.x - pt.x;
+      offY = alvo.position.y - pt.y;
+      try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
+      ev.preventDefault();
+      return;
+    }
+
+    /* 2) argola negativa */
+    var anelN = acharAnelNeg();
+    if(anelN && perto(anelN, toroRaio || 0.25)){
+      kvSelVisual(anelN, 'Selecionado: Argola negativa — arraste para mover');
+      arrastando = anelN; arrItem = null; arrFuro = false; arrToro = false; arrToroNeg = true;
+      offX = anelN.position.x - pt.x;
+      offY = anelN.position.y - pt.y;
+      try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
+      ev.stopPropagation();
+      ev.preventDefault();
+      return;
+    }
+
+    /* 3) furo frontal */
+    var anel = acharAnel();
+    if(anel && perto(anel, anel.userData.raio || 0.2)){
+      kvSelVisual(anel, 'Selecionado: Furo — arraste para mover');
+      arrastando = anel; arrItem = null; arrFuro = true; arrToro = false; arrToroNeg = false;
+      offX = anel.position.x - pt.x;
+      offY = anel.position.y - pt.y;
+      try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
+      ev.stopPropagation();
+      ev.preventDefault();
+      return;
+    }
+
+    /* 4) argola lateral (toro) */
+    for(var ti = 0; ti < itens.length; ti++){
+      if(itens[ti].ehToro && perto(itens[ti].obj, toroRaio || 0.25)){
+        kvSelVisual(itens[ti].obj, 'Selecionado: Argola — arraste para mover');
+        arrastando = itens[ti].obj;
+        arrItem = null; arrFuro = false; arrToro = true; arrToroNeg = false;
+        offX = arrastando.position.x - pt.x;
+        offY = arrastando.position.y - pt.y;
+        try{ renderer.domElement.setPointerCapture(ev.pointerId); }catch(e){}
+        ev.stopPropagation();
+        ev.preventDefault();
+        return;
+      }
+    }
+
+    if(elInfo){ kvSelVisual(null, ''); }
   }
   function onMove(ev){
     if(!arrastando) return;
@@ -2522,15 +2688,11 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     if(!ray.ray.intersectPlane(planeZ, pt)) return;
     var nx = pt.x + offX, ny = pt.y + offY;
     if(arrToroNeg){
-      var bxN = nx / (ESC.x || 1), byN = ny / (ESC.y || 1);
-      var fmtN = FORMATOS[estado.formato] || FORMATOS.retangular;
-      var frN = fmtN.hole.r * (FUROS[estado.furo] || 1);
-      var pc = pontoContorno(fmtN, bxN, byN);
-      if(pc && poligonoComFuro(fmtN, pc, frN)){
-        estado.toroNegPos = { x: pc[0], y: pc[1] };
-        arrastando.position.x = pc[0] * (ESC.x || 1);
-        arrastando.position.y = pc[1] * (ESC.y || 1);
-      }
+      var rWN = toroRaio || 0.25;
+      var mN = rWN * 0.9;
+      arrastando.position.x = Math.max(bounds.min.x - mN, Math.min(bounds.max.x + mN, nx));
+      arrastando.position.y = Math.max(bounds.min.y - mN, Math.min(bounds.max.y + mN, ny));
+      estado.toroNegPos = { x: arrastando.position.x / (ESC.x || 1), y: arrastando.position.y / (ESC.y || 1) };
       ev.preventDefault();
       return;
     }
@@ -2574,9 +2736,9 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     arrItem = null;
     arrFuro = false;
     arrToro = false;
-    arrToroNeg = false;
+        arrToroNeg = false;
     try{ renderer.domElement.releasePointerCapture(ev.pointerId); }catch(e){}
-    if(eraFuro || eraNeg) construir();
+    if(eraFuro || eraNeg){ kvSel = null; if(elInfo) elInfo.textContent = ''; construir(); }
   }
 
   /* ==================== LOGO SVG / STL ==================== */
@@ -2651,13 +2813,15 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     return h;
   }
   function opcoesTipo(){
-    return '<option value="flor">Florzinha</option>' +
-      '<option value="coracao">Coração</option>' +
+    return '<option value="coracao">Coração</option>' +
       '<option value="estrela">Estrela</option>' +
-      '<option value="lua">Lua</option>' +
-      '<option value="raio">Raio</option>' +
+      '<option value="gato">Gatinho</option>' +
+      '<option value="cachorro">Cachorrinho</option>' +
       '<option value="pata">Patinha</option>' +
       '<option value="folha">Folha</option>' +
+      '<option value="flor">Florzinha</option>' +
+      '<option value="lua">Lua</option>' +
+      '<option value="raio">Raio</option>' +
       '<option value="nuvem">Nuvem</option>' +
       '<option value="borboleta">Borboleta</option>' +
       '<option value="logo">Enviar logo (SVG ou STL)</option>' +
@@ -2872,7 +3036,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     var addO = document.getElementById('kvAddOrn');
     if(addO) addO.addEventListener('click', function(){
       if(estado.orns.length >= 6) return;
-            estado.orns.push({ tipo:'flor', cor:'auto', escala:1, depth:0, rot:0, pos:null, outro:'', logoGeo:null, logoNome:'' });
+      estado.orns.push({ tipo:'coracao', cor:'auto', escala:1, depth:0, rot:0, pos:null, outro:'', logoGeo:null, logoNome:'' });
       renderOrns(); construir(); prog();
     });
 
@@ -2893,14 +3057,12 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
       estado.furo = furo.value;
       construir();
     });
-
-        var enc = document.getElementById('kvEncaixe');
-    if(enc) enc.addEventListener('change', function(){
-      estado.tipoEncaixe = enc.value;
-      estado.toroPos = null;
-            estado.toroNegPos = null;
-      estado.furoPos = null;
-      construir();
+    var nfc = document.getElementById('kvNfc');
+    if(nfc) nfc.addEventListener('change', function(){
+      estado.nfc = nfc.checked;
+      var st = document.querySelector('#kvMsg strong');
+      if(st) st.textContent = estado.nfc ? 'R$ 24,90' : 'R$ 14,90';
+      if(typeof window.kvAtualizarPreco === 'function') window.kvAtualizarPreco();
     });
 
     function lerDim(){
@@ -2998,7 +3160,13 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
           }
           if(!nome) nome = (partes.length === 0) ? 'Placa' : ('Ornamento ' + partes.length);
           var cor = (o.material && o.material.color) ? '#' + o.material.color.getHexString().toUpperCase() : '#F26522';
-          partes.push({ nome: nome + ' (' + nomeCorHex(cor) + ')', cor: cor, verts: v, tris: tris });
+                    var neg = false;
+          var an = o;
+          while(an && an !== grupo){
+            if(an.userData && an.userData.negativo){ neg = true; break; }
+            an = an.parent;
+          }
+          partes.push({ nome: nome + ' (' + nomeCorHex(cor) + ')', cor: cor, verts: v, tris: tris, neg: neg });
         });
         if(!partes.length){ reject(new Error('Nada para exportar')); return; }
 
@@ -3026,6 +3194,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
         /* Uma cor = um filamento */
         var slots = [];
         partes.forEach(function(p){
+          if(p.neg){ p.slot = 1; return; }
           var s = slots.indexOf(p.cor);
           if(s === -1){ slots.push(p.cor); s = slots.length - 1; }
           p.slot = s + 1;
@@ -3067,7 +3236,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
           + '<metadata key="extruder" value="1"/>';
         partes.forEach(function(p, i){
           var oid = BASE + i;
-          ms += '<part id="' + oid + '" subtype="normal_part">'
+            + '<part id="' + oid + '" subtype="' + (p.neg ? 'negative_part' : 'normal_part') + '">'
             + '<metadata key="name" value="' + xmlEsc(p.nome) + '"/>'
             + '<metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>'
             + '<metadata key="extruder" value="' + p.slot + '"/>'
@@ -3131,7 +3300,8 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
         formatoLabel: fmt ? fmt.label : estado.formato,
         furo: estado.furo,
         furoLabel: FURO_LABEL[estado.furo] || 'Médio',
-                        encaixe: estado.tipoEncaixe === 'toro' ? 'Argola na lateral (toro)' : (estado.tipoEncaixe === 'toroNeg' ? 'Furo na lateral (toro negativo)' : 'Furo passante (frontal)'),
+                nfc: !!estado.nfc,
+                        encaixe: estado.tipoEncaixe === 'toro' ? 'Argola na lateral (toro)' : (estado.tipoEncaixe === 'toroNeg' ? 'Argola negativa (toro negativo)' : 'Furo passante (frontal)'),
         cor: estado.placaCor,
         corNome: estado.placaCorNome,
                 dim: {
@@ -3172,6 +3342,8 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
       var sem = document.getElementById('kvSemNome'); if(sem) sem.checked = false;
       var fmt = document.getElementById('kvFormato'); if(fmt) fmt.value = 'retangular';
       var furo = document.getElementById('kvFuro'); if(furo) furo.value = 'medio';
+            var nfcR = document.getElementById('kvNfc'); if(nfcR) nfcR.checked = false;
+                  var stR = document.querySelector('#kvMsg strong'); if(stR) stR.textContent = 'R$ 14,90';
       var boxNomes = document.getElementById('kvNomes'); if(boxNomes) boxNomes.style.display = '';
       var addNome = document.getElementById('kvAddNome'); if(addNome) addNome.style.display = '';
       var errL = document.getElementById('err-kv-logo'); if(errL) errL.style.display = 'none';
@@ -3253,6 +3425,20 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
   }
   ajustar();
   if('ResizeObserver' in window){ new ResizeObserver(ajustar).observe(palco); }
+
+  elModo = document.getElementById('kvModoBtn');
+  elInfo = document.getElementById('kvSelInfo');
+  if(elModo){
+    if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) kvModo = 'mover';
+    elModo.textContent = (kvModo === 'mover') ? '✥ Movendo item' : '🖐 Girar peça';
+    controls.enabled = (kvModo !== 'mover');
+    elModo.addEventListener('click', function(){
+      kvModo = (kvModo === 'mover') ? 'girar' : 'mover';
+      elModo.textContent = (kvModo === 'mover') ? '✥ Movendo item' : '🖐 Girar peça';
+      controls.enabled = (kvModo !== 'mover');
+      if(kvModo === 'girar' && elInfo) elInfo.textContent = '';
+    });
+  }
 
   renderer.domElement.addEventListener('pointerdown', onDown, true);
   window.addEventListener('pointermove', onMove);
